@@ -83,7 +83,7 @@ except Exception as _db_err:
     DB_AVAILABLE = False
     print(f"[DB] Warning: {_db_err}")
 
-APP_VERSION = "3.9.102-btc"
+from _version import __version__ as APP_VERSION  # single source: engine/_version.py
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 

@@ -260,7 +260,10 @@ class BTCUSDScanner:
         if not self._running:
             return
         print("=" * 60)
-        print("  BTCUSD Super Agent  —  Research v3.9.76-btc")
+        # Local import: scanner-class AST tests exec BTCUSDScanner without
+        # module globals, so the version is resolved here, at call time.
+        from _version import __version__ as _scanner_version  # single source: _version.py
+        print(f"  BTCUSD Super Agent  —  Research v{_scanner_version}")
         print(f"  Symbol    : {self.cfg['symbol']}")
         print(f"  Timeframes: {', '.join(self.cfg['timeframes'])}")
         print(f"  HTF Gate  : {', '.join(self.cfg['htf_timeframes'])} (bias filter active)")

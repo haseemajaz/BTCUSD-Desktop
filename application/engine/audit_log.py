@@ -10,6 +10,7 @@ import os
 import re
 from pathlib import Path
 from runtime_utils import resolve_project_path, process_file_lock, strict_json_loads, aware_utc
+from _version import RULE_VERSION  # single source: _version.py
 import threading
 import weakref
 from contextlib import contextmanager
@@ -21,7 +22,7 @@ class AuditLogger:
     _path_locks: weakref.WeakValueDictionary[str, threading.RLock] = weakref.WeakValueDictionary()
 
     def __init__(self, path: str | Path = "data/audit_events.jsonl",
-                 rule_version: str = "super-agent-3.9.76-btc"):
+                 rule_version: str = RULE_VERSION):
         if not isinstance(rule_version, str) or not rule_version.strip():
             raise ValueError("Audit rule version must be non-empty text")
         self.path = resolve_project_path(path)

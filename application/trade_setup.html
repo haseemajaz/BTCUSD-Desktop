@@ -4,7 +4,7 @@
 html{min-height:100%;overflow-y:auto;scrollbar-gutter:stable}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5;max-width:880px;margin:0 auto;padding:32px 32px 48px;overflow-wrap:anywhere}h1{font-size:28px;line-height:1.2;margin:12px 0 16px}p{margin:16px 0}small{font-size:14px;line-height:1.6}.grid{gap:8px 24px}label{margin:16px 0 8px}input[type=number]{min-height:48px;font-size:18px}.check{padding:16px;background:#172b3c;border:1px solid #536a7d;border-radius:8px}.check input{width:20px;height:20px}.actions{flex-wrap:wrap;gap:16px;margin-top:24px}.actions button,button{min-height:48px;padding:12px 20px}.account-section{margin:24px 0}.account-section button{margin-top:12px;color:#e8f0f7;background:#223c50;border:1px solid #68869c}.confirmation-note{color:#c3d5e3}.tag{font-size:14px}button:focus-visible,input:focus-visible{outline:3px solid #8adfff;outline-offset:3px}#result{padding:0 0 16px}@media(max-width:560px){body{padding:24px 20px 40px}.grid{grid-template-columns:1fr;gap:0}h1{font-size:26px}.actions{flex-direction:column}.actions button{width:100%}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
 /* v3.9.100 — grouped limits and readable review, native bridge unchanged. */
-:root{color-scheme:dark}html{background:#0e141c}body{background:#0e141c;color:#edf2f8;max-width:960px;padding:32px 32px 48px}h1{font-size:32px;letter-spacing:-.02em;line-height:1.2;max-width:22ch}h2{font-size:22px;line-height:1.3;margin:4px 0 16px}.tag,.step-label{font-size:14px;font-weight:650;letter-spacing:.07em;color:#8ac0ff}.step-label{display:block}p,small{color:#b3c2d2}body>p{max-width:75ch}.account-section,fieldset,.review-section{padding:24px;border:1px solid #40556b;border-radius:12px;background:#17222e;margin:24px 0;min-width:0}.account-section{margin-top:32px}#account{background:#121c28;border:1px solid #40556b;border-radius:8px;padding:16px;font-variant-numeric:tabular-nums;color:#edf2f8}fieldset{padding-top:16px}legend{padding:0 8px;font-size:16px;font-weight:650;color:#d6e8ff}.section-intro{margin:0 0 8px;font-size:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px}.grid>div{min-width:0}label{font-weight:600;margin:8px 0}.field-help{font-size:14px;margin:8px 0 0;line-height:1.5;color:#b3c2d2}input[type=number]{background:#121c28;border:1px solid #7893ad;border-radius:8px;padding:12px;color:#edf2f8;font-variant-numeric:tabular-nums}input:disabled{opacity:1;color:#b3c2d2;background:#202c39;border-color:#53677c}button{min-height:48px;border-radius:8px;border:1px solid #7893ad;color:#edf2f8;background:#203040}#arm{background:#274767;border:1px solid #8ac0ff;color:#f3f7ff;font-weight:650}button:disabled,#arm:disabled{opacity:1;background:#202c39;color:#b3c2d2;border-color:#53677c}.account-section button{background:#203040;border-color:#7893ad}#cancel{background:#17222e}.limits-note{padding:0 4px}.check{margin:20px 0 16px;background:#121c28;border-color:#7893ad;padding:16px;font-weight:400}.check input{accent-color:#8ac0ff}.confirmation-note{color:#b3c2d2;font-size:14px}.actions{margin-top:24px}#result{margin:16px 0 0;padding:16px;border:1px solid #8a7047;border-radius:8px;background:#30291d;color:#ffca79}#result:empty{display:none}.preflight{border:1px solid #40556b;border-radius:8px;background:#121c28;margin-top:16px;padding:0 16px}.preflight summary{cursor:pointer;min-height:48px;padding:12px 0;color:#d6e8ff}.preflight p{font-size:14px;margin:0 0 16px}.preflight summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #8ac0ff;outline-offset:3px}
+:root{color-scheme:dark}html{background:var(--bg)}body{background:var(--bg);color:var(--text);max-width:960px;padding:32px 32px 48px}h1{font-size:32px;letter-spacing:-.02em;line-height:1.2;max-width:22ch}h2{font-size:22px;line-height:1.3;margin:4px 0 16px}.tag,.step-label{font-size:14px;font-weight:650;letter-spacing:.07em;color:var(--blue)}.step-label{display:block}p,small{color:var(--muted)}body>p{max-width:75ch}.account-section,fieldset,.review-section{padding:24px;border:1px solid var(--bdr);border-radius:12px;background:var(--panel);margin:24px 0;min-width:0}.account-section{margin-top:32px}#account{background:var(--bg1);border:1px solid var(--bdr);border-radius:8px;padding:16px;font-variant-numeric:tabular-nums;color:var(--text)}fieldset{padding-top:16px}legend{padding:0 8px;font-size:16px;font-weight:650;color:#d6e8ff}.section-intro{margin:0 0 8px;font-size:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px}.grid>div{min-width:0}label{font-weight:600;margin:8px 0}.field-help{font-size:14px;margin:8px 0 0;line-height:1.5;color:var(--muted)}input[type=number]{background:var(--bg1);border:1px solid var(--bdr2);border-radius:8px;padding:12px;color:var(--text);font-variant-numeric:tabular-nums}input:disabled{opacity:1;color:var(--muted);background:#202c39;border-color:#53677c}button{min-height:48px;border-radius:8px;border:1px solid var(--bdr2);color:var(--text);background:#203040}#arm{background:#274767;border:1px solid var(--blue);color:#f3f7ff;font-weight:650}button:disabled,#arm:disabled{opacity:1;background:#202c39;color:var(--muted);border-color:#53677c}.account-section button{background:#203040;border-color:var(--bdr2)}#cancel{background:var(--panel)}.limits-note{padding:0 4px}.check{margin:20px 0 16px;background:var(--bg1);border-color:var(--bdr2);padding:16px;font-weight:400}.check input{accent-color:var(--blue)}.confirmation-note{color:var(--muted);font-size:14px}.actions{margin-top:24px}#result{margin:16px 0 0;padding:16px;border:1px solid #8a7047;border-radius:8px;background:#30291d;color:var(--amber)}#result:empty{display:none}.preflight{border:1px solid var(--bdr);border-radius:8px;background:var(--bg1);margin-top:16px;padding:0 16px}.preflight summary{cursor:pointer;min-height:48px;padding:12px 0;color:#d6e8ff}.preflight p{font-size:14px;margin:0 0 16px}.preflight summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 @media(max-width:560px){body{padding:24px 16px 40px}h1{font-size:28px}.account-section,fieldset,.review-section{padding:20px 16px}.grid{grid-template-columns:1fr;gap:16px}.actions button{width:100%}.check{padding:12px}.preflight{padding:0 12px}}
 </style>
 <style id="setup-polish-round29">
@@ -22,51 +22,114 @@ html{min-height:100%;overflow-y:auto;scrollbar-gutter:stable}body{font-family:sy
  }
 }
 .check{cursor:pointer}
-.check:has(input:focus-visible){outline:3px solid #8ac0ff;outline-offset:3px}
+.check:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:3px}
 .check:has(input:focus-visible) input{outline:none}
-.check:has(input:checked){border-color:#8ac0ff;background:#172d43}
+.check:has(input:checked){border-color:var(--blue);background:#172d43}
 @media(forced-colors:active){
  .check:has(input:focus-visible){outline-color:Highlight}
  .check:has(input:checked){border:2px solid Highlight}
 }
 
 /* Calendar reference is local guidance only; it never reads or edits a file. */
-.calendar-guide{border:1px solid #40556b;border-radius:8px;background:#121c28;margin-top:12px;padding:0 16px}
+.calendar-guide{border:1px solid var(--bdr);border-radius:8px;background:var(--bg1);margin-top:12px;padding:0 16px}
 .calendar-guide summary{cursor:pointer;min-height:48px;padding:12px 0;color:#d6e8ff;font-weight:600}
-.calendar-guide summary:focus-visible{outline:3px solid #8ac0ff;outline-offset:3px}
+.calendar-guide summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .calendar-guide .guide-body{padding:8px 0 16px}
-.calendar-guide .guide-lead{color:#edf2f8;margin:0 0 12px;font-size:14px}
-.calendar-guide ol{margin:0;padding-left:22px;color:#edf2f8;font-size:14px;line-height:1.6}
+.calendar-guide .guide-lead{color:var(--text);margin:0 0 12px;font-size:14px}
+.calendar-guide ol{margin:0;padding-left:22px;color:var(--text);font-size:14px;line-height:1.6}
 .calendar-guide li+li{margin-top:8px}
-.calendar-guide code{font:14px/1.5 Consolas,monospace;color:#edf2f8;overflow-wrap:anywhere}
-.calendar-guide .csv-example{margin:14px 0 0;padding:12px;border:1px solid #40556b;border-radius:8px;background:#1b2b3b}
-.calendar-guide .csv-example p{font-size:14px;margin:0 0 6px;color:#b3c2d2}
+.calendar-guide code{font:14px/1.5 Consolas,monospace;color:var(--text);overflow-wrap:anywhere}
+.calendar-guide .csv-example{margin:14px 0 0;padding:12px;border:1px solid var(--bdr);border-radius:8px;background:#1b2b3b}
+.calendar-guide .csv-example p{font-size:14px;margin:0 0 6px;color:var(--muted)}
 .calendar-guide .csv-example code{display:block}
 .calendar-guide .guide-update{margin-top:14px;padding:12px;border:1px solid #8a7047;border-radius:8px;background:#29261f}
-.calendar-guide .guide-update h3{font-size:14px;line-height:1.4;margin:0 0 6px;color:#ffca79}
-.calendar-guide .guide-update p{font-size:14px;line-height:1.5;margin:0;color:#edf2f8}
-.calendar-guide .guide-warning{margin:12px 0 0;font-size:14px;color:#ffca79}
+.calendar-guide .guide-update h3{font-size:14px;line-height:1.4;margin:0 0 6px;color:var(--amber)}
+.calendar-guide .guide-update p{font-size:14px;line-height:1.5;margin:0;color:var(--text)}
+.calendar-guide .guide-warning{margin:12px 0 0;font-size:14px;color:var(--amber)}
 @media(max-width:560px){.calendar-guide{padding:0 12px}}
 @media(forced-colors:active){.calendar-guide,.calendar-guide .csv-example,.calendar-guide .guide-update{border-color:CanvasText}}
 
 /* Daily-risk explanation only; all limits and bridge calls remain unchanged. */
-.daily-guide{border:1px solid #40556b;border-radius:8px;background:#121c28;margin-top:20px;padding:0 16px}
+.daily-guide{border:1px solid var(--bdr);border-radius:8px;background:var(--bg1);margin-top:20px;padding:0 16px}
 .daily-guide summary{cursor:pointer;min-height:48px;padding:12px 0;color:#d6e8ff;font-weight:650}
-.daily-guide summary:focus-visible{outline:3px solid #8ac0ff;outline-offset:3px}
+.daily-guide summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .daily-guide .daily-body{padding:8px 0 16px}
 .daily-guide .daily-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.daily-guide .daily-item{min-width:0;padding:12px;border:1px solid #40556b;border-radius:8px;background:#1b2b3b}
+.daily-guide .daily-item{min-width:0;padding:12px;border:1px solid var(--bdr);border-radius:8px;background:#1b2b3b}
 .daily-guide h3{font-size:14px;line-height:1.4;margin:0 0 6px;color:#d6e8ff}
-.daily-guide p{font-size:14px;line-height:1.5;margin:0;color:#edf2f8;overflow-wrap:anywhere}
+.daily-guide p{font-size:14px;line-height:1.5;margin:0;color:var(--text);overflow-wrap:anywhere}
 .daily-guide .daily-boundary{margin-top:12px;padding:12px;border:1px solid #536f8a;border-radius:8px;background:#192c40}
 .daily-guide .daily-boundary h3{margin-bottom:6px}
-.daily-guide .daily-boundary p+p{margin-top:8px;color:#b3c2d2}
-.daily-guide .daily-example{margin-top:12px;padding:12px;border-left:3px solid #8ac0ff;background:#1b2b3b;border-radius:4px}
+.daily-guide .daily-boundary p+p{margin-top:8px;color:var(--muted)}
+.daily-guide .daily-example{margin-top:12px;padding:12px;border-left:3px solid var(--blue);background:#1b2b3b;border-radius:4px}
 .daily-guide .daily-example strong{color:#d6e8ff}
-.daily-guide .daily-caveat{margin-top:12px;color:#ffca79}
+.daily-guide .daily-caveat{margin-top:12px;color:var(--amber)}
 @media(max-width:700px){.daily-guide .daily-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.daily-guide{padding:0 12px}}
 @media(forced-colors:active){.daily-guide,.daily-guide .daily-item,.daily-guide .daily-boundary{border-color:CanvasText}.daily-guide .daily-example{border-color:Highlight}}
+</style>
+<style id="shared-design-tokens">
+/* SHARED-DESIGN-TOKENS:BEGIN — generated from application/engine/shared.css; do not edit here */
+/* BTCUSD Desktop — shared design tokens (Round 74, "One Look").
+ *
+ * THE single source of truth for the app's palette, typography, radii
+ * and type scale. Before Round 74 every HTML view carried its own
+ * copy-pasted token overrides (277 KB of inline CSS, up to 39 <style>
+ * blocks in one file) on top of incompatible original palettes.
+ *
+ * The values below are the palette the later visual rounds had already
+ * converged on (bg #0e141c, panel #17222e, text #edf2f8, muted #b3c2d2,
+ * blue #8ac0ff, green #88ddba, red #ff939c, amber #ffca79) — unified
+ * under every alias the views use (--bg0/--bg, --bdr/--line,
+ * --white/--text, --font-ui/--fu, --font-mono/--fm, ...), so one edit
+ * now reaches every view.
+ *
+ * Pages are served as single files (and trade_setup.html is passed to
+ * WebView2 as raw HTML), so this file is INLINED into each view by
+ * scripts/sync_design_tokens.py between the SHARED-DESIGN-TOKENS
+ * markers. Edit THIS file, re-run the sync, never edit a copy.
+ * tests/test_round74_foundations.py asserts every view matches.
+ *
+ * Chart Studio's light theme (:root.light, higher specificity) is
+ * unaffected and continues to win when the .light class is set.
+ */
+:root{
+  color-scheme:dark;
+  /* surfaces */
+  --bg0:#0e141c; --bg1:#121c28; --bg2:#17222e; --bg3:#1b2938; --bg4:#202e3c;
+  --bg:#0e141c; --panel:#17222e; --panel2:#202e3c; --surface:#17222e; --raised:#202e3c;
+  --control:#7189a6; --chart:#101923; --chart-grid:#24313f;
+  /* lines */
+  --bdr:#40556b; --bdr2:#7893ad; --line:#40556b; --line2:#7893ad;
+  /* text */
+  --text:#edf2f8; --white:#edf2f8; --muted:#b3c2d2; --muted2:#9aa9bc;
+  /* accents */
+  --green:#88ddba; --green2:#72d4ad; --red:#ff939c; --red2:#ff647c;
+  --Bitcoin:#ffca79; --amber:#ffca79; --blue:#8ac0ff; --cyan:#8ac0ff;
+  --purple:#a78bfa; --violet:#a78bfa; --orange:#ffb58a;
+  /* tints */
+  --g3:#18332d; --r3:#34212a; --gd3:#30291d;
+  --b2:rgba(138,192,255,.12); --p2:rgba(167,139,250,.12); --c2:rgba(138,192,255,.12);
+  /* chart oscillator keys */
+  --osc-key-rsi:#bf8eda; --osc-key-macd:#4fb9c9; --osc-key-signal:#ffca79;
+  --shadow:0 8px 24px rgba(0,0,0,.28);
+  /* type */
+  --font-ui:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  --font-hud:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  --font-mono:"Cascadia Mono","JetBrains Mono",Consolas,"Liberation Mono",monospace;
+  --fu:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  --fh:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  --fm:"Cascadia Mono","JetBrains Mono",Consolas,"Liberation Mono",monospace;
+  --fs-1:14px; --fs-2:16px; --fs-3:20px; --fs-4:24px; --fs-5:32px;
+  /* shape */
+  --radius:8px; --radius-sm:6px; --radius-lg:12px;
+}
+.visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+/* SHARED-DESIGN-TOKENS:END */
 </style>
 </head><body><div class="tag">YOUR DEMO SESSION</div><h1>Set limits before auto-trading</h1><p>The app can place BTCUSD demo market orders in MT5. Real/contest accounts are blocked. Set your risk and lot cap, review the account, then start when ready. Cancel leaves trading disarmed; after starting, this window can be closed.</p><section class="account-section" aria-label="MT5 connection"><div class="section-heading"><span class="step-label">01 / Account</span><h2>Verify the demo connection</h2></div><div id="account">Checking MT5 and scanner…</div><button id="refresh" type="button">Refresh connection</button></section>
 <form id="setup"><fieldset><legend>02 / Per-trade limits</legend><p class="section-intro">Set the risk ceiling and maximum order volume. The engine may use less.</p><div class="grid"><div><label for="risk">Maximum risk per trade (%)</label><input id="risk" type="number" min="0.01" max="2" step="0.01" value="0.25" required aria-describedby="riskHelp"><p class="field-help" id="riskHelp">Estimated stop-risk ceiling: 0.01–2%. Gaps and fees are not included.</p></div><div><label for="lots">Maximum lots (cap, not fixed lots)</label><input id="lots" type="number" min="0.00000001" max="100" step="any" value="0.01" required aria-describedby="lotsHelp"><p class="field-help" id="lotsHelp">Upper volume cap, not a fixed lot size. Broker rounding and minimums still apply.</p></div></div></fieldset><fieldset><legend>03 / Daily limits</legend><p class="section-intro">UTC-day limits persist across restarts. They cannot be increased on the same day.</p><div class="grid"><div><label for="loss">Daily equity-loss / reserved-risk cap (%)</label><input id="loss" type="number" min="0.01" max="5" step="0.01" value="1" required aria-describedby="lossHelp"><p class="field-help" id="lossHelp">The larger of equity drawdown or reserved stop-risk counts toward this 0.01–5% cap.</p></div><div><label for="count">Maximum new trades per UTC day</label><input id="count" type="number" min="1" max="10" step="1" value="3" required aria-describedby="countHelp"><p class="field-help" id="countHelp">Maximum new entries per UTC day: 1–10. This is a cap, not a target.</p></div></div><details class="daily-guide" id="dailyGuide"><summary>How daily limits are calculated</summary><div class="daily-body"><div class="daily-grid"><section class="daily-item"><h3>01 · Anchor</h3><p>The first arm of a UTC day records the account equity used for that day’s cap. It is not a midnight balance.</p></section><section class="daily-item"><h3>02 · Risk used</h3><p>The app uses the larger of equity drawdown or accumulated reserved stop-risk, not their sum. Reservations remain charged after wins or a not-sent entry.</p></section><section class="daily-item"><h3>03 · Trade count</h3><p>Reserved entries count toward the daily cap. Same-day limits can be tightened but not loosened by rearming.</p></section><section class="daily-item"><h3>04 · Preserve records</h3><p>Keep the execution journal and matching risk data. If records are missing, stop and reconcile with MT5; do not reset them to clear a warning.</p></section></div><section class="daily-boundary" aria-labelledby="dailyBoundaryTitle"><h3 id="dailyBoundaryTitle">Before a demo submission</h3><p>The app rechecks the local journal. A change to daily reservation IDs or risk, or another unresolved intent, blocks the entry.</p><p>This check cannot restore records missing before startup or replace broker review.</p></section><div class="daily-example"><p><strong>Illustration, not live status:</strong> with a $10,000 anchor and 1% cap, the budget is $100. If drawdown is $30 and reserved risk is $40, $40 is used and $60 remains before further reservations.</p></div><p class="daily-caveat">These controls use local records, not a broker-wide ledger. Gaps, fees and slippage can exceed estimated stop risk. Stop does not close existing positions.</p></div></details></fieldset>

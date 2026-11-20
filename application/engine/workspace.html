@@ -1866,6 +1866,69 @@
 @media(max-width:650px){.workspace-map .map-grid{grid-template-columns:1fr}.workspace-map .map-subtitle{display:none}}
 @media(forced-colors:active){.workspace-map,.workspace-map .map-entry,.mode .mode-footnote{border-color:CanvasText}}
 </style>
+<style id="shared-design-tokens">
+/* SHARED-DESIGN-TOKENS:BEGIN — generated from application/engine/shared.css; do not edit here */
+/* BTCUSD Desktop — shared design tokens (Round 74, "One Look").
+ *
+ * THE single source of truth for the app's palette, typography, radii
+ * and type scale. Before Round 74 every HTML view carried its own
+ * copy-pasted token overrides (277 KB of inline CSS, up to 39 <style>
+ * blocks in one file) on top of incompatible original palettes.
+ *
+ * The values below are the palette the later visual rounds had already
+ * converged on (bg #0e141c, panel #17222e, text #edf2f8, muted #b3c2d2,
+ * blue #8ac0ff, green #88ddba, red #ff939c, amber #ffca79) — unified
+ * under every alias the views use (--bg0/--bg, --bdr/--line,
+ * --white/--text, --font-ui/--fu, --font-mono/--fm, ...), so one edit
+ * now reaches every view.
+ *
+ * Pages are served as single files (and trade_setup.html is passed to
+ * WebView2 as raw HTML), so this file is INLINED into each view by
+ * scripts/sync_design_tokens.py between the SHARED-DESIGN-TOKENS
+ * markers. Edit THIS file, re-run the sync, never edit a copy.
+ * tests/test_round74_foundations.py asserts every view matches.
+ *
+ * Chart Studio's light theme (:root.light, higher specificity) is
+ * unaffected and continues to win when the .light class is set.
+ */
+:root{
+  color-scheme:dark;
+  /* surfaces */
+  --bg0:#0e141c; --bg1:#121c28; --bg2:#17222e; --bg3:#1b2938; --bg4:#202e3c;
+  --bg:#0e141c; --panel:#17222e; --panel2:#202e3c; --surface:#17222e; --raised:#202e3c;
+  --control:#7189a6; --chart:#101923; --chart-grid:#24313f;
+  /* lines */
+  --bdr:#40556b; --bdr2:#7893ad; --line:#40556b; --line2:#7893ad;
+  /* text */
+  --text:#edf2f8; --white:#edf2f8; --muted:#b3c2d2; --muted2:#9aa9bc;
+  /* accents */
+  --green:#88ddba; --green2:#72d4ad; --red:#ff939c; --red2:#ff647c;
+  --Bitcoin:#ffca79; --amber:#ffca79; --blue:#8ac0ff; --cyan:#8ac0ff;
+  --purple:#a78bfa; --violet:#a78bfa; --orange:#ffb58a;
+  /* tints */
+  --g3:#18332d; --r3:#34212a; --gd3:#30291d;
+  --b2:rgba(138,192,255,.12); --p2:rgba(167,139,250,.12); --c2:rgba(138,192,255,.12);
+  /* chart oscillator keys */
+  --osc-key-rsi:#bf8eda; --osc-key-macd:#4fb9c9; --osc-key-signal:#ffca79;
+  --shadow:0 8px 24px rgba(0,0,0,.28);
+  /* type */
+  --font-ui:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  --font-hud:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  --font-mono:"Cascadia Mono","JetBrains Mono",Consolas,"Liberation Mono",monospace;
+  --fu:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  --fh:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  --fm:"Cascadia Mono","JetBrains Mono",Consolas,"Liberation Mono",monospace;
+  --fs-1:14px; --fs-2:16px; --fs-3:20px; --fs-4:24px; --fs-5:32px;
+  /* shape */
+  --radius:8px; --radius-sm:6px; --radius-lg:12px;
+}
+.visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+/* SHARED-DESIGN-TOKENS:END */
+</style>
 </head>
   <body>
     <header class="top">

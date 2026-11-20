@@ -1,0 +1,27 @@
+# BTCUSD Desktop — project metadata and tool configuration (Round 74).
+# The application is NOT installed as a package: it runs from this folder
+# via RUN_BTCUSD.bat. This file exists so editors, linters and CI share
+# one configuration, and so the project version has a standard home that
+# mirrors application/engine/_version.py (the runtime source of truth —
+# scripts/build_release.py fails if the two ever disagree).
+
+[project]
+name = "btcusd-desktop"
+version = "3.9.102"
+description = "BTCUSD research, paper-trading and guarded DEMO execution desktop terminal for MetaTrader 5"
+readme = "README.md"
+license = { text = "Proprietary — see LICENSE" }
+requires-python = ">=3.11,<3.13"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+# Conservative starter set: syntax errors and undefined names only.
+# Widen deliberately; do not mass-reformat the engine to satisfy style rules.
+select = ["E9", "F"]
+
+[tool.unittest]
+# Documented for humans and CI; unittest itself reads no config.
+# Run:  python -m unittest discover -s application/engine/tests -p "test_*.py"

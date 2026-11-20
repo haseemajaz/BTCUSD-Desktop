@@ -16,6 +16,7 @@ import os
 import uuid
 
 from candle_logic import candle_features
+from _version import __version__ as _PLATFORM_VERSION  # single source: _version.py
 
 
 AI_PROMPT = """AI ANALYSIS PROMPT
@@ -160,7 +161,7 @@ def build_export_snapshot(*,symbol,df_map,filtered,intelligence,radar,
         raise ValueError("No usable candle frames were provided")
     daily=frames.get("D1") or []
     return {
-        "schema_version":"3.2.0-btc","platform_version":"3.9.76-btc",
+        "schema_version":"3.2.0-btc","platform_version":_PLATFORM_VERSION,
         "generated_utc":datetime.now(timezone.utc).isoformat(),
         "symbol":symbol,"closed_candles_only":True,
         "timeframes":list(frames),"last_closed_daily_candle":daily[-1] if daily else None,

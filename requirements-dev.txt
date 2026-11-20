@@ -1,0 +1,9 @@
+# Development-only dependencies (Round 74). NOT installed by RUN_BTCUSD.bat
+# and never shipped to end users. Install with:
+#   py -m pip install -r requirements-dev.txt
+# Browser regression tests (application/engine/tests/browser_*.cjs) drive
+# Chromium through Playwright — before Round 74 this dependency was declared
+# nowhere and the .cjs files silently assumed a local Chromium.
+playwright==1.49.1
+pip-audit==2.7.3
+ruff==0.8.4

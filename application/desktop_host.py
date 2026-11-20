@@ -7,6 +7,7 @@ import threading
 import urllib.request
 
 from live_safety import publication_readiness
+from _version import __version__ as _APP_VERSION  # single source: engine/_version.py
 from auto_trader import Blocked
 
 
@@ -63,7 +64,7 @@ class DesktopHost:
         app = server.app
         @app.get('/desktop/health')
         def health():
-            return jsonify(app='BTCUSD Desktop', version='3.9.102-btc')
+            return jsonify(app='BTCUSD Desktop', version=_APP_VERSION)
         @app.get('/desktop/execution-status')
         def execution_status():
             return jsonify(self.status())

@@ -380,8 +380,11 @@ class DesktopIntegrationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'startup failure'):host.start()
         self.assertEqual(host.http.socket.fileno(),-1)
     def test_root_has_exactly_one_runner(self):
+        # Round 74: root gained documentation files (README.md, LICENSE,
+        # THIRD-PARTY-NOTICES.md, pyproject.toml, requirements-dev.txt).
+        # The invariant that matters is unchanged: exactly one RUNNER.
         files=[p.name for p in APP.parent.iterdir() if p.is_file()]
-        self.assertEqual(files,['RUN_BTCUSD.bat'])
+        self.assertEqual([f for f in files if f.endswith('.bat')],['RUN_BTCUSD.bat'])
     def test_no_http_execution_or_external_browser_launch(self):
         for file in ('desktop_app.py','desktop_host.py','bootstrap.py'):
             text=(APP/file).read_text()

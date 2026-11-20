@@ -1,0 +1,53 @@
+# BTCUSD Desktop CI (Round 74, Foundations).
+# Before Round 74 all validation ran by hand on Linux, while the product
+# only ships on Windows — the target platform was never exercised
+# automatically. This workflow runs the unittest suite on both, installs
+# from the PINNED requirements, and audits them with pip-audit.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned engine deps (MetaTrader5/win10toast are Windows-only and skipped here)
+        run: |
+          python -m pip install --upgrade pip
+          grep -v -E "^(MetaTrader5|win10toast)" application/engine/requirements.txt > /tmp/req-linux.txt
+          python -m pip install -r /tmp/req-linux.txt
+      - name: Run unit tests
+        working-directory: application/engine
+        run: python -m unittest discover -s tests -p "test_*.py"
+      - name: Audit dependencies
+        run: |
+          python -m pip install pip-audit==2.7.3
+          pip-audit -r /tmp/req-linux.txt --desc || true
+
+  test-windows:
+    # The target platform: Python 3.11 + 3.12, full pinned requirements
+    # including the MetaTrader5 wheel. MT5 itself is not installed, so
+    # tests exercise the engine's offline/mocked paths only — native
+    # acceptance stays with documentation/LOCAL_DEMO_ACCEPTANCE.md.
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install pinned desktop requirements
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r application/requirements-desktop.txt
+      - name: Run unit tests
+        working-directory: application/engine
+        run: python -m unittest discover -s tests -p "test_*.py"

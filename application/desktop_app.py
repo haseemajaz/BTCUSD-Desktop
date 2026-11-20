@@ -11,6 +11,11 @@ ROOT = APP.parent
 ENGINE = APP / 'engine'
 sys.path.insert(0, str(ENGINE))
 
+try:
+    from _version import DISPLAY_VERSION  # single source: engine/_version.py
+except ImportError:  # engine not importable yet (e.g. isolated import in tests)
+    DISPLAY_VERSION = "3.9.102"
+
 
 def message(title, text):
     if os.name == 'nt':
@@ -275,7 +280,7 @@ def run(*, instance_owned=False):
             menus = [Menu('MT5 Demo Trader', [MenuAction('Configure / start DEMO…',configure),
                      MenuAction('STOP new entries',stop), MenuAction('Status',show_status),
                      MenuSeparator(), MenuAction('Review news calendar',calendar)])]
-            main = webview.create_window('BTCUSD Super Agent — Desktop 3.9.102', host.url,
+            main = webview.create_window(f'BTCUSD Super Agent — Desktop {DISPLAY_VERSION}', host.url,
                                          width=1440,height=950,min_size=(680,480))
             main.events.closing += on_closing
             # Must stay on main thread; explicitly require WebView2, never fall
