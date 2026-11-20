@@ -1,0 +1,29 @@
+{
+  "version": "3.9.64-btc",
+  "baseline_tests": 1973,
+  "new_test_methods": 25,
+  "original_assertion_failures": 14,
+  "source_tests": 1998,
+  "fresh_tests": 1998,
+  "skips": 0,
+  "source_resource_warnings": 0,
+  "fresh_resource_warnings": 0,
+  "manifest_entries": 420,
+  "stress": {
+    "append_byte_and_hash_comparisons": 100,
+    "verified_compatibility_records": 100,
+    "threaded_writers": 8,
+    "threaded_audit_records": 160,
+    "unique_threaded_record_ids": 160,
+    "unused_path_lock_instances": 1000,
+    "unused_path_locks_retained": 0,
+    "live_owner_lock_retained": true,
+    "resource_warnings": 0,
+    "native_windows": false
+  },
+  "native_windows_mt5_verified": false,
+  "failed_append_guarantees_rollback": false,
+  "automatic_corrupt_tail_repair": false,
+  "full_history_algorithm_changed": false,
+  "universal_memory_leak_certification": false
+}

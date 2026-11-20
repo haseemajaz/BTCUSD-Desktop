@@ -1,0 +1,84 @@
+{
+  "version": "3.9.83-btc",
+  "baseline": {
+    "tests": 2428,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "resource_warnings": [],
+    "other_warning_counts": {},
+    "seconds": 22.758
+  },
+  "source_suite": {
+    "tests": 2458,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "resource_warnings": [],
+    "other_warning_counts": {},
+    "seconds": 31.75
+  },
+  "new_test_methods": 30,
+  "browser_scenarios": 299,
+  "static": {
+    "database_module_byte_unchanged": true,
+    "report_validation_byte_unchanged": true,
+    "legacy_backtest_module_byte_unchanged": true,
+    "backtest_functions_and_classes_AST_unchanged": true,
+    "server_functions_and_classes_AST_unchanged": true,
+    "python_files_compiled": 179,
+    "inline_javascript_bundles_checked": 5,
+    "critical_modules_byte_unchanged": [
+      "patterns.py",
+      "playbook_strategies.py",
+      "signal_filter.py",
+      "signal_lifecycle.py",
+      "risk_manager.py",
+      "portfolio_risk.py",
+      "strategy_voter.py",
+      "regime_router.py",
+      "event_backtester.py",
+      "trade_ledger.py",
+      "mt5_feed.py",
+      "live_history.py",
+      "live_safety.py",
+      "public_data.py"
+    ],
+    "sizing_functions_AST_unchanged": true,
+    "v82_test_support_files_byte_unchanged": 132,
+    "updated_existing_test_fixtures": [],
+    "existing_test_assertions_byte_unchanged": true,
+    "simulation_metadata_checks_identical_in_both_pages": true,
+    "recorded_regime_merge_checks_identical_in_both_pages": true,
+    "dashboard_and_standalone_request_deadlines_identical": true
+  },
+  "controls": {
+    "availability_time_role_cases": 132,
+    "invalid_sizing_rejections": 54,
+    "valid_sizing_control": {
+      "lot_size": 10.0,
+      "stop_distance": 10.0,
+      "risk_usd": 100.0,
+      "risk_actual": 100.0,
+      "risk_pct": 1.0,
+      "balance": 10000.0
+    },
+    "identical_valid_diagnostic_texts": 200
+  },
+  "patch": {
+    "patch_reproduces_final_production_changes": true,
+    "production_files": 2
+  },
+  "native_windows_mt5_demo_verified": false,
+  "environment": {
+    "python": "3.13.14 (main, Jul 15 2026, 00:00:00) [GCC 11.5.0 20240719 (Red Hat 11.5.0-5)]",
+    "platform": "Linux-6.18.49-x86_64-with-glibc2.34",
+    "packages": {
+      "flask": "3.1.3",
+      "flask-cors": "6.0.5",
+      "scipy": "1.18.1",
+      "pandas": "3.0.6",
+      "numpy": "2.5.3"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "version": "3.9.53-btc",
+  "baseline_tests": 1643,
+  "new_test_methods": 29,
+  "original_regression_subtest_failures": 63,
+  "source_tests": 1672,
+  "fresh_tests": 1672,
+  "skips": 0,
+  "manifest_entries": 376,
+  "stress": {
+    "seed": 3953,
+    "valid_record_pairs": 2000,
+    "feed_constructor_pairs": 200,
+    "detector_pairs": 100,
+    "mismatches": 0
+  },
+  "native_windows_mt5_verified": false,
+  "broker_missing_interval_case_verified": false,
+  "existing_database_resource_warnings_resolved": false
+}

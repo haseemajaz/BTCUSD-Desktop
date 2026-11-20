@@ -1,0 +1,52 @@
+@echo off
+setlocal
+title BTCUSD Super Agent
+color 0A
+cd /d "%~dp0"
+
+echo.
+echo  ============================================
+echo    BTCUSD Super Agent - Starting...
+echo  ============================================
+echo.
+
+if not exist ".venv\Scripts\python.exe" (
+    echo [SETUP] Python environment is missing.
+    call SETUP_WINDOWS.bat
+    if errorlevel 1 exit /b 1
+)
+
+".venv\Scripts\python.exe" -c "import MetaTrader5" >nul 2>&1
+if errorlevel 1 (
+    echo [SETUP] MetaTrader5 Python module is missing.
+    call SETUP_WINDOWS.bat
+    if errorlevel 1 exit /b 1
+)
+
+tasklist /fi "imagename eq terminal64.exe" 2>nul | find /i "terminal64.exe" >nul
+if errorlevel 1 (
+    echo [WARNING] MetaTrader 5 desktop terminal is not running.
+    echo Open MT5, log in, enable BTCUSD in Market Watch, then continue.
+    pause
+)
+
+echo  [1] Full dashboard mode (default)
+echo  [2] Minimal mode (signals only, no dashboard)
+echo  [3] Scalping mode (M1+M5 only, 5s scan)
+echo  [4] Swing mode (M15+H1, 30s scan)
+echo.
+set /p choice="Select mode (1-4, Enter for default): "
+
+if "%choice%"=="2" (
+    ".venv\Scripts\python.exe" scanner.py --no-dashboard
+) else if "%choice%"=="3" (
+    ".venv\Scripts\python.exe" scanner.py --tfs M1,M5 --interval 5 --minconf 72
+) else if "%choice%"=="4" (
+    ".venv\Scripts\python.exe" scanner.py --tfs M15,H1 --interval 30 --minconf 70
+) else (
+    ".venv\Scripts\python.exe" scanner.py
+)
+
+echo.
+echo Scanner stopped. Review any error shown above.
+pause

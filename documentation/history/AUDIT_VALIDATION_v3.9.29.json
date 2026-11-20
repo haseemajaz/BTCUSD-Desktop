@@ -1,0 +1,85 @@
+{
+  "release": "3.9.29-btc",
+  "environment": {
+    "platform": "Linux",
+    "python": "3.13.14",
+    "packages": {
+      "flask": "3.1.3",
+      "flask-cors": "6.0.5",
+      "pandas": "3.0.6",
+      "numpy": "2.5.3"
+    }
+  },
+  "baseline": {
+    "release": "3.9.28-btc",
+    "archive_sha256": "13c896b31fee7a05706caa8c24997519d82f1b4dc92f43c64f6e2938ef01a3ae",
+    "manifest_entries": 274,
+    "tests_passed": 729,
+    "skipped": 0
+  },
+  "initial_probe": {
+    "methods": 36,
+    "raw_failures_including_subtests": 37,
+    "errors_including_subtests": 7,
+    "distinct_bug_count": null
+  },
+  "followup_probe": {
+    "methods": 53,
+    "raw_failures": 4,
+    "errors": 1,
+    "note": "includes added disclosure expectation; not a distinct bug count"
+  },
+  "controls_probe": {
+    "methods": 55,
+    "raw_failures_including_subtests": 4,
+    "errors": 0
+  },
+  "updated_suite": {
+    "tests_passed": 784,
+    "new_methods": 55,
+    "skipped": 0
+  },
+  "execution_stress": {
+    "seed": 3919,
+    "histories": 300,
+    "paired_side_runs": 600,
+    "matched_trade_pairs": 1413,
+    "invariant_failures": 0,
+    "scope": "synthetic executable-surface parity, not detector parity or profitability"
+  },
+  "sizing_stress": {
+    "seed": 3918,
+    "cases": 2000,
+    "accepted": 1501,
+    "rejected": 499,
+    "invariant_failures": 0
+  },
+  "syntax": {
+    "python_compilation": true,
+    "frontend_syntax": [
+      "dashboard",
+      "backtest",
+      "radar",
+      "market_terminal",
+      "DOCS"
+    ],
+    "execution_token_scan": true
+  },
+  "fresh_extraction": {
+    "tests_passed": 784,
+    "skipped": 0,
+    "compilation": true,
+    "manifest_entries": 279
+  },
+  "limitations": [
+    "Linux with controlled provider/broker tests; native Windows/MT5 not validated",
+    "Context source authenticity and availability-time semantics not independently verified",
+    "Conflicting selected rows compare normalized CSV text, not numeric semantic equivalence",
+    "Malformed context files fail validation and can suspend the scan until repaired",
+    "FVG remains gross idealized midpoint-touch research without costs or real fills",
+    "Entry-bar target deferral is conservative, not an exact path reconstruction",
+    "Expiry/no-touch R are placeholders; formation-order drawdown is not portfolio equity",
+    "No live provider network, rendered UI, new detector harness or DOCX regeneration",
+    "No production load or profitability certification"
+  ]
+}

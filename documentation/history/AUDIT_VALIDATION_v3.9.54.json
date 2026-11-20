@@ -1,0 +1,20 @@
+{
+  "version": "3.9.54-btc",
+  "baseline_tests": 1672,
+  "new_test_methods": 36,
+  "original_regression_failures": 24,
+  "source_tests": 1708,
+  "fresh_tests": 1708,
+  "skips": 0,
+  "manifest_entries": 380,
+  "stress": {
+    "seed": 3954,
+    "valid_csv_pairs": 300,
+    "snapshot_roundtrips": 100,
+    "underflow_rejections": 100,
+    "mismatches": 0
+  },
+  "declared_web_dependencies_restored": true,
+  "native_windows_mt5_verified": false,
+  "all_database_resource_warnings_resolved": false
+}

@@ -1,0 +1,77 @@
+{
+  "release": "3.9.35-btc",
+  "environment": {
+    "platform": "Linux",
+    "python": "3.13.14",
+    "packages": {
+      "flask": "3.1.3",
+      "flask-cors": "6.0.5",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6"
+    }
+  },
+  "baseline": {
+    "release": "3.9.34-btc",
+    "manifest_entries": 299,
+    "tests_passed": 1016,
+    "skipped": 0,
+    "archive_sha256": "9439075e45cad1abcf5ff506cbca55eb963b859a99827c87a9af4ca735e6dba7"
+  },
+  "initial_probe": {
+    "methods": 33,
+    "raw_failures": 51,
+    "raw_errors": 8,
+    "distinct_bug_count": null,
+    "note": "Native MT5 import availability resolved by exact class AST harness; initial import failure excluded"
+  },
+  "updated_suite": {
+    "tests_passed": 1069,
+    "new_methods": 53,
+    "skipped": 0
+  },
+  "execution_stress": {
+    "seed": 3919,
+    "histories": 300,
+    "paired_side_runs": 600,
+    "matched_trade_pairs": 1413,
+    "invariant_failures": 0,
+    "scope": "synthetic executable-surface parity, not detector parity or profitability"
+  },
+  "sizing_stress": {
+    "seed": 3918,
+    "cases": 2000,
+    "accepted": 1501,
+    "rejected": 499,
+    "invariant_failures": 0
+  },
+  "integration": {
+    "two_connection_ledger_extrema": true,
+    "real_posix_signals": [
+      "SIGINT",
+      "SIGTERM"
+    ],
+    "signal_scope": "isolated exact scanner-class AST with real SQLite and controlled resources/loop, not full native scanner"
+  },
+  "syntax": {
+    "python_compilation": true,
+    "frontend_bundles": 5,
+    "execution_token_scan": true
+  },
+  "fresh_extraction": {
+    "tests_passed": 1069,
+    "skipped": 0,
+    "compilation": true,
+    "manifest_entries": 303
+  },
+  "limitations": [
+    "Typed IDs are not authorization/account namespaces; raw direct API defects do not prove exposed HTTP abuse",
+    "Monitoring extrema are lower bounds from supplied observations, not full or authenticated tick paths",
+    "Historical records are not repaired",
+    "Console stop is cooperative, not cancellation or atomic stop/admission",
+    "Separate Flask daemon/web-server lifecycle is unchanged",
+    "No native Windows/MT5, live endpoints, sound/toast, full GUI/browser or load test",
+    "POSIX integration may skip on Windows",
+    "No detector harness or DOCX regeneration",
+    "No profitability or bug-free certification"
+  ]
+}

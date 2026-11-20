@@ -1,0 +1,13 @@
+@echo off
+setlocal
+title BTCUSD FIB/FVG Point-in-Time Research
+cd /d "%~dp0"
+if not exist ".venv\Scripts\python.exe" (
+  echo [SETUP] Run SETUP_WINDOWS.bat first.
+  pause
+  exit /b 1
+)
+set "CSV=%~1"
+if "%CSV%"=="" set /p CSV="Enter or drag the broker OHLCV CSV path: "
+".venv\Scripts\python.exe" fib_fvg_research_cli.py "%CSV%" --timeframe H1
+pause

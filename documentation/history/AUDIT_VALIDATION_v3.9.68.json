@@ -1,0 +1,27 @@
+{
+  "version": "3.9.68-btc",
+  "baseline_tests": 2085,
+  "new_test_methods": 24,
+  "original_assertion_failures_including_subtests": 23,
+  "source_tests": 2109,
+  "fresh_tests": 2109,
+  "skips": 0,
+  "source_resource_warnings": 0,
+  "fresh_resource_warnings": 0,
+  "manifest_entries": 436,
+  "stress": {
+    "seed": 3968,
+    "genuine_mixed_payload_comparisons": 500,
+    "unused_fallback_numeric_comparisons": 500,
+    "random_selection_cases": 1000,
+    "resource_warnings": 0
+  },
+  "input_precedence_changed": false,
+  "genuine_zero_remains_evidence": true,
+  "mixed_timestamp_semantics": "latest_contributing_observation_not_uniform_freshness",
+  "per_field_freshness_engine_added": false,
+  "native_windows_mt5_verified": false,
+  "risk_thresholds_changed": false,
+  "broker_execution_added": false,
+  "profitability_certified": false
+}

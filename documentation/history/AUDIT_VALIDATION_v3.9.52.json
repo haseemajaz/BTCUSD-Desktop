@@ -1,0 +1,61 @@
+{
+  "release": "3.9.52-btc",
+  "environment": {
+    "platform": "Linux",
+    "python": "3.13.14",
+    "packages": {
+      "flask": "3.1.3",
+      "flask-cors": "6.0.5",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6"
+    }
+  },
+  "baseline": {
+    "release": "3.9.51-btc",
+    "manifest_entries": 368,
+    "tests_passed": 1611,
+    "skipped": 0,
+    "archive_sha256": "7995896c498610ea8194ff445f5040fc99ce923ebe308ad1ba9bbbebb9af9f18"
+  },
+  "initial_probe": {
+    "methods": 16,
+    "failures": 16,
+    "errors": 0
+  },
+  "updated_suite": {
+    "tests_passed": 1643,
+    "new_methods": 32,
+    "skipped": 0
+  },
+  "wire_stress": {
+    "seed": 3952,
+    "valid_json_cases": 1000,
+    "underflow_rejection_cases": 100,
+    "context_selection_pairs": 200,
+    "optional_number_pairs": 200,
+    "news_decision_pairs": 200,
+    "mismatches": 0,
+    "failures": 0,
+    "scope": "synthetic framing/numeric/selection compatibility and explicit underflow rejection; not authenticated data, broker behavior or profitability"
+  },
+  "fresh_extraction": {
+    "tests_passed": 1643,
+    "skipped": 0,
+    "manifest_entries": 372
+  },
+  "checks": {
+    "python_compilation": true,
+    "frontend_bundles": 5,
+    "static_token_scan": true,
+    "zip_integrity": true,
+    "external_sha256": true
+  },
+  "not_validated_this_turn": [
+    "native Windows/MT5",
+    "broker missing-interval/reconnect case",
+    "live external providers",
+    "real browser",
+    "detector/sizing/bootstrap/event-execution stress rerun",
+    "authenticated data or profitability"
+  ]
+}

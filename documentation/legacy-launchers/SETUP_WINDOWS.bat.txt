@@ -1,0 +1,146 @@
+@echo off
+setlocal EnableExtensions EnableDelayedExpansion
+title BTCUSD Super Agent - Windows Setup
+color 0B
+cd /d "%~dp0"
+
+set "PIP_DISABLE_PIP_VERSION_CHECK=1"
+set "PIP_NO_INPUT=1"
+set "LOG=%CD%\setup_windows.log"
+
+>"%LOG%" echo BTCUSD Super Agent setup started %DATE% %TIME%
+
+echo.
+echo ============================================================
+echo   BTCUSD Super Agent - Windows Environment Setup v3.9.76
+echo ============================================================
+echo.
+echo This installer repairs an incomplete or corrupted .venv automatically.
+echo Setup details are saved to setup_windows.log.
+echo.
+
+set "PY_CMD="
+del /q ".python_runtime_ok" >nul 2>&1
+py -3.12 -c "from pathlib import Path; Path('.python_runtime_ok').write_text('312')" >nul 2>&1
+if exist ".python_runtime_ok" set "PY_CMD=py -3.12"
+if not defined PY_CMD (
+  del /q ".python_runtime_ok" >nul 2>&1
+  py -3.11 -c "from pathlib import Path; Path('.python_runtime_ok').write_text('311')" >nul 2>&1
+  if exist ".python_runtime_ok" set "PY_CMD=py -3.11"
+)
+del /q ".python_runtime_ok" >nul 2>&1
+
+if not defined PY_CMD (
+  echo [NOTICE] 64-bit Python 3.12 or 3.11 was not found.
+  set /p INSTALL_PY="Install Python 3.12 with the Windows launcher now? (Y/N): "
+  if /I not "!INSTALL_PY!"=="Y" goto :no_python
+  py install 3.12 >>"%LOG%" 2>&1
+  if errorlevel 1 goto :no_python
+  set "PY_CMD=py -3.12"
+)
+
+%PY_CMD% -c "import struct,sys; sys.exit(0 if struct.calcsize('P')*8==64 else 1)" >nul 2>&1
+if errorlevel 1 goto :wrong_arch
+
+echo [1/5] Checking the private environment...
+if exist ".venv\Scripts\python.exe" (
+  ".venv\Scripts\python.exe" -c "import pip,MetaTrader5,pandas,numpy,scipy,flask" >nul 2>&1
+  if not errorlevel 1 goto :already_ready
+  echo       Existing .venv is incomplete or damaged. Rebuilding it...
+  call :stop_venv_python
+  timeout /t 2 /nobreak >nul
+  rmdir /s /q ".venv" >>"%LOG%" 2>&1
+  if exist ".venv" goto :venv_locked
+)
+
+REM A fresh environment avoids pip's Windows self-upgrade file-lock failure.
+echo [2/5] Creating a clean environment with %PY_CMD%...
+%PY_CMD% -m venv ".venv" >>"%LOG%" 2>&1
+if errorlevel 1 goto :venv_failed
+if not exist ".venv\Scripts\python.exe" goto :venv_failed
+
+echo [3/5] Bootstrapping the bundled pip...
+".venv\Scripts\python.exe" -m ensurepip --upgrade >>"%LOG%" 2>&1
+if errorlevel 1 goto :failed
+".venv\Scripts\python.exe" -m pip --version
+if errorlevel 1 goto :failed
+
+REM Do NOT upgrade pip in place here. On Windows that can lock pip's own files
+REM and leave invalid ~ip folders. The bundled pip is sufficient to install wheels.
+echo [4/5] Installing project requirements...
+".venv\Scripts\python.exe" -m pip install --only-binary=:all: -r requirements.txt >>"%LOG%" 2>&1
+if errorlevel 1 (
+  echo       Binary-only install did not complete; retrying normal installation...
+  ".venv\Scripts\python.exe" -m pip install -r requirements.txt >>"%LOG%" 2>&1
+  if errorlevel 1 goto :requirements_failed
+)
+
+echo [5/5] Verifying the complete runtime...
+".venv\Scripts\python.exe" -c "import MetaTrader5 as mt5; import pandas,numpy,scipy,flask; print('MetaTrader5 module OK:', mt5.__version__); print('Runtime verification OK')"
+if errorlevel 1 goto :requirements_failed
+
+echo.
+echo SETUP COMPLETE.
+echo Open MetaTrader 5, log in, enable your broker's BTCUSD symbol,
+echo then run START_SCANNER.bat.
+pause
+exit /b 0
+
+:already_ready
+echo [READY] The existing environment passed all import checks.
+".venv\Scripts\python.exe" -c "import MetaTrader5 as mt5; print('MetaTrader5 module OK:', mt5.__version__)"
+echo Run START_SCANNER.bat to start the agent.
+pause
+exit /b 0
+
+:stop_venv_python
+REM Stop only Python processes whose executable lives inside this project's .venv.
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$root=[IO.Path]::GetFullPath('%CD%\.venv\'); Get-CimInstance Win32_Process -ErrorAction SilentlyContinue ^| Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($root,[StringComparison]::OrdinalIgnoreCase) } ^| ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }" >>"%LOG%" 2>&1
+exit /b 0
+
+:venv_locked
+echo.
+echo [ERROR] Windows is still locking files inside .venv.
+echo 1. Close every BTCUSD Agent window, VS Code/PyCharm, and Python terminal.
+echo 2. Restart Windows if the folder still cannot be deleted.
+echo 3. Delete this folder manually: %CD%\.venv
+echo 4. Run SETUP_WINDOWS.bat again.
+echo See setup_windows.log for details.
+pause
+exit /b 1
+
+:no_python
+echo.
+echo [ERROR] Install 64-bit Python 3.12, then rerun this setup.
+echo Download: https://www.python.org/downloads/windows/
+pause
+exit /b 1
+
+:wrong_arch
+echo.
+echo [ERROR] The detected Python is not 64-bit. MetaTrader5 requires matching
+ echo 64-bit Python and a 64-bit MetaTrader 5 terminal.
+pause
+exit /b 1
+
+:venv_failed
+echo.
+echo [ERROR] The clean virtual environment could not be created.
+echo Delete .venv, confirm Python 3.12 is 64-bit, and retry.
+echo See setup_windows.log for the detailed error.
+pause
+exit /b 1
+
+:requirements_failed
+echo.
+echo [ERROR] A required package, including MetaTrader5, could not be installed.
+echo Review setup_windows.log. Confirm internet access, 64-bit Python 3.12,
+echo and that antivirus/Controlled Folder Access is not blocking this folder.
+pause
+exit /b 1
+
+:failed
+echo.
+echo [ERROR] Setup did not complete. Review setup_windows.log.
+pause
+exit /b 1

@@ -1,0 +1,25 @@
+{
+  "version": "3.9.65-btc",
+  "baseline_tests": 1998,
+  "new_test_methods": 24,
+  "original_controlled_runner_failed_methods": 12,
+  "source_tests": 2022,
+  "fresh_tests": 2022,
+  "skips": 0,
+  "source_resource_warnings": 0,
+  "fresh_resource_warnings": 0,
+  "manifest_entries": 424,
+  "stress": {
+    "seed": 3965,
+    "valid_json_comparisons": 200,
+    "fresh_manager_fault_recovery_cycles": 100,
+    "fault_handles_closed_once": 200,
+    "source_anchor_bytes_unchanged": true,
+    "resource_warnings": 0
+  },
+  "native_windows_mt5_verified": false,
+  "risk_thresholds_changed": false,
+  "automatic_state_repair": false,
+  "native_close_release_guaranteed": false,
+  "profitability_certified": false
+}

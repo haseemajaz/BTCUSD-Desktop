@@ -1,0 +1,84 @@
+{
+  "release": "3.9.39-btc",
+  "environment": {
+    "platform": "Linux",
+    "python": "3.13.14",
+    "packages": {
+      "flask": "3.1.3",
+      "flask-cors": "6.0.5",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6"
+    }
+  },
+  "baseline": {
+    "release": "3.9.38-btc",
+    "manifest_entries": 316,
+    "tests_passed": 1187,
+    "skipped": 0,
+    "archive_sha256": "dd031076e55412878c0f1250910b65dbc9417fc6a9b3ce5e6de9612387497e31"
+  },
+  "initial_probe": {
+    "methods": 12,
+    "raw_failures": 11,
+    "raw_errors": 0,
+    "passed_methods": 1,
+    "distinct_bug_count": null
+  },
+  "updated_suite": {
+    "tests_passed": 1223,
+    "new_methods": 36,
+    "skipped": 0
+  },
+  "execution_stress": {
+    "seed": 3919,
+    "histories": 300,
+    "paired_side_runs": 600,
+    "matched_trade_pairs": 1413,
+    "invariant_failures": 0,
+    "scope": "synthetic executable-surface parity, not detector parity or profitability"
+  },
+  "sizing_stress": {
+    "seed": 3918,
+    "cases": 2000,
+    "accepted": 1501,
+    "rejected": 499,
+    "invariant_failures": 0
+  },
+  "integration": {
+    "temporary_sqlite": true,
+    "http_flask_test_client": true,
+    "read_only_source_preservation": true,
+    "native_mt5": false,
+    "real_http_socket": false
+  },
+  "syntax": {
+    "python_compilation": true,
+    "frontend_bundles": 5,
+    "execution_token_scan": true
+  },
+  "fresh_extraction": {
+    "tests_passed": 1223,
+    "skipped": 0,
+    "compilation": true,
+    "manifest_entries": 320
+  },
+  "legacy_return_tolerance": {
+    "win_absolute_R": 0.005,
+    "loss_absolute_R": 5e-05,
+    "additional_ULPs": 2
+  },
+  "limitations": [
+    "Completed/invalid source rows are not repaired; strict evidence can block existing reports",
+    "Geometry/sign/rounding validation is not authenticated fills or exact within-tolerance agreement",
+    "Existing zero extrema accepted; no complete pre-exit MFE/MAE certification",
+    "Resolution times are write times, not broker fill time; ID ties are deterministic only",
+    "Intermediate finite guards can block theoretically rescalable results",
+    "Presentation rounding remains; persisted raw R unchanged",
+    "Single captured query is not coherent multi-file export generation",
+    "No account/symbol isolation, atomic setup admission or broker-net cash reconciliation",
+    "No native Windows/MT5, real socket/browser, production history/load, fills/costs or holdout/demo certification",
+    "No new strategy/detector harness, broker execution, migration or regenerated DOCX",
+    "Existing ResourceWarnings are not resource-leak certification",
+    "No bug-free or profitability certification"
+  ]
+}

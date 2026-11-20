@@ -1,0 +1,68 @@
+{
+  "release": "3.9.34-btc",
+  "environment": {
+    "platform": "Linux",
+    "python": "3.13.14",
+    "packages": {
+      "flask": "3.1.3",
+      "flask-cors": "6.0.5",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6"
+    }
+  },
+  "baseline": {
+    "release": "3.9.33-btc",
+    "manifest_entries": 295,
+    "tests_passed": 972,
+    "skipped": 0,
+    "archive_sha256": "20230bbd7c2ed784f52586ffa5da88d14da807b0ace47ead29c05561060a24a6",
+    "note": "Declared Flask dependencies restored before authoritative baseline"
+  },
+  "initial_probe": {
+    "methods": 32,
+    "raw_failures": 41,
+    "raw_errors": 1,
+    "distinct_bug_count": null
+  },
+  "updated_suite": {
+    "tests_passed": 1016,
+    "new_methods": 44,
+    "skipped": 0
+  },
+  "execution_stress": {
+    "seed": 3919,
+    "histories": 300,
+    "paired_side_runs": 600,
+    "matched_trade_pairs": 1413,
+    "invariant_failures": 0,
+    "scope": "synthetic executable-surface parity, not detector parity or profitability"
+  },
+  "sizing_stress": {
+    "seed": 3918,
+    "cases": 2000,
+    "accepted": 1501,
+    "rejected": 499,
+    "invariant_failures": 0
+  },
+  "syntax": {
+    "python_compilation": true,
+    "frontend_bundles": 5,
+    "execution_token_scan": true
+  },
+  "fresh_extraction": {
+    "tests_passed": 1016,
+    "skipped": 0,
+    "compilation": true,
+    "manifest_entries": 299
+  },
+  "limitations": [
+    "Fault injection does not prove native OS clock failure, live delivery or account loss",
+    "Cooldown remains per-instance volatile state, not a durable delivery receipt",
+    "Paper admission/output/cooldown commit are not a crash-atomic transaction",
+    "Health diagnostics are not complete candle coverage, source authenticity or trade approval",
+    "Health remains single-producer; arbitrary concurrent direct state mutation unsupported",
+    "No native Windows/MT5, sound/toast device, live endpoint, rendered browser or load test",
+    "No detector harness or DOCX regeneration",
+    "No profitability or bug-free certification"
+  ]
+}

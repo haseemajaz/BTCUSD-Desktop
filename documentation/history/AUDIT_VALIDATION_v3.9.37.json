@@ -1,0 +1,91 @@
+{
+  "release": "3.9.37-btc",
+  "environment": {
+    "platform": "Linux",
+    "python": "3.13.14",
+    "packages": {
+      "flask": "3.1.3",
+      "flask-cors": "6.0.5",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6"
+    }
+  },
+  "baseline": {
+    "release": "3.9.36-btc",
+    "manifest_entries": 308,
+    "tests_passed": 1111,
+    "skipped": 0,
+    "archive_sha256": "bc9f2b6fb2fa734d57ed140a89d89d3fc17333c37d5b2706e9e2f18a64861559"
+  },
+  "initial_probe": {
+    "methods": 12,
+    "raw_failures": 31,
+    "raw_errors": 1,
+    "distinct_bug_count": null
+  },
+  "baseline_concurrency_probe": {
+    "independent_connections": 2,
+    "duplicate_rows": 2,
+    "errors": 0,
+    "scope": "controlled interleaving of dedup reads in independent module instances"
+  },
+  "updated_suite": {
+    "tests_passed": 1147,
+    "new_methods": 36,
+    "skipped": 0
+  },
+  "execution_stress": {
+    "seed": 3919,
+    "histories": 300,
+    "paired_side_runs": 600,
+    "matched_trade_pairs": 1413,
+    "invariant_failures": 0,
+    "scope": "synthetic executable-surface parity, not detector parity or profitability"
+  },
+  "sizing_stress": {
+    "seed": 3918,
+    "cases": 2000,
+    "accepted": 1501,
+    "rejected": 499,
+    "invariant_failures": 0
+  },
+  "integration": {
+    "real_sqlite_interrupted_transaction": true,
+    "controlled_reservation_ordering": true,
+    "concurrent_subprocess_writers": 4,
+    "stored_signal_rows": 1,
+    "failure_injection": [
+      "SQL",
+      "commit",
+      "rollback",
+      "close",
+      "connection PRAGMA"
+    ],
+    "native_mt5": false
+  },
+  "syntax": {
+    "python_compilation": true,
+    "frontend_bundles": 5,
+    "execution_token_scan": true
+  },
+  "fresh_extraction": {
+    "tests_passed": 1147,
+    "skipped": 0,
+    "compilation": true,
+    "manifest_entries": 312
+  },
+  "limitations": [
+    "IDs are not authenticated ownership/account namespaces",
+    "Return-sign validation does not recompute R against stored geometry or authenticate fills",
+    "Historical rows are not rewritten",
+    "Separate setup lookup/insert is not atomic admission",
+    "Direct SQL writers can bypass dedup reservation; no unique constraint added",
+    "Committed write plus later close failure can have ambiguous acknowledgement",
+    "Initialization is not transactional schema migration",
+    "Multi-file export/read generation is not coherent atomic snapshot",
+    "No actual Windows/MT5, production data/load, real fills/costs or holdout/demo validation",
+    "No new detector harness or regenerated DOCX",
+    "Existing fixture ResourceWarnings are not resource-leak certification",
+    "No bug-free or profitability certification"
+  ]
+}

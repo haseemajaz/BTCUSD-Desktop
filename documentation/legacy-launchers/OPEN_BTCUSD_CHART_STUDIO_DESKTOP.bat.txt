@@ -1,0 +1,15 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+set "URL=http://localhost:5000/terminal"
+where msedge.exe >nul 2>&1
+if not errorlevel 1 (
+  start "BTCUSD Chart Studio" msedge.exe --app=%URL% --start-maximized
+  exit /b 0
+)
+where chrome.exe >nul 2>&1
+if not errorlevel 1 (
+  start "BTCUSD Chart Studio" chrome.exe --app=%URL% --start-maximized
+  exit /b 0
+)
+start "" "%URL%"

@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BTCUSD Backtest & Analytics</title>
+<script src="/publication-guard.js"></script>
+<script src="/assets/chart-4.4.1.umd.js"></script>
+<style>
+:root{--bg0:#04060e;--bg1:#07090f;--bg2:#0c1020;--bg3:#111626;--bdr:#1c2a42;--bdr2:#243558;--green:#00e096;--g3:rgba(0,224,150,.1);--red:#ff3355;--r3:rgba(255,51,85,.1);--Bitcoin:#f0b429;--gd3:rgba(240,180,41,.1);--blue:#3dacff;--b2:rgba(61,172,255,.1);--purple:#9a6aef;--p2:rgba(154,106,239,.1);--cyan:#00c8e8;--c2:rgba(0,200,232,.1);--orange:#ff7830;--white:#dce8ff;--muted:#3d5070;--muted2:#5a7090;--fh:system-ui,-apple-system,"Segoe UI",sans-serif;--fm:Consolas,"Liberation Mono",monospace;--fu:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg0);color:var(--white);font-family:var(--fu);min-height:100vh;padding-bottom:40px}
+#topbar{background:#050810;border-bottom:1px solid var(--bdr2);display:flex;align-items:center;padding:0 20px;height:52px;gap:12px}
+.logo{font-family:var(--fh);font-size:14px;font-weight:700;letter-spacing:4px;color:var(--Bitcoin)}
+.logo span{color:var(--white);opacity:.5}
+.back-link{padding:4px 12px;border:1px solid var(--bdr);border-radius:3px;background:transparent;color:var(--muted);font-size:14px;cursor:pointer;font-family:var(--fu);transition:all .18s;text-decoration:none;display:inline-block}
+.back-link:hover{color:var(--white);border-color:var(--bdr2)}
+#run-btn{padding:7px 22px;border:1px solid var(--green);border-radius:4px;background:var(--g3);color:var(--green);font-size:14px;font-weight:600;cursor:pointer;font-family:var(--fu);transition:all .2s;margin-left:auto}
+#run-btn:hover:not(:disabled){background:var(--green);color:#000}
+#run-btn:disabled{opacity:.45;cursor:not-allowed;border-color:var(--muted)}
+#top-status{font-size:14px;color:var(--muted);font-family:var(--fm);margin-left:8px;min-width:280px}
+
+/* Progress bar */
+#progress-wrap{background:var(--bg1);border-bottom:1px solid var(--bdr);padding:0;height:0;overflow:hidden;transition:height .3s}
+#progress-wrap.active{height:42px;padding:10px 20px}
+.prog-inner{display:flex;align-items:center;gap:12px}
+.prog-track{flex:1;height:4px;background:var(--bdr);border-radius:2px}
+.prog-fill{height:100%;border-radius:2px;background:var(--green);transition:width .5s;width:0%}
+.prog-pct{font-family:var(--fm);font-size:14px;color:var(--green);min-width:36px;text-align:right}
+.prog-msg{font-size:14px;color:var(--muted2);margin-top:0}
+
+.page{max-width:1400px;margin:0 auto;padding:20px}
+h2{font-family:var(--fh);font-size:14px;font-weight:700;letter-spacing:2px;color:var(--Bitcoin);margin-bottom:12px;text-transform:uppercase}
+.section{margin-bottom:28px}
+
+/* Stat cards */
+.cg{display:grid;gap:10px;margin-bottom:14px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}
+.scard{background:var(--bg2);border-radius:6px;padding:14px 16px;border:1px solid var(--bdr)}
+.scard.hi{border-color:var(--Bitcoin);background:var(--gd3)}.scard.ok{border-color:var(--green);background:var(--g3)}.scard.bad{border-color:var(--red);background:var(--r3)}
+.sl{font-size:14px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
+.sv{font-family:var(--fm);font-size:22px;font-weight:700}
+.sb{font-size:14px;color:var(--muted2);margin-top:3px}
+
+/* Chart cards */
+.cc{background:var(--bg2);border-radius:6px;padding:16px;border:1px solid var(--bdr)}
+.cc h3{font-size:14px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px}
+.cw{position:relative;height:200px}
+.cw2{position:relative;height:180px}
+
+/* Table */
+.stable{width:100%;border-collapse:collapse;font-size:14px}
+.stable th{font-size:14px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;padding:7px 10px;border-bottom:1px solid var(--bdr);text-align:left;background:var(--bg3)}
+.stable td{padding:8px 10px;border-bottom:1px solid var(--bdr);font-family:var(--fm);color:var(--muted2)}
+.stable tr:hover td{background:var(--bg3)}
+.stable td:first-child{color:var(--white);font-family:var(--fu);font-weight:500;font-size:14px}
+.wrbar{height:4px;border-radius:2px;background:var(--bdr);margin-top:3px}
+.wrfill{height:100%;border-radius:2px}
+.badge{font-size:14px;font-weight:700;padding:2px 7px;border-radius:3px;border:1px solid}
+
+/* Regime */
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rcard{background:var(--bg2);border-radius:6px;padding:12px;border:1px solid var(--bdr)}
+.rtf{font-size:14px;font-weight:700;color:var(--cyan);margin-bottom:4px;font-family:var(--fm)}
+.rname{font-size:14px;font-weight:600;margin-bottom:4px}
+.rdesc{font-size:14px;color:var(--muted2);line-height:1.5}
+.radx{font-size:14px;color:var(--muted);margin-top:4px;font-family:var(--fm)}
+.rpill{font-size:14px;padding:1px 6px;border-radius:2px;margin:1px;display:inline-block;border:1px solid}
+.rbest{margin-top:5px;font-size:14px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px}
+
+/* Confluence */
+.confgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.confcard{background:var(--bg2);border-radius:6px;padding:16px;border:1px solid var(--bdr)}
+.confdir{font-size:20px;font-weight:700;font-family:var(--fh);letter-spacing:2px;margin-bottom:6px}
+.confgrade{font-size:34px;font-weight:700;font-family:var(--fh)}
+.confact{font-size:14px;color:var(--muted2);margin-top:6px;line-height:1.5}
+.confreason{font-size:14px;color:var(--muted);padding:3px 0;border-bottom:1px solid var(--bdr)}
+
+/* State panels */
+#idle-msg{text-align:center;padding:60px 20px;color:var(--muted)}
+#idle-msg h3{font-family:var(--fh);font-size:14px;color:var(--Bitcoin);margin-bottom:10px}
+#idle-msg p{font-size:14px;line-height:1.7;max-width:500px;margin:0 auto}
+#error-panel{display:none;background:var(--r3);border:1px solid var(--red);border-radius:6px;padding:14px 18px;color:var(--red);font-size:14px;margin-bottom:16px;line-height:1.6}
+.warning{background:rgba(240,180,41,.07);border:1px solid rgba(240,180,41,.3);border-radius:5px;padding:10px 14px;font-size:14px;color:var(--Bitcoin);line-height:1.6;margin-bottom:18px}
+.mc-note{font-size:14px;color:var(--muted2);line-height:1.7;padding:10px 12px;background:var(--bg3);border-radius:4px;border:1px solid var(--bdr);margin-top:10px}
+
+/* v3.9.100 — consistent route names and reachable workspace. */
+.app-navigation{gap:16px}.app-routes{flex-wrap:wrap}.app-navigation a{min-height:44px;display:inline-flex;align-items:center;padding:10px 12px;line-height:1.4;white-space:normal}.app-navigation a:focus-visible{outline:3px solid #8ac0ff;outline-offset:3px}.app-routes a[aria-current="page"]{background:#213a54;color:#edf5ff;border-color:#7ca9d7}
+@media(max-width:700px){.app-routes{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}.app-routes a{min-width:0;overflow-wrap:anywhere}.app-navigation{padding:12px 16px}}
+</style>
+<style id="desktop-comfort-layout">
+/* v3.9.89: document scrolling, readable controls, reachable navigation. */
+html{scroll-behavior:smooth;scroll-padding-top:110px;scrollbar-gutter:stable}html,body{height:auto!important;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5}*{min-width:0}button,[role=button],input,select,.navbtn,.tool,.tf,.chipbtn,.rpanel-tab{min-height:44px}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8adfff;outline-offset:3px}a{color:#99c8ff}.app-navigation{position:sticky;top:0;z-index:90;display:flex;align-items:center;flex-wrap:wrap;gap:16px 32px;padding:16px 24px;background:#101b26;border-bottom:1px solid #3c5267;font:16px/1.5 system-ui,sans-serif;color:#edf5ff}.app-navigation a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border-radius:8px;text-decoration:none;white-space:normal}.app-navigation a:hover{background:#22384b}.app-navigation a[aria-current=page]{background:#22384b;color:#fff;border:1px solid #63829d}.app-navigation .app-brand{font-size:18px;font-weight:750;color:#fff;margin-right:auto}.app-routes{display:flex;flex-wrap:wrap;gap:8px}.page-jumps{display:flex;flex-wrap:wrap;gap:12px;padding:16px 24px;background:#101720;border-bottom:1px solid #33475a;font:14px/1.5 system-ui,sans-serif}.page-jumps a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #486078;border-radius:8px;text-decoration:none}section,aside,[id]{scroll-margin-top:120px}footer{min-height:40px;height:auto;padding:10px 16px}
+#app{height:auto!important;min-height:100vh;grid-template-rows:auto auto auto auto!important;overflow:visible!important}#main{grid-template-columns:minmax(260px,.85fr) minmax(0,1.8fr) minmax(300px,1fr);gap:24px;padding:24px;background:transparent;overflow:visible;align-items:start}#left,#mid,#right{height:auto;max-height:none;min-width:0;overflow:visible;border:1px solid #33475a;border-radius:10px}#mid{min-height:640px}#chart-area{height:480px;min-height:360px;flex:none}#chart-hd{flex-wrap:wrap;gap:12px;padding:16px}#sigwrap,#strat-panel,#right,.rpanel-content{height:auto;max-height:none;overflow:visible}#sigwrap{padding:12px}#bnotes{height:auto;max-height:none;overflow:visible}#top{min-height:90px;height:auto;flex-wrap:wrap;gap:12px;padding:16px 24px}#top .ts{min-width:90px}#filterbar{height:auto;min-height:56px;flex-wrap:wrap;gap:12px;padding:12px 24px}#tfgrid{gap:8px;padding:16px}.lgrid,.agrid{gap:12px}.lcell,.acell{padding:12px}.rpanel-tab{font-size:14px;padding:12px 8px;white-space:normal}.ops-console{padding:16px}.ops-grid{gap:12px}.ops-v{font-size:14px}#footer{height:auto;min-height:40px;flex-wrap:wrap;padding:12px 24px;gap:12px}
+.app{width:100%;max-width:100%;height:auto;min-height:100vh;overflow:visible;grid-template-rows:auto auto auto auto}.top,.toolbar{height:auto;min-height:60px;flex-wrap:wrap;gap:12px;padding:16px 24px;overflow:visible}.workspace{grid-template-columns:60px minmax(0,1fr) minmax(280px,340px);gap:16px;padding:24px;align-items:start}.stage{min-height:680px;grid-template-rows:520px 150px;border:1px solid #33475a;border-radius:8px;overflow:hidden}.chartWrap{height:520px;min-height:360px}.side{display:block!important;height:auto;max-height:none;overflow:visible;border:1px solid #33475a;border-radius:8px}.drawbar{gap:12px;border:1px solid #33475a;border-radius:8px}.drawbar .tool{min-width:44px;min-height:44px;width:44px}.sideTabs{display:flex;flex-wrap:wrap}.sideTabs button{min-height:44px;font-size:14px;padding:12px}.shell{max-width:1680px;padding:32px}.hero,.layout,.grid{gap:24px}.page{width:100%;max-width:1600px;padding:24px;margin:0 auto}.section{margin:24px 0}.tbl-wrap,.table-wrap{max-width:100%;overflow-x:auto}.rpanel-content[style*="display: flex"]{overflow:visible}
+@media(max-width:1279px){#main{display:flex;flex-direction:column;gap:24px}#left,#mid,#right{width:100%;max-height:none;overflow:visible}#mid{order:-1}.workspace{grid-template-columns:60px minmax(0,1fr)}.side{grid-column:1/-1}.layout{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.top .spacer{display:none}}
+@media(max-width:650px){.app-navigation{padding:12px 16px;gap:8px}.app-navigation .app-brand{width:100%;margin:0}.app-routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.app-navigation a{font-size:14px}.page-jumps{padding:12px 16px;gap:8px}#main{padding:16px;gap:24px}#top,#filterbar{padding:16px;gap:12px}#chart-area{height:400px;min-height:300px}#chart-hd{padding:12px}#tfgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.ops-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace{display:flex;flex-direction:column;padding:16px;gap:16px}.drawbar{width:100%;display:flex;flex-direction:row;flex-wrap:wrap;padding:12px}.stage{width:100%;min-height:580px;grid-template-rows:430px 140px}.chartWrap{height:430px}.side{width:100%}.top,.toolbar{padding:16px;flex-wrap:wrap;overflow:visible}.shell,.page{padding:20px 16px}.mast{flex-wrap:wrap;gap:16px}.hero{padding:20px}.layout{display:block}.layout>aside{margin-top:24px}.stats,.metrics,.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:14px}#progress-wrap .prog-inner{flex-wrap:wrap}.ring{max-width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+/* Natural-height rows: do not compress enlarged labels into legacy strips. */
+#sbar,#pbar{height:auto;max-height:none;flex-wrap:wrap;overflow:visible;gap:8px;padding:16px 24px;align-items:center}#sbar .stab,#pbar .pp{flex:0 0 auto;min-width:max-content}#sbar .stab{padding:10px 12px;min-height:44px}#sbar .sdiv{display:none}#ssct,#ptot{margin-left:0;width:100%}#pbar .pp{padding:6px 10px}#setups-panel{max-height:none;overflow:visible}.rpanel-tabs{position:relative;top:auto;flex-wrap:wrap}.rpanel-tab{flex:1 0 90px}.setup-hdr,.setup-r1,.ops-head{flex-wrap:wrap;gap:8px}.setup-filter-pill{min-height:40px;padding:8px}#diag-panel{padding:16px;overflow-y:auto}.diag-box{max-width:100%;max-height:calc(100dvh - 32px);overflow-y:auto}.chart-empty{padding:24px}.chart-empty-steps{flex-wrap:wrap;gap:8px}.chart-empty-title{font-size:20px;line-height:1.35}.chart-empty-copy{font-size:16px;line-height:1.5;max-width:460px}.chart-empty-step{font-size:14px}
+@media(max-width:650px){#sbar,#pbar{padding:16px}.chart-empty{padding:16px}.chart-empty-copy{max-width:100%}#chart-hd .ctb{flex:0 0 auto}.lcell,.acell{overflow-wrap:anywhere}.diag-box{padding:20px}}
+
+/* The root document owns scrolling; no fixed drawer may cover mobile content. */
+body{overflow:visible!important;width:100%;max-width:100%}.side{position:static!important;inset:auto!important;transform:none!important;width:auto;z-index:auto;box-shadow:none!important}.sideTabs{position:relative;top:auto}.ops-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ops-k,.ops-v{overflow-wrap:anywhere}.ctb,.togbtn,.tfc,.tftab{min-height:44px}.chart-empty-card{width:min(440px,100%);max-height:100%;padding:24px;overflow:auto}.chart-empty{padding:20px}.statusPanel .miniStats{grid-template-columns:repeat(2,minmax(0,1fr))}.statusPanel small,.statusPanel span{overflow-wrap:anywhere}#topbar{height:auto;min-height:64px;padding:16px 20px;flex-wrap:wrap;gap:16px}#topbar>*{flex-shrink:0}#top-status{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;flex:1 1 300px}#progress-wrap.active{height:auto;min-height:62px}.warning{font-size:16px;line-height:1.6}
+@media(max-width:650px){.side{width:100%}.chart-empty{padding:16px}.chart-empty-card{padding:20px}#chart-area{height:460px;min-height:460px}#topbar{padding:16px}#topbar .back-link{padding:12px}#run-btn{margin-left:0}#top-status{flex-basis:100%;margin-left:0}.g4,.g3,.g2{grid-template-columns:1fr}.chartHud{flex-wrap:wrap;max-width:calc(100% - 16px)}.replay{flex-wrap:wrap;min-height:64px}.replay input{flex:1 1 140px}.foot{flex-wrap:wrap;height:auto;padding:12px 16px;gap:8px}}
+
+#sbar2{height:auto;min-height:48px;flex-wrap:wrap;gap:12px;padding:12px 24px}#sbar2>span{flex:0 1 auto;white-space:normal;overflow-wrap:anywhere;max-width:100%}#sbar2 .sbv{display:none}#sbar2 #slp{margin-left:0!important}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi span{white-space:normal;overflow-wrap:anywhere}.stale-controls{flex-wrap:wrap}label{overflow-wrap:anywhere}
+
+/* v3.9.102 — research-first hierarchy, bounded tables and legible states. */
+:root{color-scheme:dark;--bg0:#0e141c;--bg1:#121c28;--bg2:#17222e;--bg3:#1b2938;--bdr:#40556b;--bdr2:#7893ad;--white:#edf2f8;--muted:#b3c2d2;--muted2:#b3c2d2;--green:#88ddba;--red:#ff939c;--Bitcoin:#ffca79;--blue:#8ac0ff;--cyan:#8ac0ff;--orange:#ffb58a;--g3:#18332d;--r3:#34212a;--gd3:#30291d;--fu:system-ui,-apple-system,"Segoe UI",sans-serif;--fm:system-ui,-apple-system,"Segoe UI",sans-serif;--fh:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{font:16px/1.5 var(--fu)}#topbar{max-width:1440px;margin:0 auto;padding:32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.6fr);gap:32px;background:transparent;border:0;align-items:start}#topbar>*{min-width:0}.eyebrow{font-size:14px;color:var(--blue);letter-spacing:.07em;text-transform:uppercase;font-weight:650}.report-title h1{font-size:clamp(28px,3vw,40px);line-height:1.15;letter-spacing:-.025em;margin:12px 0 16px}.report-title p{color:var(--muted);max-width:65ch}.release-label{display:inline-block;margin-top:16px;font-size:14px;color:var(--muted);border:1px solid var(--bdr);padding:4px 8px;border-radius:4px}.report-actions{padding:20px;background:var(--bg2);border:1px solid var(--bdr);border-radius:12px;display:flex;flex-direction:column;align-items:flex-start;gap:16px}#run-btn{margin:0;padding:12px 20px;min-height:48px;border-radius:8px;background:#274767;color:#f3f7ff;border:1px solid #8ac0ff;font:600 16px/1.5 var(--fu)}#run-btn:hover:not(:disabled){background:#335b80;color:#fff}#run-btn:disabled{opacity:1;color:var(--muted);background:#202c39;border-color:#53677c}#top-status{margin:0;font:14px/1.5 var(--fu);width:100%;overflow-wrap:anywhere}.back-link{padding:10px 12px;min-height:44px;border:1px solid var(--bdr2);border-radius:8px;color:#cde3ff;font-size:14px}.page{max-width:1440px;padding:0 32px 40px}.warning{border:1px solid #8a7047;border-radius:8px;padding:16px 20px;background:#30291d;color:#ffca79;font-size:14px;max-width:100%;margin:0 0 24px}.warning strong{font-size:16px;font-weight:650}.report-guide{background:var(--bg2);border:1px solid var(--bdr);border-radius:12px;padding:0 20px;margin:24px 0}.report-guide summary{padding:16px 0;min-height:48px;cursor:pointer;color:#d6e8ff;font-weight:600}.guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:8px 0 24px}.guide-grid h3{font-size:18px;margin-bottom:8px}.guide-grid p{font-size:14px;color:var(--muted);max-width:65ch}.report-jumps{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}.report-jumps a{display:inline-flex;align-items:center;min-height:44px;padding:10px 12px;border:1px solid var(--bdr2);border-radius:8px;text-decoration:none;font-size:14px;color:#cde3ff}.report-jumps a:hover,.back-link:hover{background:#203040}#run-coverage{padding:16px;background:var(--bg2);border:1px solid #8a7047;border-left:3px solid #ffca79;border-radius:8px;color:#ffca79;margin:0 0 32px;overflow-wrap:anywhere}.section{margin:32px 0}h2{font:650 24px/1.3 var(--fu);color:var(--white);text-transform:none;letter-spacing:-.015em;margin-bottom:16px}.section-note{color:var(--muted);font-size:14px;max-width:75ch;margin:-4px 0 16px}.cg{gap:16px;margin-bottom:16px}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.scard{background:var(--bg2);padding:20px;border-radius:12px;border-color:var(--bdr);min-width:0}.scard.hi,.scard.ok,.scard.bad{background:var(--bg2);border-color:var(--bdr)}.sl{font-size:14px;letter-spacing:0;text-transform:none;color:var(--muted)}.sv{font-size:32px;line-height:1.25;font-weight:650;font-variant-numeric:tabular-nums;margin:8px 0;overflow-wrap:anywhere}.sb{color:var(--muted);line-height:1.5;overflow-wrap:anywhere}.cc{padding:24px;border-radius:12px;border-color:var(--bdr);min-width:0}.cc h3{font:650 20px/1.3 var(--fu);letter-spacing:0;text-transform:none;color:var(--white);margin-bottom:16px}.cw{height:300px}.cw2{height:280px}.strategy-chart-wrap{position:relative;height:340px}.chart-help{font-size:14px;color:var(--muted);margin:-4px 0 16px}.mc-note{padding:16px;background:var(--bg1);border-color:var(--bdr);border-radius:8px;line-height:1.6;overflow-wrap:anywhere}.table-hint{font-size:14px;color:var(--muted);margin:0 0 16px;max-width:75ch}.table-wrap{width:100%;max-width:100%;overflow-x:auto;border:1px solid var(--bdr);border-radius:8px;overscroll-behavior-x:contain}.stable{width:100%;min-width:900px;border-collapse:collapse;font-size:14px;table-layout:auto}.stable caption{text-align:left;padding:12px 16px;color:var(--muted);background:var(--bg1)}.stable th{padding:12px;font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap;background:var(--bg3)}.stable td{padding:16px 12px;color:var(--white);font-variant-numeric:tabular-nums;white-space:nowrap}.stable td:first-child{min-width:220px;max-width:280px;white-space:normal;overflow-wrap:anywhere}.stable td:nth-child(4){min-width:100px}.badge{display:inline-block;line-height:1.4;font-weight:600;border-radius:4px}.confgrid{gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}.confcard{padding:20px;border-radius:12px;min-width:0}.confdir{font-size:18px;letter-spacing:0}.confgrade{font-size:28px;line-height:1.3;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.confact,.confreason{overflow-wrap:anywhere;color:var(--muted)}.rgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.rcard{padding:20px;border-radius:12px;min-width:0}.rtf{font-size:16px;margin-bottom:8px}.rname{font-size:18px;overflow-wrap:anywhere}.radx,.rdesc{color:var(--muted);overflow-wrap:anywhere}.rpill{max-width:100%;overflow-wrap:anywhere;white-space:normal;border-radius:4px;padding:4px 8px;margin:4px 0}.rbest{color:var(--muted);letter-spacing:0;text-transform:none;margin-top:16px}#error-panel{padding:20px;border:1px solid #b37180;background:#34212a;color:#ff939c;border-radius:12px;font:16px/1.6 var(--fu);overflow-wrap:anywhere;margin:0 0 24px}#idle-msg{padding:40px 24px;border:1px solid var(--bdr);border-radius:12px;background:var(--bg2);margin-top:24px}#idle-msg h3{font-size:22px;color:var(--white)}#idle-msg p{font-size:16px;color:var(--muted);max-width:65ch}#progress-wrap{max-width:1376px;margin:0 auto;border:0;background:transparent}#progress-wrap.active{height:auto;padding:20px;margin-bottom:24px;background:var(--bg2);border:1px solid var(--bdr);border-radius:12px}.prog-track{height:6px;background:var(--bdr)}.prog-fill{background:var(--blue)}.prog-pct{color:#cde3ff;font-variant-numeric:tabular-nums}.prog-msg{margin-top:8px;font-size:14px;color:var(--muted);overflow-wrap:anywhere}summary:focus-visible,.table-wrap:focus-visible{outline:3px solid #8ac0ff;outline-offset:3px}#results [id]{scroll-margin-top:130px}
+@media(max-width:1100px){#topbar{grid-template-columns:1fr}.report-actions{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start}.report-actions #top-status{grid-column:2;grid-row:1/3}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:1fr}.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){#topbar{padding:24px 16px;gap:24px}.page{padding:0 16px 32px}.report-title h1{font-size:32px}.report-actions{display:flex;flex-direction:column;padding:20px}.report-actions #run-btn{width:100%}.warning{padding:16px}.guide-grid{grid-template-columns:1fr;gap:20px}.report-guide{padding:0 16px}.report-jumps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.report-jumps a{font-size:14px;overflow-wrap:anywhere}.cc{padding:16px}.g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.scard{padding:16px}.sv{font-size:28px}.confgrid,.rgrid{grid-template-columns:1fr}.cw{height:300px}.cw2{height:320px}.strategy-chart-wrap{height:400px}#progress-wrap.active{margin:0 16px 24px;padding:16px}#results [id]{scroll-margin-top:260px}h2{font-size:22px}.report-guide summary{padding:16px 0}}
+@media(max-width:360px){.g4{grid-template-columns:1fr}.report-jumps{grid-template-columns:1fr}.report-title h1{font-size:28px}.report-actions{padding:16px}.cw,.cw2{height:320px}.strategy-chart-wrap{height:440px}}
+
+/* Canvas fallback must fit even when the optional chart dependency is absent. */
+#results canvas{display:block;max-width:100%}
+
+/* The status label must not inherit a 300px vertical flex basis. */
+.report-actions #top-status{flex:0 1 auto}.g2{align-items:start}
+
+/* Avoid contradictory idle instructions while an existing worker owns the run. */
+body:has(#progress-wrap.active) #idle-msg{display:none}
+/* The chart library assigns width only to initialized canvases. Keep truthful
+   empty/unavailable guidance visible without manufacturing a plotted zero. */
+.chart-fallback{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted);font-size:14px;line-height:1.6}
+.cw:has(canvas:not([width])) .chart-fallback,.cw2:has(canvas:not([width])) .chart-fallback,.strategy-chart-wrap:has(canvas:not([width])) .chart-fallback{display:flex}
+
+/* Visual Round 31: preserve the report table, reflow its rows on narrow screens. */
+.mobile-table-hint{display:none}
+@media(max-width:1000px){
+  .table-hint.desktop-table-hint{display:none}
+  .mobile-table-hint{display:block}
+  .table-wrap{overflow-x:visible}
+  .stable{display:block;min-width:0;width:100%}
+  .stable caption{display:block}
+  .stable thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .stable tbody{display:block;padding:12px}
+  .stable tbody tr{display:block;border:1px solid var(--bdr);border-radius:8px;background:var(--bg2);overflow:hidden}
+  .stable tbody tr+tr{margin-top:12px}
+  .stable td,.stable td:first-child,.stable td:nth-child(4){display:grid;grid-template-columns:minmax(90px, .8fr) minmax(0, 1.2fr);align-items:center;gap:12px;width:100%;min-width:0;max-width:none;padding:10px 12px;white-space:normal;overflow-wrap:anywhere;text-align:left;border:0}
+  .stable td+td{border-top:1px solid var(--bdr)}
+  .stable td:not([colspan])::before{color:var(--muted);font-weight:600}
+  .stable td:first-child:not([colspan]){display:block}
+  .stable td:first-child:not([colspan])::before{display:block;margin-bottom:4px}
+  .stable td:nth-child(1):not([colspan])::before{content:"Strategy"}
+  .stable td:nth-child(2):not([colspan])::before{content:"Trades"}
+  .stable td:nth-child(3):not([colspan])::before{content:"Win Rate"}
+  .stable td:nth-child(4):not([colspan])::before{content:"Win Bar"}
+  .stable td:nth-child(5):not([colspan])::before{content:"Total R"}
+  .stable td:nth-child(6):not([colspan])::before{content:"Avg R/trade"}
+  .stable td:nth-child(7):not([colspan])::before{content:"Verdict"}
+  .stable td[colspan]{display:block}
+  .stable .wrbar{max-width:100%}
+}
+@media(max-width:760px){
+  .app-navigation{position:static}
+  html{scroll-padding-top:16px}
+  #results [id]{scroll-margin-top:16px}
+}
+@media(max-width:360px){.report-jumps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style id="merge-from-our-visual-round30-research">
+/* Mobile navigation scrolls with the document, leaving report content unobscured. */
+@media(max-width:700px){
+ html{scroll-padding-top:16px}
+ .app-navigation{position:static;padding:12px 16px;gap:8px}
+ .app-navigation .app-brand{width:100%;margin:0}
+ .app-routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:6px}
+ .app-routes a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;min-width:0;padding:8px 4px;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+ #results [id]{scroll-margin-top:16px}
+}
+@media(max-width:360px){
+ .app-routes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .report-jumps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .scard{padding:12px}
+ .sv{font-size:24px}
+}
+</style>
+<style id="round70-model-scope">
+.model-scope{margin:24px 0 32px;padding:20px 24px;background:var(--bg2);border:1px solid var(--bdr);border-radius:12px}
+.model-scope h2{margin:0 0 8px}.model-scope p{color:var(--muted);font-size:14px}.model-scope dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}.model-scope dl div{padding:14px;background:var(--bg3);border:1px solid var(--bdr);border-radius:8px;min-width:0}.model-scope dt{font-weight:650;color:var(--white);font-size:14px}.model-scope dd{margin:6px 0 0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}.model-scope summary{min-height:44px;cursor:pointer;padding:12px 0;color:var(--blue);font-weight:600}.model-scope details p{max-width:85ch}.model-scope summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}@media(max-width:700px){.model-scope{padding:16px}.model-scope dl{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="app-navigation" aria-label="Application"><a class="app-brand" href="/workspace">BTCUSD Workspace</a><div class="app-routes"><a href="/workspace">Workspace</a><a href="/">Advanced analysis</a><a href="/radar">Opportunity radar</a><a href="/terminal">Chart studio</a><a href="/backtest" aria-current="page">Research</a></div></nav>
+
+<header id="topbar">
+<div class="report-title"><span class="eyebrow">Historical simulation / research only</span><h1>Strategy research</h1><p>Review the saved sample, its coverage and its limits. Historical results are not live fills or forecasts.</p><span class="release-label">BTCUSD · v3.9.102-btc</span></div>
+<div class="report-actions"><button id="run-btn" onclick="startBacktest()">Run Backtest</button><span id="top-status" role="status" aria-live="polite">Checking the latest research report…</span><a class="back-link" href="/">Advanced analysis</a></div>
+</header>
+<!-- LIVE PROGRESS BAR -->
+<div id="progress-wrap" aria-label="Backtest worker progress">
+  <div class="prog-inner">
+    <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+    <div class="prog-pct" id="prog-pct">0%</div>
+  </div>
+  <div class="prog-msg" id="prog-msg" role="status" aria-live="polite">Starting...</div>
+</div>
+
+<div class="page">
+  <div class="warning"><strong>Historical evidence, not a trading forecast.</strong><br>
+    This backtest replays your pattern detection on real MT5 historical data. It does NOT predict the future — it measures what worked in the past. Use results to review historical behavior, not as proof of future profitability.
+  </div>
+
+  <div id="error-panel" role="status" aria-live="polite"></div>
+<details class="report-guide"><summary>How to read this report</summary><div class="guide-grid"><div><h3>Check the sample first</h3><p>Read history coverage and completed trade counts before comparing metrics. A small or partial sample is not proof of an edge.</p></div><div><h3>R is not account profit</h3><p>R is the report’s risk-normalized simulated return. It is not an authenticated broker fill or account P&amp;L.</p></div><div><h3>Resampling is not a forecast</h3><p>Bootstrap paths reuse the historical sample under model assumptions. Read the method and limitations beside the chart.</p></div><div><h3>Current context is separate</h3><p>Live confluence has its own freshness checks. It does not update the saved report or authorize a broker order.</p></div></div></details>
+
+  <!-- Idle state -->
+  <div id="idle-msg">
+    <h3>No Backtest Results Yet</h3>
+    <p>Click <strong style="color:var(--green)">Run Backtest</strong> above to analyze your last 400 bars of BTCUSD data across M5, M15, and H1 timeframes.<br><br>
+    The backtest will run all your patterns on historical data, simulate which trades would have won or lost, and show you detailed statistics. Takes about 60–90 seconds.</p>
+  </div>
+
+  <!-- Results (hidden until loaded) -->
+  <div id="results" style="display:none">
+<nav class="report-jumps" aria-label="Report sections"><a href="#report-summary">Summary</a><a href="#report-charts">Sample paths</a><a href="#report-strategies">Strategy table</a><a href="#report-context">Scanner context</a><a href="#report-regime">Recorded regime</a></nav>
+    <p id="run-coverage" style="color:var(--Bitcoin);font-size:14px"></p>
+
+    <section class="model-scope" aria-labelledby="scope-title">
+      <h2 id="scope-title">Report assumptions</h2>
+      <p>Recorded details for this saved report. Missing information is not assumed; results are modeled, not broker fills.</p>
+      <dl>
+        <div><dt>Sample &amp; win rate</dt><dd id="scope-sample">Not recorded.</dd></div>
+        <div><dt>Historical spread</dt><dd id="scope-spread">Not recorded.</dd></div>
+        <div><dt>Slippage &amp; commission</dt><dd id="scope-cost">Not recorded.</dd></div>
+        <div><dt>Execution assumptions</dt><dd id="scope-execution">Not recorded.</dd></div>
+        <div><dt>History &amp; warmup</dt><dd id="scope-history">Not recorded.</dd></div>
+      </dl>
+      <details><summary>How does separate FVG research differ?</summary>
+        <p>The separate FVG model is not this event backtest. Its win rate divides wins by resolved WIN and LOSS outcomes; its average modeled R divides by all formed zones, including no-touch and expired observations recorded as 0R placeholders, not confirmed break-even fills. It is gross and excludes spread, fees, slippage and partial fills. Its formation-ordered model R is not synchronized portfolio equity.</p>
+      </details>
+    </section>
+
+    <!-- Summary -->
+    <div class="section" id="report-summary">
+      <h2>Historical sample summary</h2>
+      <div class="cg g4">
+        <div class="scard hi"><div class="sl">Win Rate</div><div class="sv" id="s-wr">—</div><div class="sb" id="s-wr2">—</div></div>
+        <div class="scard"><div class="sl">Net R Earned</div><div class="sv" id="s-r">—</div><div class="sb" id="s-r2">—</div></div>
+        <div class="scard"><div class="sl">Profit Factor</div><div class="sv" id="s-pf">—</div><div class="sb">Gross wins ÷ gross losses</div></div>
+        <div class="scard"><div class="sl">Expectancy</div><div class="sv" id="s-exp">—</div><div class="sb">Average R per trade</div></div>
+      </div>
+      <div class="cg g4">
+        <div class="scard"><div class="sl">Total Trades</div><div class="sv" id="s-tot">—</div><div class="sb" id="s-tot2">—</div></div>
+        <div class="scard ok"><div class="sl">Avg Win</div><div class="sv" id="s-aw">—</div><div class="sb">R per winning trade</div></div>
+        <div class="scard bad"><div class="sl">Avg Loss</div><div class="sv" id="s-al">—</div><div class="sb">R per losing trade</div></div>
+        <div class="scard"><div class="sl">Max Drawdown</div><div class="sv" id="s-dd">—</div><div class="sb">Worst cumulative loss</div></div>
+      </div>
+    </div>
+
+    <!-- Charts row -->
+    <div class="cg g2" id="report-charts" style="margin-bottom:20px">
+      <div class="cc"><h3>Combined simulated cumulative R</h3><p class="chart-help" id="equity-scope">Portfolio treatment and chart coverage not recorded.</p><div class="cw"><canvas id="eq-chart" role="img" aria-label="Saved simulated cumulative R curve">Saved simulated cumulative R curve. Read the summary, strategy table and model notes for supporting information.</canvas><p class="chart-fallback">No curve displayed. Chart data or the chart library may be unavailable.</p></div></div>
+      <div class="cc">
+        <h3>Bootstrap sample paths</h3><p class="chart-help">Method, population and limitations are reported below. Displayed curves are only a subset.</p>
+        <div class="cw"><canvas id="mc-chart" role="img" aria-label="Bootstrap displayed sample paths">Bootstrap displayed sample paths. Read the summary, strategy table and model notes for supporting information.</canvas><p class="chart-fallback" id="mc-fallback">No sample paths displayed. Read the availability and model notes below.</p></div>
+        <div class="mc-note" id="mc-note">Run backtest to see Monte Carlo.</div>
+      </div>
+    </div>
+
+    <!-- Strategy table -->
+    <div class="section" id="report-strategies">
+      <h2>Strategy results · historical sample</h2><p class="section-note">Compare the sample size as well as the return. Positive samples are not proof of future profitability.</p>
+      <div class="cc">
+        <p class="table-hint desktop-table-hint">More columns may be off-screen. Scroll this table horizontally; keyboard users can focus the table area and use the arrow keys.</p><p class="table-hint mobile-table-hint">Each strategy shows the same saved metrics in a compact layout.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Historical strategy results"><table class="stable"><caption>Saved strategy metrics · simulated outcomes only</caption>
+          <thead><tr>
+            <th>Strategy</th><th>Trades</th><th>Win Rate</th><th>Win Bar</th>
+            <th>Total R</th><th>Avg R/trade</th><th>Verdict</th>
+          </tr></thead>
+          <tbody id="strat-tbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- Confluence + Regime side by side -->
+    <div class="cg g2" style="margin-bottom:20px">
+
+      <div class="section" style="margin:0" id="report-context">
+        <h2>Current scanner confluence</h2><p class="section-note">Separate current context, not part of the saved historical sample. A score is not permission to trade.</p>
+        <div class="confgrid">
+          <div class="confcard">
+            <div class="confdir" style="color:var(--green)">▲ BUY</div>
+            <div class="confgrade" id="cg-buy" style="color:var(--Bitcoin)">—</div>
+            <div class="confact" id="ca-buy">—</div>
+            <div id="cr-buy" style="margin-top:8px"></div>
+          </div>
+          <div class="confcard">
+            <div class="confdir" style="color:var(--red)">▼ SELL</div>
+            <div class="confgrade" id="cg-sell" style="color:var(--Bitcoin)">—</div>
+            <div class="confact" id="ca-sell">—</div>
+            <div id="cr-sell" style="margin-top:8px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" style="margin:0">
+        <h2>Historical win rate by pattern type</h2>
+        <div class="cc" style="padding:12px"><div class="cw2"><canvas id="type-chart" role="img" aria-label="Saved historical win rates by pattern type">Saved historical win rates by pattern type. Read the summary, strategy table and model notes for supporting information.</canvas><p class="chart-fallback" id="type-fallback">Pattern-type metrics are not recorded in this report.</p></div></div>
+      </div>
+
+    </div>
+
+    <!-- Regime -->
+    <div class="section" id="report-regime">
+      <h2>Recorded Market Regime — Saved Report Context</h2>
+      <div class="rgrid" id="regime-grid"></div>
+    </div>
+
+    <!-- Win rate bar chart -->
+    <div class="cc">
+      <h3>Historical win rate by strategy · first 10 listed</h3>
+      <div class="strategy-chart-wrap"><canvas id="strat-chart" role="img" aria-label="Saved historical win rates by strategy">Saved historical win rates by strategy. Read the summary, strategy table and model notes for supporting information.</canvas><p class="chart-fallback" id="strat-fallback">No chart displayed. Recorded strategy values remain in the table above.</p></div>
+    </div>
+
+  </div><!-- /results -->
+</div><!-- /page -->
+
+<script>
+const ConfluenceGuard=globalThis.PublicationGuard||{mark:p=>p,gate:()=>false,signal:()=>false};
+let eqChart=null, mcChart=null, typeChart=null, stratChart=null;
+let pollTimer=null,pollBusy=false,btUiGeneration=0,resultRequest=0,startBusy=false;
+if(window.Chart){Chart.defaults.color='#b3c2d2'; Chart.defaults.borderColor='#40556b';}
+
+// ── Backtest runner ──────────────────────────────────────────
+// A deadline bounds headers AND JSON-body parsing, even if abort is ignored.
+async function btFetchJSON(url,options={}){
+  const controller=new AbortController();
+  let timer;
+  const deadline=new Promise((_,reject)=>{
+    timer=setTimeout(()=>{controller.abort();reject(new Error('Request timed out; server work may still be running'));},8000);
+  });
+  try{
+    return await Promise.race([(async()=>{
+      const r=await fetch(url,{...options,signal:controller.signal});
+      const d=await r.json();
+      return {r,d};
+    })(),deadline]);
+  }finally{clearTimeout(timer);}
+}
+
+
+function btEscape(value){
+  return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function stopPolling(){
+  if(pollTimer!==null)clearTimeout(pollTimer);
+  pollTimer=null;
+}
+
+function clearResultVisuals(){
+  for(const chart of [eqChart,mcChart,typeChart,stratChart])if(chart)chart.destroy();
+  eqChart=mcChart=typeChart=stratChart=null;
+  for(const [canvasId,fallbackId] of [['mc-chart','mc-fallback'],['strat-chart','strat-fallback']]){document.getElementById(canvasId).style.visibility='hidden';document.getElementById(fallbackId).style.display='flex';}
+  document.getElementById('mc-note').textContent='No bootstrap evidence in this report.';
+  document.getElementById('regime-grid').innerHTML='';
+  document.getElementById('strat-tbody').innerHTML='';
+  document.getElementById('run-coverage').textContent='';
+}
+
+function backtestFailure(message){
+  stopPolling();
+  showProgress(false);
+  document.getElementById('results').style.display='none';
+  document.getElementById('idle-msg').style.display='none';
+  document.getElementById('run-btn').disabled=false;
+  const st=document.getElementById('top-status');
+  st.textContent='Backtest unavailable — '+message;st.style.color='var(--red)';
+  const ep=document.getElementById('error-panel');
+  ep.textContent=message;ep.style.display='block';
+}
+
+async function startBacktest(){
+  if(startBusy)return;
+  startBusy=true;
+  const generation=++btUiGeneration;
+  ++resultRequest;stopPolling();
+  document.getElementById('error-panel').style.display='none';
+  document.getElementById('results').style.display='none';
+  try{
+    clearResultVisuals();
+    document.getElementById('run-btn').disabled=true;
+    const st=document.getElementById('top-status');
+    st.textContent='Sending request to server...';st.style.color='var(--Bitcoin)';
+    const {r,d}=await btFetchJSON('/api/backtest/run',{method:'POST',headers:{'Content-Type':'application/json'}});
+    if(generation!==btUiGeneration)return;
+    if(!r.ok||d.status!=='started')throw new Error(d.error||'Server did not acknowledge backtest start');
+    showProgress(true);st.textContent='Running — waiting for worker status...';
+    startPolling();
+  }catch(e){
+    if(generation===btUiGeneration)backtestFailure('Start failed or acknowledgement is uncertain: '+e.message+'. Check server status before retrying.');
+  }finally{startBusy=false;}
+}
+
+function startPolling(){
+  stopPolling();
+  const generation=++btUiGeneration;
+  async function tick(){
+    if(generation!==btUiGeneration)return;
+    pollTimer=null;
+    if(pollBusy){pollTimer=setTimeout(tick,1000);return;}
+    pollBusy=true;
+    let again=false;
+    try{
+      const {r,d}=await btFetchJSON('/api/backtest/status',{cache:'no-store'});
+      if(generation!==btUiGeneration)return;
+      if(!r.ok||!d||typeof d.running!=='boolean'||(d.worker_busy!==undefined&&typeof d.worker_busy!=='boolean'))throw new Error(d?.error||'Invalid backtest status response');
+      if(d.worker_busy===true){
+        document.getElementById('results').style.display='none';
+        document.getElementById('run-btn').disabled=true;showProgress(true);
+        updateProgress(d.running?d:{...d,message:(d.message||'Backtest worker')+' — waiting for cleanup/diagnostics to finish'});
+        again=true;
+      }else{
+        if(d.step==='error'||d.error)throw new Error(d.error||'Backtest worker failed');
+        updateProgress(d);
+        if(d.running){again=true;}
+        else if(d.step==='done'){await loadResults();}
+        else{throw new Error('No active or completed run in this server process; refresh saved results separately.');}
+      }
+    }catch(e){
+      if(generation===btUiGeneration)backtestFailure('Status unavailable: '+e.message+'. The worker may still be running; check status before retrying.');
+    }finally{
+      pollBusy=false;
+      if(again&&generation===btUiGeneration)pollTimer=setTimeout(tick,1000);
+    }
+  }
+  pollTimer=setTimeout(tick,1000);
+}
+
+function showProgress(show){
+  const pw=document.getElementById('progress-wrap');
+  if(show) pw.classList.add('active');
+  else pw.classList.remove('active');
+}
+
+function updateProgress(d){
+  const pct=d.progress||0;
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('prog-msg').textContent=d.message||'';
+  document.getElementById('top-status').textContent=d.message||'';
+}
+
+// ── Load & render results ────────────────────────────────────
+async function loadResults(){
+  function coverageLabel(engine){
+    const unknown='History coverage not fully recorded in this saved report';
+    if(engine===undefined||engine===null)return unknown;
+    if(typeof engine!=='object'||Array.isArray(engine))throw new Error('Invalid report engine metadata');
+    if(!Object.hasOwn(engine,'history_coverage'))return unknown;
+    const c=engine.history_coverage;
+    if(!c||typeof c!=='object'||Array.isArray(c))throw new Error('Invalid history coverage');
+    const known=['M1','M5','M15','M30','H1','H4','D1','W1'];
+    const own=key=>Object.hasOwn(c,key);
+    const count=value=>Number.isSafeInteger(value)&&value>0;
+    const instant=value=>{
+      if(typeof value!=='string')throw new Error('Invalid history coverage timestamp');
+      const m=value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$/);
+      if(!m)throw new Error('Invalid history coverage timestamp');
+      const [year,month,day,hour,minute,second]=m.slice(1,7).map(Number);
+      const leap=year%4===0&&(year%100!==0||year%400===0);
+      const days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+      const offset=m[7]==='Z'?[0,0]:m[7].slice(1).split(':').map(Number);
+      const stamp=Date.parse(value);
+      if(year<1||month<1||month>12||day<1||day>days[month-1]||hour>23||minute>59||second>59||offset[0]>23||offset[1]>59||!Number.isFinite(stamp))throw new Error('Invalid history coverage timestamp');
+      return stamp;
+    };
+    if(own('complete')&&typeof c.complete!=='boolean')throw new Error('Invalid history coverage complete flag');
+    for(const key of ['warmup_bars','requested_bars_per_timeframe'])if(own(key)&&!count(c[key]))throw new Error('Invalid history coverage count: '+key);
+    if(own('requested_timeframes')&&(!Array.isArray(c.requested_timeframes)||!c.requested_timeframes.length||!c.requested_timeframes.every(tf=>known.includes(tf))||new Set(c.requested_timeframes).size!==c.requested_timeframes.length))throw new Error('Invalid requested history timeframes');
+    for(const key of ['loaded_timeframes','skipped_timeframes'])if(own(key)&&(!c[key]||typeof c[key]!=='object'||Array.isArray(c[key])||!Object.keys(c[key]).every(tf=>known.includes(tf))))throw new Error('Invalid history coverage map: '+key);
+    const loaded=own('loaded_timeframes')?Object.keys(c.loaded_timeframes):[];
+    const skipped=own('skipped_timeframes')?Object.keys(c.skipped_timeframes):[];
+    let rowsComplete=true;
+    for(const tf of loaded){
+      const row=c.loaded_timeframes[tf];
+      if(!row||typeof row!=='object'||Array.isArray(row))throw new Error('Invalid loaded history row');
+      if(Object.hasOwn(row,'bars')&&(!count(row.bars)||(own('warmup_bars')&&row.bars<=c.warmup_bars)))throw new Error('Invalid loaded history bar count');
+      for(const key of ['first_bar_utc','last_bar_utc'])if(Object.hasOwn(row,key))instant(row[key]);
+      if(Object.hasOwn(row,'first_bar_utc')&&Object.hasOwn(row,'last_bar_utc')&&instant(row.first_bar_utc)>instant(row.last_bar_utc))throw new Error('Reversed loaded history bounds');
+      if(!['bars','first_bar_utc','last_bar_utc'].every(key=>Object.hasOwn(row,key)))rowsComplete=false;
+    }
+    for(const tf of skipped)if(typeof c.skipped_timeframes[tf]!=='string'||!c.skipped_timeframes[tf].trim())throw new Error('Invalid skipped history reason');
+    if(loaded.some(tf=>skipped.includes(tf)))throw new Error('Overlapping history coverage');
+    if(own('requested_timeframes')){
+      if([...loaded,...skipped].some(tf=>!c.requested_timeframes.includes(tf)))throw new Error('Unrequested history timeframe');
+      if(own('loaded_timeframes')&&c.complete===true&&loaded.length!==c.requested_timeframes.length)throw new Error('Incomplete loaded history marked complete');
+      if(own('loaded_timeframes')&&own('skipped_timeframes')&&loaded.length+skipped.length!==c.requested_timeframes.length)throw new Error('Missing requested history disposition');
+    }
+    if(c.complete===true&&skipped.length)throw new Error('Skipped history marked complete');
+    if(own('complete')&&own('requested_timeframes')&&own('loaded_timeframes')&&own('skipped_timeframes')&&c.complete!==(skipped.length===0))throw new Error('Contradictory history completeness');
+    const required=['complete','requested_timeframes','loaded_timeframes','skipped_timeframes','warmup_bars','requested_bars_per_timeframe'];
+    if(!required.every(own)||!rowsComplete)return unknown;
+    return c.complete?'All requested timeframes loaded':'PARTIAL HISTORY — loaded: '+(loaded.join(', ')||'none')+'; skipped: '+skipped.join(', ');
+  }
+  const requestId=++resultRequest,generation=btUiGeneration;
+  document.getElementById('results').style.display='none';
+  try{
+    const {r,d}=await btFetchJSON('/api/backtest/results',{cache:'no-store'});
+    if(requestId!==resultRequest||generation!==btUiGeneration)return;
+    if(r.ok&&d?.running===true){
+      document.getElementById('results').style.display='none';
+      document.getElementById('run-btn').disabled=true;showProgress(true);startPolling();return;
+    }
+    if(!r.ok||d?.ready!==true)throw new Error(d?.error||d?.message||'No available backtest report');
+    clearResultVisuals();
+    document.getElementById('error-panel').style.display='none';
+    document.getElementById('idle-msg').style.display='none';
+    showProgress(false);document.getElementById('run-btn').disabled=false;
+    renderStats(d);renderEquityScope(d);renderEquity(d);
+    if(d.monte_carlo)renderMC(d.monte_carlo);
+    renderStratTable(d.by_strategy||{});renderTypeChart(d.by_type||{});renderStratChart(d.by_strategy||{});
+    renderRegime(d.regime===undefined?{}:d.regime,d.regime_recommendations);
+    const scope=coverageLabel(d.engine);
+    renderModelScope(d,scope);
+    document.getElementById('run-coverage').textContent=scope+' · Research report, not authenticated broker fills.'+(window.Chart?'':' Chart library unavailable; charts omitted.');
+    const st=document.getElementById('top-status');
+    st.textContent=(d.result_source==='persisted_previous_run'?'Saved previous run: ':'Last run: ')+d.generated+' · '+d.total_trades+' completed trades'+(d.total_trades===0?' — no performance evidence':' · Win rate: '+d.win_rate+'%');
+    st.style.color=d.total_trades===0?'var(--Bitcoin)':'var(--green)';
+    document.getElementById('results').style.display='block';
+  }catch(e){
+    if(requestId===resultRequest&&generation===btUiGeneration)backtestFailure('Results unavailable: '+e.message);
+  }
+}
+
+function fR(v){return (v>=0?'+':'')+v.toFixed(2)+'R';}
+function col(v,g,y,r){return v>=g?'var(--green)':v>=y?'var(--Bitcoin)':'var(--red)';}
+
+function renderModelScope(d,coverage){
+  const e=d.engine&&typeof d.engine==='object'&&!Array.isArray(d.engine)?d.engine:{};
+  const recorded=e.name==='chronological_event_backtester' && d.win_rate_denominator==='all completed outcomes including breakeven' && Number.isSafeInteger(d.breakeven) && d.expired===0 && d.wins+d.losses+d.breakeven===d.total_trades;
+  document.getElementById('scope-sample').textContent=recorded
+    ? d.total_trades+' completed outcomes. Win rate = wins ÷ all completed outcomes, including breakeven; expectancy = total modeled R ÷ completed outcomes.'+(d.total_trades===0?' No performance evidence.':'')
+    : d.total_trades+' reported trades. Win-rate and expectancy denominators are not recorded or could not be verified for this report.';
+  const checks=d.summary_consistency;
+  document.getElementById('scope-sample').textContent += checks?.summary==='checked' ? ' Outcome counts, win rate and expectancy checked; '+(checks.curve==='checked'?'final curve value checked.':'curve consistency not checked.')+' This does not authenticate the report.' : ' Internal arithmetic not checked for this report.';
+  document.getElementById('scope-spread').textContent=typeof e.spread_model==='string'&&e.spread_model.trim()&&e.spread_model.length<=240 ? e.spread_model : 'Not recorded in this report.';
+  const number=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0?String(x):'not recorded';
+  document.getElementById('scope-cost').textContent='Slippage (price units): '+number(e.slippage_price_units)+'; commission per lot per side: '+number(e.commission_per_lot_per_side)+'. Other execution costs may not be modeled.';
+  const entry=e.next_bar_entry===true?'Next-bar entry':e.next_bar_entry===false?'Next-bar entry disabled':'Entry timing not recorded';
+  const same=e.same_bar_policy==='stop_first'?'stop first when stop and target occur on the same bar':'same-bar policy not recorded or unsupported';
+  document.getElementById('scope-execution').textContent=entry+'; '+same+'. Intrabar paths remain unknown.';
+  const c=e.history_coverage||{};
+  const warmup=Number.isSafeInteger(c.warmup_bars)&&c.warmup_bars>0?c.warmup_bars+' warmup bars':'warmup not recorded';
+  const requested=Number.isSafeInteger(c.requested_bars_per_timeframe)&&c.requested_bars_per_timeframe>0?c.requested_bars_per_timeframe+' bars requested per timeframe':'requested bar count not recorded';
+  document.getElementById('scope-history').textContent=coverage+'; '+warmup+'; '+requested+'.';
+}
+
+function renderStats(d){
+  // Missing/invalid evidence is not a measured zero. Validate before writes.
+  for(const name of ['total_trades','wins','losses','expired']){
+    if(!Number.isSafeInteger(d[name])||d[name]<0)throw new Error('Invalid or missing summary count: '+name);
+  }
+  if(Object.hasOwn(d,'breakeven')&&(!Number.isSafeInteger(d.breakeven)||d.breakeven<0))throw new Error('Invalid summary breakeven count');
+  for(const name of ['win_rate','total_r','expectancy','avg_win_r','avg_loss_r','max_drawdown_r']){
+    if(!Number.isFinite(d[name]))throw new Error('Invalid or missing summary metric: '+name);
+  }
+  if(d.win_rate<0||d.win_rate>100||d.max_drawdown_r<0)throw new Error('Summary metric out of range');
+  if(!Object.hasOwn(d,'profit_factor')||(d.profit_factor!==null&&(!Number.isFinite(d.profit_factor)||d.profit_factor<0)))throw new Error('Invalid or missing profit factor');
+  if(typeof d.generated!=='string'||!d.generated.trim())throw new Error('Invalid or missing generated label');
+  const wr=d.win_rate;
+  const we=document.getElementById('s-wr');
+  we.textContent=d.total_trades===0?'N/A':wr.toFixed(1)+'%'; we.style.color=d.total_trades===0?'var(--muted)':col(wr,55,45,0);
+  document.getElementById('s-wr2').textContent=d.wins+' wins / '+d.losses+' losses / '+d.expired+' expired'+(Object.hasOwn(d,'breakeven')?' / '+d.breakeven+' breakeven':'');
+  const re=document.getElementById('s-r');
+  re.textContent=d.total_trades===0?'N/A':fR(d.total_r); re.style.color=d.total_trades===0?'var(--muted)':d.total_r>=0?'var(--green)':'var(--red)';
+  document.getElementById('s-r2').textContent=d.total_trades+' trades analyzed';
+  const pf=document.getElementById('s-pf');
+  pf.textContent=d.total_trades===0||d.profit_factor==null?'N/A':Number(d.profit_factor).toFixed(2);
+  pf.style.color=d.total_trades===0||d.profit_factor==null?'var(--muted)':col(d.profit_factor,1.5,1,0);
+  const ex=document.getElementById('s-exp');
+  ex.textContent=d.total_trades===0?'N/A':fR(d.expectancy); ex.style.color=d.total_trades===0?'var(--muted)':d.expectancy>=0?'var(--green)':'var(--red)';
+  document.getElementById('s-tot').textContent=d.total_trades;
+  document.getElementById('s-tot2').textContent='Generated: '+d.generated;
+  document.getElementById('s-aw').textContent=d.total_trades===0||d.wins===0?'N/A':fR(d.avg_win_r);
+  document.getElementById('s-al').textContent=d.total_trades===0||d.losses===0?'N/A':fR(d.avg_loss_r);
+  document.getElementById('s-dd').textContent=d.total_trades===0?'N/A':'-'+d.max_drawdown_r.toFixed(2)+'R';
+}
+
+function renderEquityScope(d){
+  const curve=Array.isArray(d.equity_curve)?d.equity_curve:[],n=curve.length;
+  const total=d.equity_curve_total_points,truncated=d.equity_curve_truncated;
+  const valid=Number.isSafeInteger(total)&&total>=0&&total===d.total_trades&&n<=total&&typeof truncated==='boolean'&&truncated===(n<total);
+  const coverage=valid?(n+' of '+total+' recorded outcomes displayed'+(truncated?' · earlier points omitted':' · complete recorded curve')):(n+' plotted points · complete-curve coverage not recorded or inconsistent');
+  const portfolio=d.engine?.name==='chronological_event_backtester'?'Timeframe simulations can overlap; combined R is not shared-capital portfolio or account equity.':'Portfolio treatment not recorded; this is not authenticated account equity.';
+  document.getElementById('equity-scope').textContent=portfolio+' '+coverage+'.';
+}
+
+function renderEquity(d){
+  const curve=(d.equity_curve||[]),canvas=document.getElementById('eq-chart'),fallback=canvas.nextElementSibling;
+  const available=!!window.Chart&&curve.length>0;
+  if(fallback){fallback.style.display=available?'none':'flex';fallback.textContent=curve.length?'Chart library unavailable; curve omitted.':'No recorded curve points in this report.';}
+  canvas.style.visibility=available?'visible':'hidden';
+  if(!available)return;
+  const vals=curve.map(p=>p.cum_r);
+  if(eqChart) eqChart.destroy();
+  eqChart=new Chart(document.getElementById('eq-chart').getContext('2d'),{
+    type:'line',
+    data:{labels:vals.map((_,i)=>i+1),datasets:[{data:vals,borderColor:'#00e096',borderWidth:1.5,pointRadius:0,tension:0,fill:true,
+      backgroundColor:(c)=>{const g=c.chart.ctx.createLinearGradient(0,0,0,180);g.addColorStop(0,'rgba(0,224,150,.18)');g.addColorStop(1,'rgba(0,224,150,0)');return g;}}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},
+      scales:{x:{title:{display:true,text:'Displayed outcome index'},ticks:{maxTicksLimit:5,font:{family:'system-ui',size:14}}},y:{grid:{color:'rgba(120,147,173,.25)'},ticks:{callback:v=>v+'R',font:{family:'system-ui',size:14}}}}}
+  });
+}
+
+function mcPointwiseMedian(curves){
+  if(!Array.isArray(curves)) throw new Error('Bootstrap sample paths must be arrays');
+  if(!curves.length) return [];
+  const length=curves[0]?.length;
+  if(!Number.isInteger(length)||length<1||!Array.from(curves).every(c=>Array.isArray(c)&&c.length===length&&Array.from(c).every(v=>Number.isFinite(v)&&v>=0)))
+    throw new Error('Bootstrap sample paths require complete finite non-negative points');
+  return Array.from({length},(_,i)=>{
+    const values=curves.map(c=>c[i]).sort((a,b)=>a-b);
+    const middle=Math.floor(values.length/2);
+    const value=values.length%2?values[middle]:values[middle-1]/2+values[middle]/2;
+    return Number(value.toFixed(2));
+  });
+}
+
+function renderMC(mc){
+  function metadataValid(m){
+    if(!m||typeof m!=='object'||Array.isArray(m))return false;
+    const count=v=>Number.isSafeInteger(v)&&v>=0;
+    if(!count(m.n_simulations)||m.n_simulations<1)return false;
+    for(const name of ['n_trades','historical_trades','block_size'])if(Object.hasOwn(m,name)&&(!count(m[name])||(name!=='historical_trades'&&m[name]<1)))return false;
+    const percentiles=['p5','p50','p95'];
+    if(!percentiles.every(name=>Number.isFinite(m[name])&&m[name]>=0))return false;
+    const ordered=['p5','p25','p50','p75','p95'].filter(name=>Object.hasOwn(m,name)).map(name=>m[name]);
+    if(!ordered.every((v,i)=>Number.isFinite(v)&&v>=0&&(i===0||v>=ordered[i-1])))return false;
+    if(!Number.isFinite(m.prob_profit)||m.prob_profit<0||m.prob_profit>100)return false;
+    const half=Object.hasOwn(m,'prob_terminal_half_loss')?m.prob_terminal_half_loss:m.prob_ruin;
+    if(!Number.isFinite(half)||half<0||half>100)return false;
+    for(const name of ['prob_ruin','prob_terminal_half_loss','max_drawdown_pct_p50','max_drawdown_pct_p95'])if(Object.hasOwn(m,name)&&(!Number.isFinite(m[name])||m[name]<0||m[name]>100))return false;
+    for(const name of ['method','model_limits'])if(Object.hasOwn(m,name)&&(typeof m[name]!=='string'||!m[name].trim()))return false;
+    return true;
+  }
+  const note=document.getElementById('mc-note');
+  if(mcChart){mcChart.destroy();mcChart=null;}
+  document.getElementById('mc-fallback').style.display='flex';
+  document.getElementById('mc-chart').style.visibility='hidden';
+  note.textContent='Simulation evidence unavailable: invalid or incomplete metadata.';
+  const curves=mc&&typeof mc==='object'&&Object.hasOwn(mc,'sample_curves')?mc.sample_curves:[];
+  const medians=mcPointwiseMedian(curves);
+  if(!metadataValid(mc))return;
+  const method=Object.hasOwn(mc,'method')?mc.method:'Method not recorded';
+  const detail=[mc.n_simulations+' simulated paths',method];
+  if(Object.hasOwn(mc,'historical_trades'))detail.push(mc.historical_trades+' observed trades');
+  if(Object.hasOwn(mc,'block_size'))detail.push('block size '+mc.block_size);
+  note.innerHTML='<strong>'+detail.map(btEscape).join(' · ')+'</strong><br>'+ 
+    'Best (95th): <span style="color:var(--green)">$'+Math.round(mc.p95).toLocaleString()+'</span> · '+
+    'Median: <span style="color:var(--Bitcoin)">$'+Math.round(mc.p50).toLocaleString()+'</span> · '+
+    'Worst (5th): <span style="color:var(--red)">$'+Math.round(mc.p5).toLocaleString()+'</span><br>'+ 
+    'Terminal profit probability: <span style="color:var(--cyan)">'+btEscape(mc.prob_profit)+'%</span> · '+
+    'Terminal balance &lt;50% of initial: <span style="color:var(--red)">'+btEscape(Object.hasOwn(mc,'prob_terminal_half_loss')?mc.prob_terminal_half_loss:mc.prob_ruin)+'%</span><br>'+ 
+    (mc.model_limits?'<span>'+btEscape(mc.model_limits)+'</span><br>':'')+
+    '<em>NOT a prediction. Small or biased samples remain unreliable. Overlay: displayed-path pointwise median, not the full simulation population median.</em>'+
+    (!window.Chart?' Chart library unavailable; curves omitted.':'');
+  if(!curves.length||!window.Chart)return;
+  document.getElementById('mc-fallback').style.display='none';document.getElementById('mc-chart').style.visibility='visible';
+  const labels=curves[0].map((_,i)=>i);
+  const datasets=curves.map((c,i)=>({data:c,borderColor:'rgba(138,192,255,'+Math.min(0.85,0.55+i*0.05)+')',borderWidth:1,pointRadius:0,tension:.3,fill:false}));
+  datasets.push({data:medians,borderColor:'#f0b429',borderWidth:2.5,pointRadius:0,tension:.3,fill:false,label:'Displayed-path median'});
+  if(mcChart) mcChart.destroy();
+  mcChart=new Chart(document.getElementById('mc-chart').getContext('2d'),{
+    type:'line',data:{labels,datasets},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},
+      scales:{x:{display:false},y:{grid:{color:'rgba(120,147,173,.25)'},ticks:{callback:v=>'$'+v.toLocaleString(),font:{family:'system-ui',size:14}}}}}
+  });
+}
+
+function renderStratTable(bs){
+  const tbody=document.getElementById('strat-tbody');
+  tbody.innerHTML='';
+  if(!Object.keys(bs).length){tbody.innerHTML='<tr><td colspan="7" style="color:var(--muted);text-align:center;padding:20px">No strategy data</td></tr>';return;}
+  Object.entries(bs).forEach(([name,s])=>{
+    if(!s||!Number.isSafeInteger(s.total)||s.total<0||!Number.isFinite(s.total_r)||!Number.isFinite(s.avg_r))throw new Error('Invalid strategy metrics');
+    const wr=s.win_rate;
+    if(!Number.isFinite(wr)||wr<0||wr>100)throw new Error('Invalid strategy win rate');
+    const wc=col(wr,55,45,0);
+    const rc=s.total_r>=0?'var(--green)':'var(--red)';
+    const verdict=s.total<30?`<span class="badge" style="color:var(--muted2);border-color:var(--muted2)">SMALL SAMPLE</span>`:
+                  s.avg_r>0?`<span class="badge" style="color:var(--green);border-color:var(--green);background:var(--g3)">POSITIVE SAMPLE</span>`:
+                  s.avg_r===0?`<span class="badge" style="color:var(--Bitcoin);border-color:var(--Bitcoin);background:var(--gd3)">MIXED SAMPLE</span>`:
+                  `<span class="badge" style="color:var(--red);border-color:var(--red);background:var(--r3)">NEGATIVE SAMPLE</span>`;
+    tbody.innerHTML+=`<tr>
+      <td>${btEscape(name)}</td><td>${btEscape(s.total)}</td>
+      <td style="color:${wc}">${wr}%</td>
+      <td><div class="wrbar"><div class="wrfill" style="width:${wr}%;background:${wc}"></div></div></td>
+      <td style="color:${rc}">${s.total_r>=0?'+':''}${btEscape(s.total_r)}R</td>
+      <td style="color:${rc}">${s.avg_r>=0?'+':''}${btEscape(s.avg_r)}R</td>
+      <td>${verdict}</td></tr>`;
+  });
+}
+
+function renderTypeChart(bt){
+  if(typeChart){typeChart.destroy();typeChart=null;}
+  const labels=Object.keys(bt),vals=labels.map(k=>bt[k]?.win_rate);
+  const fallback=document.getElementById('type-fallback'),canvas=document.getElementById('type-chart'),available=labels.length>0&&!!window.Chart;
+  fallback.textContent=labels.length?'No chart displayed. Chart library may be unavailable.':'No recorded pattern-type metrics in this report.';
+  fallback.style.display=available?'none':'flex';canvas.style.visibility=available?'visible':'hidden';
+  if(!available)return;
+  if(!vals.every(v=>Number.isFinite(v)&&v>=0&&v<=100))throw new Error('Invalid type win rate');
+  const colors=vals.map(v=>v>=55?'rgba(0,224,150,.7)':v>=45?'rgba(240,180,41,.7)':'rgba(255,51,85,.7)');
+  if(typeChart) typeChart.destroy();
+  typeChart=new Chart(document.getElementById('type-chart').getContext('2d'),{
+    type:'bar',data:{labels,datasets:[{data:vals,backgroundColor:colors,borderRadius:3,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{font:{family:'system-ui',size:14}}},
+              y:{min:0,max:100,grid:{color:'rgba(120,147,173,.25)'},ticks:{callback:v=>v+'%',font:{family:'system-ui',size:14}}}}}
+  });
+}
+
+function renderStratChart(bs){
+  if(stratChart){stratChart.destroy();stratChart=null;}
+  const top10=Object.entries(bs).slice(0,10),fallback=document.getElementById('strat-fallback'),canvas=document.getElementById('strat-chart'),available=top10.length>0&&!!window.Chart;
+  fallback.textContent=top10.length?'Chart library unavailable; strategy values remain in the table above.':'No recorded strategy metrics in this report.';
+  fallback.style.display=available?'none':'flex';canvas.style.visibility=available?'visible':'hidden';
+  if(!available)return;
+  const labels=top10.map(([n])=>n.length>22?n.slice(0,22)+'...':n);
+  const vals=top10.map(([,s])=>s?.win_rate);
+  if(!vals.every(v=>Number.isFinite(v)&&v>=0&&v<=100))throw new Error('Invalid strategy win rate');
+  const colors=vals.map(v=>v>=55?'rgba(0,224,150,.7)':v>=45?'rgba(240,180,41,.7)':'rgba(255,51,85,.7)');
+  if(stratChart) stratChart.destroy();
+  stratChart=new Chart(document.getElementById('strat-chart').getContext('2d'),{
+    type:'bar',data:{labels,datasets:[{data:vals,backgroundColor:colors,borderRadius:3,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,indexAxis:'y',plugins:{legend:{display:false}},
+      scales:{x:{min:0,max:100,grid:{color:'rgba(120,147,173,.25)'},ticks:{callback:v=>v+'%',font:{family:'system-ui',size:14}}},
+              y:{ticks:{font:{family:'system-ui',size:14}}}}}
+  });
+}
+
+function renderRegime(data,recommendations){
+  function recordedRows(observations,recommendations){
+    const group=value=>{
+      if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('Invalid recorded regime group');
+      return value;
+    };
+    const normalize=value=>{
+      const row=typeof value==='string'?{regime:value}:value;
+      if(!row||typeof row!=='object'||Array.isArray(row))throw new Error('Invalid recorded regime row');
+      for(const field of ['regime','description'])if(Object.hasOwn(row,field)&&(typeof row[field]!=='string'||(field==='regime'&&!row[field].trim())))throw new Error('Invalid recorded regime text: '+field);
+      for(const field of ['adx','confidence_adj'])if(Object.hasOwn(row,field)&&(!Number.isFinite(row[field])||(field==='adx'&&(row[field]<0||row[field]>100))))throw new Error('Invalid recorded regime measurement: '+field);
+      for(const field of ['best','avoid','best_strategies','avoid_strategies'])if(Object.hasOwn(row,field)&&(!Array.isArray(row[field])||!row[field].every(value=>typeof value==='string')))throw new Error('Invalid recorded regime strategies: '+field);
+      return row;
+    };
+    const raw=group(observations),recs=recommendations===undefined?{}:group(recommendations);
+    return [...new Set([...Object.keys(raw),...Object.keys(recs)])].map(tf=>{
+      const observation=Object.hasOwn(raw,tf)?normalize(raw[tf]):{};
+      const recommendation=Object.hasOwn(recs,tf)?normalize(recs[tf]):{};
+      for(const field of ['regime','adx','confidence_adj'])if(Object.hasOwn(observation,field)&&Object.hasOwn(recommendation,field)&&observation[field]!==recommendation[field])throw new Error('Conflicting recorded regime evidence: '+field);
+      const row={...observation,...recommendation};
+      if(Object.hasOwn(observation,'description'))row.description=observation.description;
+      for(const [field,alias] of [['best','best_strategies'],['avoid','avoid_strategies']]){
+        row[field]=Object.hasOwn(recommendation,field)?recommendation[field]:Object.hasOwn(recommendation,alias)?recommendation[alias]:Object.hasOwn(observation,field)?observation[field]:Object.hasOwn(observation,alias)?observation[alias]:[];
+      }
+      return [tf,row];
+    });
+  }
+  const grid=document.getElementById('regime-grid');
+  const rows=recordedRows(data,recommendations);
+  const cols={TRENDING_UP:'var(--green)',TRENDING_DOWN:'var(--red)',RANGING:'var(--Bitcoin)',VOLATILE:'var(--orange)',BREAKOUT:'var(--cyan)',NEUTRAL:'var(--muted2)'};
+  grid.innerHTML=rows.map(([tf,r])=>{
+    const rname=Object.hasOwn(r,'regime')?r.regime:'Regime not recorded';
+    const rdesc=r.description||'';
+    const color=Object.hasOwn(cols,rname)?cols[rname]:'var(--white)';
+    const metrics=[];
+    if(Object.hasOwn(r,'adx'))metrics.push('ADX:'+btEscape(r.adx));
+    if(Object.hasOwn(r,'confidence_adj'))metrics.push('Confidence adjustment:'+(r.confidence_adj>=0?'+':'')+btEscape(r.confidence_adj)+'%');
+    const bestHtml=r.best.map(s=>`<span class="rpill" style="color:var(--green);border-color:var(--green);background:var(--g3)">${btEscape(s)}</span>`).join('');
+    const avoidHtml=r.avoid.map(s=>`<span class="rpill" style="color:var(--red);border-color:var(--red);background:var(--r3)">${btEscape(s)}</span>`).join('');
+    return `<div class="rcard">
+      <div class="rtf">${btEscape(tf)}</div>
+      <div class="rname" style="color:${color}">${btEscape(rname)}</div>
+      <div class="rdesc">${btEscape(rdesc)}</div>
+      ${metrics.length?`<div class="radx">${metrics.join(' · ')}</div>`:''}
+      ${bestHtml?`<div class="rbest">Best strategies (recorded)</div>${bestHtml}`:''}
+      ${avoidHtml?`<div class="rbest" style="color:var(--red)">Avoid (recorded regime)</div>${avoidHtml}`:''}
+    </div>`;
+  }).join('')||'<div style="color:var(--muted)">No recorded regime data.</div>';
+}
+
+let confluenceBusy=false,confluencePacket=null;
+function clearConfluence(){
+  confluencePacket=null;
+  for(const dir of ['buy','sell']){
+    const grade=document.getElementById('cg-'+dir);grade.textContent='—';grade.style.color='var(--muted)';
+    document.getElementById('ca-'+dir).textContent='Current confluence unavailable';
+    document.getElementById('cr-'+dir).textContent='';
+  }
+}
+function confluenceCurrent(packet){return ConfluenceGuard.gate(packet)&&(!Object.hasOwn(packet,'expires_utc')||ConfluenceGuard.signal(packet))}
+function confluenceExpiry(){if(confluencePacket&&!confluenceCurrent(confluencePacket))clearConfluence()}
+async function loadConfluence(){
+  if(confluenceBusy)return;
+  confluenceBusy=true;
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000),started=performance.now();
+  try{
+    const r=await fetch('/api/confluence',{cache:'no-store',signal:controller.signal});
+    if(!r.ok)throw Error('Confluence HTTP '+r.status);
+    const d=ConfluenceGuard.mark(await r.json(),started);
+    if(d.error||d.ready!==true||!confluenceCurrent(d))throw Error('Confluence unavailable');
+    // Validate both panels before rendering either; zero is a genuine score.
+    for(const dir of ['buy','sell']){
+      const dd=d[dir];
+      if(!dd||!Number.isFinite(dd.score)||!Number.isFinite(dd.max_score)||dd.max_score<=0||dd.score<0||dd.score>dd.max_score||!Array.isArray(dd.reasons))throw Error('Invalid confluence score');
+    }
+    confluencePacket=d;
+    for(const dir of ['buy','sell']){
+      const dd=d[dir],gc=document.getElementById('cg-'+dir),sc=dd.score;
+      gc.textContent=(dd.grade||'—')+' ('+sc+'/'+dd.max_score+')';
+      gc.style.color=sc>=7?'var(--green)':sc>=5?'var(--Bitcoin)':'var(--red)';
+      document.getElementById('ca-'+dir).textContent=dd.action||'—';
+      document.getElementById('cr-'+dir).innerHTML=dd.reasons.slice(0,6).map(r=>`<div class="confreason">${btEscape(r)}</div>`).join('');
+    }
+  }catch(e){clearConfluence()}
+  finally{clearTimeout(timeout);confluenceBusy=false}
+}
+setInterval(confluenceExpiry,1000);
+
+// Init
+checkRunningStatus();
+loadConfluence();
+setInterval(loadConfluence,8000);
+
+// Also check if a backtest is already running
+async function checkRunningStatus(){
+  const generation=btUiGeneration;
+  try{
+    const {r,d}=await btFetchJSON('/api/backtest/status',{cache:'no-store'});
+    if(generation!==btUiGeneration)return;
+    if(!r.ok||typeof d?.running!=='boolean'||(d.worker_busy!==undefined&&typeof d.worker_busy!=='boolean'))throw new Error(d?.error||'Invalid backtest status response');
+    if(d.running||d.worker_busy===true){
+      document.getElementById('results').style.display='none';
+      showProgress(true);document.getElementById('run-btn').disabled=true;updateProgress(d);startPolling();
+    }else{await loadResults();}
+  }catch(e){if(generation===btUiGeneration)backtestFailure('Initial status unavailable: '+e.message);}
+}
+</script>
+</body>
+</html>

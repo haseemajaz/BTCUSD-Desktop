@@ -1,0 +1,12 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+title BTCUSD Super Agent - Public Feed Check
+color 0B
+if not exist ".venv\Scripts\python.exe" (
+  echo [ERROR] Run SETUP_WINDOWS.bat first.
+  pause
+  exit /b 1
+)
+".venv\Scripts\python.exe" public_data_check.py
+pause

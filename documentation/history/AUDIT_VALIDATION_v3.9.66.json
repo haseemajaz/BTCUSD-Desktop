@@ -1,0 +1,26 @@
+{
+  "version": "3.9.66-btc",
+  "baseline_tests": 2022,
+  "initial_environment_missing_flask": true,
+  "new_test_methods": 35,
+  "original_assertion_failures": 24,
+  "source_tests": 2057,
+  "fresh_tests": 2057,
+  "skips": 0,
+  "source_resource_warnings": 0,
+  "fresh_resource_warnings": 0,
+  "manifest_entries": 428,
+  "stress": {
+    "seed": 3966,
+    "ordinary_adapter_payload_comparisons": 2500,
+    "scalar_comparisons": 3000,
+    "synthetic_threaded_refresh_cycles": 100,
+    "live_http_used": false,
+    "resource_warnings": 0
+  },
+  "native_windows_mt5_verified": false,
+  "risk_thresholds_changed": false,
+  "broker_execution_added": false,
+  "already_rounded_float_zero_detectable": false,
+  "profitability_certified": false
+}

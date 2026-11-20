@@ -1,0 +1,21 @@
+{
+  "version": "3.9.57-btc",
+  "baseline_tests": 1779,
+  "new_test_methods": 32,
+  "original_assertion_failures": 12,
+  "original_malformed_input_errors": 8,
+  "source_tests": 1811,
+  "fresh_tests": 1811,
+  "skips": 0,
+  "manifest_entries": 392,
+  "stress": {
+    "seed": 3957,
+    "valid_policy_pairs": 1500,
+    "valid_batch_pairs": 300,
+    "malformed_row_rejections": 200,
+    "mismatches": 0
+  },
+  "native_windows_mt5_verified": false,
+  "all_database_resource_warnings_resolved": false,
+  "routing_policy_changed_for_valid_inputs": false
+}

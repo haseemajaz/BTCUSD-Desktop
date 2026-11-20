@@ -1,0 +1,27 @@
+{
+  "version": "3.9.59-btc",
+  "baseline_tests": 1841,
+  "new_test_methods": 37,
+  "original_applicable_methods": 32,
+  "original_assertion_failures": 23,
+  "original_errors": 0,
+  "source_tests": 1878,
+  "fresh_tests": 1878,
+  "skips": 0,
+  "manifest_entries": 400,
+  "stress": {
+    "seed": 3959,
+    "event_comparisons": 200,
+    "summary_comparisons": 100,
+    "bootstrap_comparisons": 100,
+    "walk_forward_comparisons": 20,
+    "legacy_monte_carlo_comparisons": 20,
+    "underflow_fixtures": 100,
+    "underflow_rejections": 300,
+    "mismatches": 0
+  },
+  "native_windows_mt5_verified": false,
+  "all_database_resource_warnings_resolved": false,
+  "later_float_arithmetic_universally_guarded": false,
+  "report_rounding_changed": false
+}

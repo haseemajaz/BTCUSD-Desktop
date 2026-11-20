@@ -1,0 +1,104 @@
+{
+  "version": "3.9.86-btc",
+  "baseline": {
+    "tests": 2534,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "resource_warnings": [],
+    "other_warning_counts": {},
+    "seconds": 24.072
+  },
+  "source_suite": {
+    "tests": 2574,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "resource_warnings": [],
+    "other_warning_counts": {},
+    "seconds": 36.841
+  },
+  "browser_cases": [
+    40,
+    9,
+    16,
+    18,
+    11,
+    28,
+    41,
+    36,
+    50,
+    50
+  ],
+  "browser_total": 299,
+  "new_headless_gui_methods": 40,
+  "original_fixed_probe_cases": 8,
+  "retained_invalidation_probe_cases": 6,
+  "valid_gui_fact_comparisons": 6,
+  "static": {
+    "database_module_byte_unchanged": true,
+    "report_validation_byte_unchanged": true,
+    "saved_packet_producers_byte_unchanged": true,
+    "freshness_reader_integrity_and_console_modules_byte_unchanged": true,
+    "legacy_backtest_module_byte_unchanged": true,
+    "backtest_functions_and_classes_AST_unchanged": true,
+    "server_functions_and_classes_AST_unchanged": true,
+    "python_files_compiled": 185,
+    "inline_javascript_bundles_checked": 5,
+    "critical_modules_byte_unchanged": [
+      "patterns.py",
+      "playbook_strategies.py",
+      "signal_filter.py",
+      "signal_lifecycle.py",
+      "risk_manager.py",
+      "portfolio_risk.py",
+      "strategy_voter.py",
+      "regime_router.py",
+      "event_backtester.py",
+      "trade_ledger.py",
+      "mt5_feed.py",
+      "live_history.py",
+      "live_safety.py",
+      "public_data.py"
+    ],
+    "sizing_functions_AST_unchanged": true,
+    "v85_test_support_files_byte_unchanged": 137,
+    "updated_existing_test_fixtures": [],
+    "existing_test_assertions_byte_unchanged": true,
+    "simulation_metadata_checks_identical_in_both_pages": true,
+    "recorded_regime_merge_checks_identical_in_both_pages": true,
+    "dashboard_and_standalone_request_deadlines_identical": true
+  },
+  "controls": {
+    "availability_time_role_cases": 132,
+    "invalid_sizing_rejections": 54,
+    "valid_sizing_control": {
+      "lot_size": 10.0,
+      "stop_distance": 10.0,
+      "risk_usd": 100.0,
+      "risk_actual": 100.0,
+      "risk_pct": 1.0,
+      "balance": 10000.0
+    },
+    "identical_valid_diagnostic_texts": 200
+  },
+  "patch_replay": {
+    "pristine_v85_replay": true,
+    "matching_production_files": [
+      "gui_dashboard.py",
+      "server.py"
+    ]
+  },
+  "native_Tk_Windows_MT5_verified": false,
+  "guarantees_not_added": [
+    "atomic native paint",
+    "newest-generation cancellation",
+    "external mutation during copy",
+    "financial Pattern semantics",
+    "per-signal GUI expiry",
+    "packet cohort",
+    "scanner heartbeat"
+  ],
+  "enhancement_gate": "Target Windows/Tk/MT5/BTCUSDm demo/shadow acceptance",
+  "external_evidence_required_for_clean_extraction": true
+}

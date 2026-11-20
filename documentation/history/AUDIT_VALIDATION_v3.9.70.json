@@ -1,0 +1,34 @@
+{
+  "version": "3.9.70-btc",
+  "input_manifest_entries": 440,
+  "baseline_tests": 2138,
+  "new_test_methods": 20,
+  "unchanged_runtime_failed_methods": 14,
+  "unchanged_runtime_failure_events_including_subtests": 16,
+  "existing_fixture_updated": true,
+  "source_tests": 2158,
+  "fresh_tests": 2158,
+  "skips": 0,
+  "source_resource_warnings": 0,
+  "fresh_resource_warnings": 0,
+  "manifest_entries": 444,
+  "stress": {
+    "ordinary_snapshot_comparisons": 200,
+    "comparison_fields": [
+      "tick",
+      "OHLCV",
+      "symbol_spec"
+    ],
+    "real_thread_reconnect_cycles": 100,
+    "peer_reads_blocked": 300,
+    "peer_reads_recovered": 300,
+    "balanced_lease_cycles": 100,
+    "resource_warnings": 0
+  },
+  "native_windows_mt5_verified": false,
+  "missing_interval_incident_proven_fixed": false,
+  "cross_process_session_isolation": false,
+  "risk_thresholds_changed": false,
+  "broker_execution_added": false,
+  "profitability_certified": false
+}

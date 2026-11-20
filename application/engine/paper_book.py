@@ -1,0 +1,215 @@
+"""Automatic local quote-sampled simulation. This module never calls a broker.
+Returns are in R, not money; spread is included, fees and intratick paths are not.
+A missing quote interval >30s closes an open simulation as INCONCLUSIVE, not a win.
+"""
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+import json
+import math
+import sqlite3
+from runtime_utils import aware_utc, finite_number
+from live_safety import validate_live_quote, publication_readiness
+from patterns import Pattern, PatternType, Direction
+from signal_lifecycle import qualify_live_pattern, TIMEFRAME_SECONDS
+
+UTC=timezone.utc
+
+class PaperBook:
+    MAX_GAP=30
+    def __init__(self,path):
+        self.path=Path(path);self.path.parent.mkdir(parents=True,exist_ok=True)
+        with self.db(create=True) as db:
+            db.executescript('''
+            CREATE TABLE IF NOT EXISTS paper_trades (
+              id INTEGER PRIMARY KEY, symbol TEXT NOT NULL, event_id TEXT NOT NULL,
+              side TEXT NOT NULL, timeframe TEXT NOT NULL, pattern TEXT NOT NULL,
+              opened_utc TEXT NOT NULL, entry REAL NOT NULL, sl REAL NOT NULL, tp REAL NOT NULL,
+              status TEXT NOT NULL, last_quote_utc TEXT NOT NULL, current_price REAL NOT NULL,
+              closed_utc TEXT, exit_price REAL, pnl_r REAL, reason TEXT NOT NULL,
+              UNIQUE(symbol,event_id));
+            CREATE TABLE IF NOT EXISTS paper_quotes (
+              symbol TEXT PRIMARY KEY, observed_utc TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS paper_events (
+              id INTEGER PRIMARY KEY, trade_id INTEGER NOT NULL, observed_utc TEXT NOT NULL,
+              kind TEXT NOT NULL, details TEXT NOT NULL);
+            CREATE INDEX IF NOT EXISTS paper_status ON paper_trades(status);
+            ''')
+            # Serialize additive migration with other app processes/HTTP readers.
+            # Legacy OPEN rows have unknown provenance; never silently bind them
+            # to the next account and invent a continuous quote path.
+            tables=('paper_trades','paper_quotes')
+            needs_migration=any('context_key' not in {r[1] for r in db.execute('PRAGMA table_info('+table+')')} for table in tables)
+            if needs_migration:
+                db.execute('BEGIN IMMEDIATE')
+                for table in tables:
+                    # Recheck after acquiring the lock: another owner may have
+                    # completed the same migration while this caller waited.
+                    columns={r[1] for r in db.execute('PRAGMA table_info('+table+')')}
+                    if 'context_key' not in columns:
+                        db.execute('ALTER TABLE '+table+' ADD COLUMN context_key TEXT')
+            if db.execute('PRAGMA quick_check').fetchone()[0]!='ok':raise ValueError('Paper database integrity failure')
+
+    @contextmanager
+    def db(self,*,create=False):
+        # Only initial setup may create storage. A missing established database
+        # is a fault, not permission to replace all saved history with emptiness.
+        uri=self.path.resolve().as_uri()+('?mode=rwc' if create else '?mode=rw')
+        db=sqlite3.connect(uri,uri=True,timeout=5);db.row_factory=sqlite3.Row
+        try:
+            db.execute('PRAGMA synchronous=FULL')
+            with db:yield db
+        finally:db.close()
+
+    @staticmethod
+    def timestamp(value):
+        return aware_utc(datetime.fromisoformat(value),'Paper timestamp')
+
+    def process(self,snapshot,*,now=None):
+        explicit_now=now
+        now=aware_utc(now or datetime.now(UTC),'Paper evaluation')
+        if not publication_readiness(snapshot)['ready']:return False
+        symbol=snapshot.get('symbol')
+        if not isinstance(symbol,str) or not symbol or len(symbol)>80:return False
+        account=snapshot.get('account')
+        if not isinstance(account,dict):return False
+        login,server,currency=account.get('login'),account.get('server'),account.get('currency')
+        if (type(login) is not int or login<=0 or not isinstance(server,str) or not server.strip()
+            or not isinstance(currency,str) or not currency.strip()):return False
+        context=json.dumps([symbol,login,server,currency],separators=(',',':'))
+        tick=dict(bid=snapshot.get('bid'),ask=snapshot.get('ask'),time=self.timestamp(snapshot['quote_time_utc']))
+        if not validate_live_quote(tick,as_of=now,max_age=5)['accepted']:return False
+        stamp=tick['time'].isoformat()
+        with self.db() as db:
+            db.execute('BEGIN IMMEDIATE')
+            # SQLite can wait for another writer. Revalidate at the point where
+            # this transaction can actually change the journal, not before wait.
+            now=aware_utc(explicit_now if explicit_now is not None else datetime.now(UTC),'Paper evaluation')
+            if not publication_readiness(snapshot)['ready'] or not validate_live_quote(tick,as_of=now,max_age=5)['accepted']:return False
+            previous=db.execute('SELECT observed_utc,context_key FROM paper_quotes WHERE symbol=?',(symbol,)).fetchone()
+            if previous and previous['context_key']==context and tick['time']<=self.timestamp(previous['observed_utc']):return False
+            db.execute('INSERT OR REPLACE INTO paper_quotes(symbol,observed_utc,context_key) VALUES (?,?,?)',(symbol,stamp,context))
+            opened=db.execute("SELECT * FROM paper_trades WHERE symbol=? AND status='OPEN'",(symbol,)).fetchall()
+            for trade in opened:
+                self.validate_record(trade)
+                gap=(tick['time']-self.timestamp(trade['last_quote_utc'])).total_seconds()
+                if trade['context_key']==context and gap<=0:raise ValueError('Invalid paper quote order; history requires review')
+                price=tick['bid'] if trade['side']=='BUY' else tick['ask']
+                status='OPEN';exit_price=pnl=None;reason='Monitoring sampled bid/ask'
+                if trade['context_key']!=context:
+                    status='INCONCLUSIVE';reason='Quote source account/contract changed or legacy source unknown; path not comparable'
+                elif gap>self.MAX_GAP:
+                    status='INCONCLUSIVE';reason=f'Quote gap {gap:.1f}s; path unknown, no invented outcome'
+                else:
+                    stop_hit=price<=trade['sl'] if trade['side']=='BUY' else price>=trade['sl']
+                    target_hit=price>=trade['tp'] if trade['side']=='BUY' else price<=trade['tp']
+                    if stop_hit:status='LOSS';exit_price=price;reason='Stop reached on sampled exit-side quote'
+                    elif target_hit:status='WIN';exit_price=trade['tp'];reason='Target reached on sampled exit-side quote'
+                    if exit_price is not None:
+                        pnl=(exit_price-trade['entry'])*(1 if trade['side']=='BUY' else -1)/abs(trade['entry']-trade['sl'])
+                        if not finite_number(pnl):raise ValueError('Derived paper return is not finite; transaction unchanged')
+                candidate=dict(trade)
+                candidate.update(status=status,last_quote_utc=stamp,current_price=price,closed_utc=stamp if status!='OPEN' else None,exit_price=exit_price,pnl_r=pnl,reason=reason)
+                self.validate_record(candidate)
+                db.execute('UPDATE paper_trades SET status=?,last_quote_utc=?,current_price=?,closed_utc=?,exit_price=?,pnl_r=?,reason=? WHERE id=?',
+                    (status,stamp,price,stamp if status!='OPEN' else None,exit_price,pnl,reason,trade['id']))
+                if status!='OPEN':db.execute('INSERT INTO paper_events(trade_id,observed_utc,kind,details) VALUES (?,?,?,?)',(trade['id'],stamp,status,reason))
+            if db.execute("SELECT 1 FROM paper_trades WHERE symbol=? AND status='OPEN'",(symbol,)).fetchone():return True
+            vote=snapshot.get('diag',{}).get('final_vote',{})
+            if (vote.get('side') not in ('BUY','SELL') or vote.get('conflict') is not False
+                or type(vote.get('agreeing_groups')) is not int or vote['agreeing_groups']<2):return True
+            for row in snapshot.get('signals',[]):
+                try:
+                    event=row['event_id']
+                    if not isinstance(event,str) or not 1<=len(event)<=400:continue
+                    if row.get('signal')!=vote['side'] or row.get('grade') not in ('A','B'):continue
+                    if not finite_number(row.get('confidence')) or not 72<=row['confidence']<=100:continue
+                    if row.get('lifecycle_status')!='ACTIONABLE' or self.timestamp(row['expires_utc'])<now:continue
+                    if db.execute('SELECT 1 FROM paper_trades WHERE symbol=? AND event_id=?',(symbol,event)).fetchone():continue
+                    direction=Direction(row['direction'])
+                    if row['signal']!=('BUY' if direction==Direction.BULLISH else 'SELL'):continue
+                    p=Pattern(row['name'],PatternType(row['type']),direction,row['confidence'],row['timeframe'],
+                        self.timestamp(row['signal_time']),row['setup_entry'],row['sl'],row['tp'],
+                        setup_atr=row.get('setup_atr'),entry_mode=row.get('entry_mode',''))
+                    live,_=qualify_live_pattern(p,bid=tick['bid'],ask=tick['ask'],as_of=now)
+                    if live is None:continue
+                    values=[live.entry,live.stop_loss,live.take_profit]
+                    if not all(finite_number(v) and v>0 for v in values):continue
+                    entry=tick['ask'] if row['signal']=='BUY' else tick['bid']
+                    if not (live.stop_loss<entry<live.take_profit if row['signal']=='BUY' else live.take_profit<entry<live.stop_loss):continue
+                    cursor=db.execute('''INSERT INTO paper_trades(symbol,event_id,side,timeframe,pattern,opened_utc,entry,sl,tp,status,last_quote_utc,current_price,reason,context_key)
+                        VALUES (?,?,?,?,?,?,?,?,?,'OPEN',?,?,?,?)''',
+                        (symbol,event,row['signal'],row['timeframe'],row['name'],stamp,entry,live.stop_loss,live.take_profit,stamp,
+                         tick['bid'] if row['signal']=='BUY' else tick['ask'],'Automatic paper entry; no MT5 order',context))
+                    db.execute('INSERT INTO paper_events(trade_id,observed_utc,kind,details) VALUES (?,?,?,?)',(cursor.lastrowid,stamp,'OPEN','One R simulation; no money or broker execution'))
+                    break
+                except (KeyError,TypeError,ValueError,OverflowError):continue
+        return True
+
+    @classmethod
+    def validate_record(cls,row):
+        """Logical validation for the records being used/read, not auto-repair."""
+        try:
+            # IDs must survive JSON/JavaScript review without rounding. Invalid
+            # off-page metadata must not contribute to verified global totals.
+            if type(row['id']) is not int or not 1<=row['id']<=9007199254740991:raise ValueError('record ID')
+            if row['timeframe'] not in TIMEFRAME_SECONDS:raise ValueError('timeframe')
+            if row['side'] not in ('BUY','SELL') or row['status'] not in ('OPEN','WIN','LOSS','INCONCLUSIVE'):
+                raise ValueError('side/outcome')
+            for key in ('symbol','event_id','timeframe','pattern','reason'):
+                if not isinstance(row[key],str) or not row[key].strip():raise ValueError('text')
+            for key in ('entry','sl','tp','current_price'):
+                if not finite_number(row[key]) or row[key]<=0:raise ValueError('price')
+            if not (row['sl']<row['entry']<row['tp'] if row['side']=='BUY' else row['tp']<row['entry']<row['sl']):
+                raise ValueError('risk geometry')
+            opened=cls.timestamp(row['opened_utc']);last=cls.timestamp(row['last_quote_utc'])
+            if last<opened:raise ValueError('quote precedes entry')
+            status=row['status']
+            if status=='OPEN':
+                if any(row[k] is not None for k in ('closed_utc','exit_price','pnl_r')):raise ValueError('open outcome')
+            else:
+                closed=cls.timestamp(row['closed_utc'])
+                if closed<opened or closed!=last:raise ValueError('invalid close chronology')
+                if status=='INCONCLUSIVE':
+                    if row['exit_price'] is not None or row['pnl_r'] is not None:raise ValueError('unknown outcome')
+                else:
+                    if not finite_number(row['exit_price']) or row['exit_price']<=0 or not finite_number(row['pnl_r']):raise ValueError('return')
+                    if not (row['pnl_r']>0 if status=='WIN' else row['pnl_r']<0):raise ValueError('return sign')
+                    if status=='WIN' and row['exit_price']!=row['tp']:raise ValueError('win does not match sampled target')
+                    if status=='LOSS' and not (row['exit_price']<=row['sl'] if row['side']=='BUY' else row['exit_price']>=row['sl']):raise ValueError('loss does not reach sampled stop')
+                    # The closing sampled exit-side quote is retained as
+                    # current_price. Wins settle at the target, but that quote
+                    # must actually have touched it. Losses settle at that
+                    # same sampled quote, including adverse slippage.
+                    if status=='WIN' and not (row['current_price']>=row['tp'] if row['side']=='BUY' else row['current_price']<=row['tp']):raise ValueError('sampled quote does not reach target')
+                    if status=='LOSS' and row['current_price']!=row['exit_price']:raise ValueError('loss exit differs from sampled quote')
+                    expected=(row['exit_price']-row['entry'])*(1 if row['side']=='BUY' else -1)/abs(row['entry']-row['sl'])
+                    if not finite_number(expected) or not math.isclose(expected,row['pnl_r'],rel_tol=1e-9,abs_tol=1e-9):raise ValueError('return disagrees with recorded prices')
+        except (KeyError,IndexError,TypeError,ValueError,OverflowError) as exc:
+            raise ValueError('Invalid paper record; history requires review (no automatic repair)') from exc
+
+    def history(self,*,limit=50,offset=0,selected_id=None,outcome="ALL"):
+        if type(limit) is not int or not 1<=limit<=200 or type(offset) is not int or not 0<=offset<=10000000:raise ValueError('Invalid history page')
+        if selected_id is not None and (type(selected_id) is not int or not 1<=selected_id<=9223372036854775807):raise ValueError('Invalid selected trade ID')
+        if outcome not in ('ALL','OPEN','WIN','LOSS','INCONCLUSIVE'):raise ValueError('Invalid outcome filter')
+        with self.db() as db:
+            # All rows, aggregates and events must describe one generation.
+            # sqlite3 SELECTs alone do not start a transaction in legacy mode.
+            db.execute('BEGIN')
+            where='' if outcome=='ALL' else ' WHERE status=?'
+            args=() if outcome=='ALL' else (outcome,)
+            rows=[dict(r) for r in db.execute('SELECT * FROM paper_trades'+where+' ORDER BY id DESC LIMIT ? OFFSET ?',args+(limit,offset))]
+            matched_total=db.execute('SELECT COUNT(*) FROM paper_trades'+where,args).fetchone()[0]
+            totals={r[0]:r[1] for r in db.execute('SELECT status,COUNT(*) FROM paper_trades GROUP BY status')}
+            pnl=db.execute('SELECT COALESCE(SUM(pnl_r),0) FROM paper_trades').fetchone()[0]
+            events=[dict(r) for r in db.execute('SELECT * FROM paper_events ORDER BY id DESC LIMIT 20')]
+            selected=db.execute('SELECT * FROM paper_trades WHERE id=?',(selected_id,)).fetchone() if selected_id is not None else None
+            # Verify every record contributing to the global counters/return,
+            # including off-page and filtered-out rows. Iterate, do not materialize
+            # the entire journal. Never label unchecked aggregates as verified.
+            for row in db.execute('SELECT * FROM paper_trades'):self.validate_record(row)
+            if selected is not None:self.validate_record(selected)
+            if any(status not in ('OPEN','WIN','LOSS','INCONCLUSIVE') for status in totals):raise ValueError('Invalid paper record outcome in totals')
+            if not finite_number(pnl):raise ValueError('Paper return total is not finite; history requires review')
+        return dict(selected_trade=dict(selected) if selected is not None else None,trades=rows,total=sum(totals.values()),offset=offset,limit=limit,counts=totals,pnl_r=pnl,events=events,
+                    matched_total=matched_total,outcome=outcome,mode='PAPER ONLY',model='Quote-sampled, spread included; no fees. Gaps >30s are inconclusive.')

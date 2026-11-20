@@ -1,0 +1,78 @@
+{
+  "release": "3.9.31-btc",
+  "environment": {
+    "platform": "Linux",
+    "python": "3.13.14",
+    "packages": {
+      "flask": "3.1.3",
+      "flask-cors": "6.0.5",
+      "pandas": "3.0.6",
+      "numpy": "2.5.3"
+    }
+  },
+  "baseline": {
+    "release": "3.9.30-btc",
+    "archive_sha256": "1a0bdf61635034ffa94e6984736d7cebb9600c5ad523beae500cc4268eb27814",
+    "manifest_entries": 283,
+    "tests_passed": 837,
+    "skipped": 0,
+    "environment_note": "Declared Flask/Flask-CORS dependencies restored before authoritative baseline"
+  },
+  "initial_probe": {
+    "methods": 30,
+    "raw_failures": 24,
+    "raw_errors": 4,
+    "distinct_bug_count": null
+  },
+  "updated_suite": {
+    "tests_passed": 879,
+    "new_methods": 42,
+    "skipped": 0
+  },
+  "execution_stress": {
+    "seed": 3919,
+    "histories": 300,
+    "paired_side_runs": 600,
+    "matched_trade_pairs": 1413,
+    "invariant_failures": 0,
+    "scope": "synthetic executable-surface parity, not detector parity or profitability"
+  },
+  "sizing_stress": {
+    "seed": 3918,
+    "cases": 2000,
+    "accepted": 1501,
+    "rejected": 499,
+    "invariant_failures": 0
+  },
+  "syntax": {
+    "python_compilation": true,
+    "frontend_syntax": [
+      "dashboard",
+      "backtest",
+      "radar",
+      "market_terminal",
+      "DOCS"
+    ],
+    "execution_token_scan": true
+  },
+  "fresh_extraction": {
+    "tests_passed": 879,
+    "skipped": 0,
+    "compilation": true,
+    "manifest_entries": 287
+  },
+  "limitations": [
+    "Linux tests; native Windows/MT5 not validated",
+    "Snapshot file lock protects only cooperating callers; stable lock files must not be removed",
+    "Snapshot CSV/manifest replacement is not a crash-atomic two-file transaction",
+    "verify=False deliberately skips digest and manifest/data quality agreement",
+    "Captured CSV parsing increases memory use; no large-history/load certification",
+    "Snapshot hash/quality metadata is not source authenticity or availability-time proof",
+    "Audit known-head memory is per logger lifetime, not a durable authenticated anchor",
+    "Legacy unchained rows remain unauthenticated and event payload semantics require separate validators",
+    "Envelope timestamps are aware/representable, not enforced monotonic/nonfuture here",
+    "SQLite quick_check is physical consistency, not trading-ledger schema/semantic validation",
+    "No rendered UI, live provider network, new detector harness or DOCX regeneration",
+    "No profitability or bug-free certification"
+  ]
+}

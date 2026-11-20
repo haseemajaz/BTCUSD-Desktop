@@ -1,0 +1,30 @@
+{
+  "version": "3.9.69-btc",
+  "baseline_tests": 2109,
+  "new_test_methods": 29,
+  "original_controlled_runner_failed_methods": 26,
+  "existing_fixture_contracts_updated": true,
+  "source_tests": 2138,
+  "fresh_tests": 2138,
+  "skips": 0,
+  "source_resource_warnings": 0,
+  "fresh_resource_warnings": 0,
+  "manifest_entries": 440,
+  "stress": {
+    "real_thread_auxiliary_jobs": 100,
+    "maximum_concurrent_auxiliary_targets": 1,
+    "owner_overlap_attempts_rejected": 300,
+    "api_cleanup_simulations": 50,
+    "api_overlap_responses_409": 100,
+    "successful_report_payload_comparisons": 20,
+    "fixed_quote_and_report_time": true,
+    "resource_warnings": 0
+  },
+  "status_api_worker_busy_added": true,
+  "all_mt5_operations_serialized": false,
+  "native_windows_mt5_verified": false,
+  "cleanup_release_guaranteed": false,
+  "risk_thresholds_changed": false,
+  "broker_execution_added": false,
+  "profitability_certified": false
+}

@@ -1,0 +1,83 @@
+{
+  "release": "3.9.44-btc",
+  "environment": {
+    "platform": "Linux",
+    "python": "3.13.14",
+    "packages": {
+      "flask": "3.1.3",
+      "flask-cors": "6.0.5",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6"
+    }
+  },
+  "baseline": {
+    "release": "3.9.43-btc",
+    "manifest_entries": 336,
+    "tests_passed": 1367,
+    "skipped": 0,
+    "dependencies_restored": [
+      "flask",
+      "flask-cors"
+    ],
+    "archive_sha256": "4a6f195e9bbf7a720c45049f7ea1191eb5ef440eb4d83cd2b3a90309c7cf3cd8"
+  },
+  "initial_probe": {
+    "methods": 13,
+    "raw_failures": 34,
+    "raw_errors": 0,
+    "distinct_bug_count": null
+  },
+  "updated_suite": {
+    "tests_passed": 1395,
+    "new_methods": 28,
+    "skipped": 0
+  },
+  "execution_stress": {
+    "seed": 3919,
+    "histories": 300,
+    "paired_side_runs": 600,
+    "matched_trade_pairs": 1413,
+    "invariant_failures": 0,
+    "scope": "synthetic executable-surface parity, not detector parity or profitability"
+  },
+  "sizing_stress": {
+    "seed": 3918,
+    "cases": 2000,
+    "accepted": 1501,
+    "rejected": 499,
+    "invariant_failures": 0,
+    "scope": "shared sizing utility, not 2000 RiskManager builds"
+  },
+  "integration": {
+    "temporary_risk_state_files": true,
+    "synthetic_numeric_inputs": true,
+    "valid_fallback_controls": true,
+    "persisted_daily_loss_control": true,
+    "native_mt5": false,
+    "real_browser": false
+  },
+  "syntax": {
+    "python_compilation": true,
+    "frontend_bundles": 5,
+    "execution_token_scan": true
+  },
+  "fresh_extraction": {
+    "tests_passed": 1395,
+    "skipped": 0,
+    "compilation": true,
+    "manifest_entries": 340
+  },
+  "limitations": [
+    "Numeric/identity validation not broker/account/spec/currency authentication",
+    "Supplied positive rr can differ; geometry remains calculation source",
+    "Diagnostic precision is float calculation precision, not additional broker precision",
+    "Account anchor observation may precede later trade rejection",
+    "Default thresholds/daily/portfolio policy unchanged; no state repair/migration",
+    "Shared sizing stress not 2000 planner builds",
+    "No native Windows/MT5/broker-gap, costs/fills, browser/network/load or crash validation",
+    "Existing Node tests may skip without Node",
+    "Existing ResourceWarnings not leak certification",
+    "No execution, new detector harness or regenerated DOCX",
+    "No bug-free/profitability certification; demo/holdout still needed"
+  ]
+}

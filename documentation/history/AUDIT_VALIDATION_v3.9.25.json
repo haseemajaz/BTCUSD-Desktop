@@ -1,0 +1,77 @@
+{
+  "release": "3.9.25-btc",
+  "environment": {
+    "platform": "Linux",
+    "python": "3.13.14",
+    "packages": {
+      "flask": "3.1.3",
+      "flask-cors": "6.0.5",
+      "pandas": "3.0.6",
+      "numpy": "2.5.3"
+    }
+  },
+  "baseline": {
+    "release": "3.9.24-btc",
+    "archive_sha256": "fc5cd4c438fd066bb4facc39418f1a72e13e89ebd9f7aba2acec8f7bc8a00737",
+    "manifest_entries": 258,
+    "tests_passed": 563,
+    "skipped": 0
+  },
+  "initial_probe": {
+    "methods": 26,
+    "raw_assertion_failures_including_subtests": 25,
+    "raw_errors": 3,
+    "distinct_bug_count": null
+  },
+  "additional_probe": {
+    "methods": 39,
+    "future_summary_failure": 1,
+    "summary_second_read_failure": 1
+  },
+  "updated_suite": {
+    "tests_passed": 603,
+    "skipped": 0,
+    "new_methods": 40
+  },
+  "execution_stress": {
+    "seed": 3919,
+    "histories": 300,
+    "paired_side_runs": 600,
+    "matched_trade_pairs": 1413,
+    "invariant_failures": 0,
+    "scope": "synthetic executable-surface parity, not detector parity or profitability"
+  },
+  "sizing_stress": {
+    "seed": 3918,
+    "cases": 2000,
+    "accepted": 1501,
+    "rejected": 499,
+    "invariant_failures": 0
+  },
+  "syntax": {
+    "frontend_syntax": [
+      "dashboard",
+      "backtest",
+      "radar",
+      "market_terminal",
+      "DOCS"
+    ],
+    "execution_token_scan": true,
+    "python_compilation": true
+  },
+  "fresh_extraction": {
+    "tests_passed": 603,
+    "skipped": 0,
+    "compilation": true,
+    "manifest_entries": 262
+  },
+  "packaging": "No generated databases, caches or logs",
+  "limitations": [
+    "Linux/mocked MT5; native Windows not validated",
+    "Corrupt record quarantine does not recover actual outcome or return",
+    "Known anchor is per manager instance, not authenticated durable rollback protection",
+    "Geometry coherence is not authentic fills/account reconciliation",
+    "Single producer; no multi-file generation transaction",
+    "No profitability, storage-growth/performance, rendered UI, detector harness or regenerated DOCX claim"
+  ]
+}

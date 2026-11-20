@@ -1,0 +1,80 @@
+{
+  "release": "3.9.30-btc",
+  "environment": {
+    "platform": "Linux",
+    "python": "3.13.14",
+    "packages": {
+      "flask": "3.1.3",
+      "flask-cors": "6.0.5",
+      "pandas": "3.0.6",
+      "numpy": "2.5.3"
+    }
+  },
+  "baseline": {
+    "release": "3.9.29-btc",
+    "archive_sha256": "53eda0c41c2ae6c362b120d78f9d8f03c0ec019f2aaed8e764f05893d84e34a2",
+    "manifest_entries": 279,
+    "tests_passed": 784,
+    "skipped": 0,
+    "environment_note": "Declared Flask/Flask-CORS dependencies restored before authoritative baseline"
+  },
+  "initial_probe": {
+    "methods": 37,
+    "raw_failures": 22,
+    "raw_errors": 12,
+    "distinct_bug_count": null
+  },
+  "companion_mtf_probe": {
+    "methods": 53,
+    "raw_failures": 1,
+    "raw_errors": 2
+  },
+  "updated_suite": {
+    "tests_passed": 837,
+    "new_methods": 53,
+    "skipped": 0
+  },
+  "execution_stress": {
+    "seed": 3919,
+    "histories": 300,
+    "paired_side_runs": 600,
+    "matched_trade_pairs": 1413,
+    "invariant_failures": 0,
+    "scope": "synthetic executable-surface parity, not detector parity or profitability"
+  },
+  "sizing_stress": {
+    "seed": 3918,
+    "cases": 2000,
+    "accepted": 1501,
+    "rejected": 499,
+    "invariant_failures": 0
+  },
+  "syntax": {
+    "python_compilation": true,
+    "frontend_syntax": [
+      "dashboard",
+      "backtest",
+      "radar",
+      "market_terminal",
+      "DOCS"
+    ],
+    "execution_token_scan": true
+  },
+  "fresh_extraction": {
+    "tests_passed": 837,
+    "skipped": 0,
+    "compilation": true,
+    "manifest_entries": 283
+  },
+  "limitations": [
+    "Linux tests; native Windows/MT5 not validated",
+    "Evidence groups/weights are heuristic, not statistically independent or calibrated",
+    "Vote does not authenticate geometry/timestamps; downstream qualification still required",
+    "Ranking metadata checks do not independently certify all source history",
+    "Dedup remains an owned single-instance UTC bucket, not durable/interprocess atomic reservations",
+    "Portfolio blocked diagnostics contain zero placeholders, not reconstructed risk",
+    "Account/currency and net-cash/provenance gates remain open",
+    "No rendered UI, live provider network, new detector harness or DOCX regeneration",
+    "No production-load, profitability or bug-free certification"
+  ]
+}

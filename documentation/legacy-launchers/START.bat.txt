@@ -1,0 +1,26 @@
+@echo off
+setlocal
+title BTCUSD Super Agent Web Dashboard
+color 0A
+cd /d "%~dp0"
+
+if not exist ".venv\Scripts\python.exe" (
+    call SETUP_WINDOWS.bat
+    if errorlevel 1 exit /b 1
+)
+
+".venv\Scripts\python.exe" -c "import MetaTrader5" >nul 2>&1
+if errorlevel 1 (
+    call SETUP_WINDOWS.bat
+    if errorlevel 1 exit /b 1
+)
+
+tasklist /fi "imagename eq terminal64.exe" 2>nul | find /i "terminal64.exe" >nul
+if errorlevel 1 (
+    echo [WARNING] Open and log in to MetaTrader 5 before continuing.
+    pause
+)
+
+start "" cmd /c "timeout /t 3 /nobreak >nul && start http://localhost:5000"
+".venv\Scripts\python.exe" server.py
+pause

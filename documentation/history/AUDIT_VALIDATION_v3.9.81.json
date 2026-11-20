@@ -1,0 +1,104 @@
+{
+  "version": "3.9.81-btc",
+  "status": "offline checks passed; native Windows/MT5 demo acceptance outstanding",
+  "input_sha256": "b981dbae78e448975186c8cc4f956670634e4bc540bd29e20566cdb5c80fc885",
+  "baseline": {
+    "tests": 2362,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "resource_warnings": [],
+    "other_warning_counts": {},
+    "seconds": 40.676
+  },
+  "source_suite": {
+    "tests": 2396,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "resource_warnings": [],
+    "other_warning_counts": {},
+    "seconds": 33.905
+  },
+  "new_python_test_methods": 34,
+  "existing_test_fixture_files_updated": 1,
+  "existing_test_method_ASTs_unchanged": true,
+  "browser_counts": {
+    "73": 40,
+    "74": 9,
+    "75": 16,
+    "76": 18,
+    "77": 11,
+    "78": 28,
+    "79": 41,
+    "80": 36,
+    "81": 50
+  },
+  "controls": {
+    "availability_time_role_cases": 132,
+    "invalid_sizing_rejections": 54,
+    "valid_sizing_control": {
+      "lot_size": 10.0,
+      "stop_distance": 10.0,
+      "risk_usd": 100.0,
+      "risk_actual": 100.0,
+      "risk_pct": 1.0,
+      "balance": 10000.0
+    },
+    "identical_valid_diagnostic_texts": 200
+  },
+  "static": {
+    "database_module_byte_unchanged": true,
+    "legacy_backtest_module_byte_unchanged": true,
+    "backtest_functions_and_classes_AST_unchanged": true,
+    "server_functions_and_classes_AST_unchanged": true,
+    "python_files_compiled": 176,
+    "inline_javascript_bundles_checked": 5,
+    "critical_modules_byte_unchanged": [
+      "patterns.py",
+      "playbook_strategies.py",
+      "signal_filter.py",
+      "signal_lifecycle.py",
+      "risk_manager.py",
+      "portfolio_risk.py",
+      "strategy_voter.py",
+      "regime_router.py",
+      "event_backtester.py",
+      "trade_ledger.py",
+      "mt5_feed.py",
+      "live_history.py",
+      "live_safety.py",
+      "public_data.py"
+    ],
+    "sizing_functions_AST_unchanged": true,
+    "v80_test_support_files_byte_unchanged": 125,
+    "updated_existing_test_fixtures": [
+      "tests/test_v3_9_71_feed_identity.py"
+    ],
+    "existing_test_method_ASTs_unchanged": true,
+    "simulation_metadata_checks_identical_in_both_pages": true,
+    "recorded_regime_merge_checks_identical_in_both_pages": true,
+    "dashboard_and_standalone_request_deadlines_identical": true
+  },
+  "environment": {
+    "python": "3.13.14 (main, Jul 15 2026, 00:00:00) [GCC 11.5.0 20240719 (Red Hat 11.5.0-5)]",
+    "platform": "Linux-6.18.49-x86_64-with-glibc2.34",
+    "packages": {
+      "Flask": "3.1.3",
+      "Flask-Cors": "6.0.5",
+      "pandas": "3.0.6",
+      "numpy": "2.5.3",
+      "scipy": "1.18.1"
+    }
+  },
+  "not_certified": [
+    "native Windows/MT5/broker",
+    "real external Chart.js rendering/CDN",
+    "all interleavings/CPU/plugin behavior",
+    "filesystem transactions/multi-process coordination",
+    "complete report arithmetic/schema/provenance",
+    "API cross-map factual equality",
+    "global security/bug freedom",
+    "profitability/live trading"
+  ]
+}

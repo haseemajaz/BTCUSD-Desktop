@@ -1,0 +1,79 @@
+{
+  "release": "3.9.36-btc",
+  "environment": {
+    "platform": "Linux",
+    "python": "3.13.14",
+    "packages": {
+      "flask": "3.1.3",
+      "flask-cors": "6.0.5",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6"
+    }
+  },
+  "baseline": {
+    "release": "3.9.35-btc",
+    "manifest_entries": 303,
+    "tests_passed": 1069,
+    "skipped": 0,
+    "archive_sha256": "50a12432c709dfacf18f23b58c01e43ea8b9dff9b0902abe0b8efa81f2401a7e"
+  },
+  "initial_probe": {
+    "methods": 9,
+    "raw_failures": 8,
+    "raw_errors": 1,
+    "distinct_bug_count": null
+  },
+  "updated_suite": {
+    "tests_passed": 1111,
+    "new_methods": 42,
+    "skipped": 0
+  },
+  "execution_stress": {
+    "seed": 3919,
+    "histories": 300,
+    "paired_side_runs": 600,
+    "matched_trade_pairs": 1413,
+    "invariant_failures": 0,
+    "scope": "synthetic executable-surface parity, not detector parity or profitability"
+  },
+  "sizing_stress": {
+    "seed": 3918,
+    "cases": 2000,
+    "accepted": 1501,
+    "rejected": 499,
+    "invariant_failures": 0
+  },
+  "integration": {
+    "real_posix_signals": [
+      "SIGINT",
+      "SIGTERM"
+    ],
+    "signal_scope": "actual standalone serve and WebWorkers, controlled app.run and real SQLite worker; not real HTTP socket or native MT5",
+    "actual_controlled_scanner_cycle": true,
+    "http_scope": "Flask test client, not live socket"
+  },
+  "syntax": {
+    "python_compilation": true,
+    "frontend_bundles": 5,
+    "execution_token_scan": true
+  },
+  "fresh_extraction": {
+    "tests_passed": 1111,
+    "skipped": 0,
+    "compilation": true,
+    "manifest_entries": 308
+  },
+  "limitations": [
+    "Cooperative shutdown is not native cancellation, active HTTP request drain or atomic stop/write barrier",
+    "Daemon workers may be terminated by process exit after diagnosed timeout",
+    "Production WSGI ownership must be integrated separately",
+    "Import retains DB schema initialization",
+    "Hourly export retry is not durable delivery or multi-file transaction",
+    "Earlier packets in a failed detector cycle are not jointly rolled back",
+    "No actual Windows/MT5, live HTTP socket, GUI/browser, sound/toast or production load",
+    "POSIX integration may skip on Windows",
+    "No historical ledger repair, new detector harness or regenerated DOCX",
+    "No profitability or bug-free certification"
+  ],
+  "environment_note": "Declared Flask dependencies restored after sandbox runtime reset; dependency-missing run excluded from passing validation"
+}

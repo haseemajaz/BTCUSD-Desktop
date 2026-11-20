@@ -1,0 +1,86 @@
+{
+  "release": "3.9.45-btc",
+  "environment": {
+    "platform": "Linux",
+    "python": "3.13.14",
+    "packages": {
+      "flask": "3.1.3",
+      "flask-cors": "6.0.5",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6"
+    }
+  },
+  "baseline": {
+    "release": "3.9.44-btc",
+    "manifest_entries": 340,
+    "tests_passed": 1395,
+    "skipped": 0,
+    "archive_sha256": "436cd8aba92554426e2ac43077494bc9ea4dc839b1fac154380bdf09d7b6ea46"
+  },
+  "initial_probe": {
+    "methods": 12,
+    "raw_failures": 12,
+    "raw_errors": 0,
+    "distinct_bug_count": null
+  },
+  "additional_recording_time_probe": {
+    "raw_failures": 2
+  },
+  "updated_suite": {
+    "tests_passed": 1427,
+    "new_methods": 32,
+    "skipped": 0
+  },
+  "execution_stress": {
+    "seed": 3919,
+    "histories": 300,
+    "paired_side_runs": 600,
+    "matched_trade_pairs": 1413,
+    "invariant_failures": 0,
+    "scope": "synthetic executable-surface parity, not detector parity or profitability"
+  },
+  "sizing_stress": {
+    "seed": 3918,
+    "cases": 2000,
+    "accepted": 1501,
+    "rejected": 499,
+    "invariant_failures": 0,
+    "scope": "shared utility, not 2000 ledger admissions"
+  },
+  "integration": {
+    "temporary_sqlite": true,
+    "independent_reader_visibility": true,
+    "all_six_write_helpers": true,
+    "nested_savepoint_failure": true,
+    "fatal_admission_rollback": true,
+    "before_commit_injection": true,
+    "rollback_error_notes": true,
+    "stored_price_time_linkage": true,
+    "native_mt5": false,
+    "real_browser": false
+  },
+  "syntax": {
+    "python_compilation": true,
+    "frontend_bundles": 5,
+    "execution_token_scan": true
+  },
+  "fresh_extraction": {
+    "tests_passed": 1427,
+    "skipped": 0,
+    "compilation": true,
+    "manifest_entries": 344
+  },
+  "limitations": [
+    "Caller-owned batches explicitly own final commit/rollback",
+    "Savepoints not recovery guarantee for SQLite full abort, failed cleanup or caller explicit commits",
+    "Commit tests fail before native durability; after-commit acknowledgement can be uncertain",
+    "Price/time linkage not full signal-context validation or authenticated fills",
+    "Current plan controls admission; first stored approval remains an observation",
+    "Opening lower bounds not complete closed-candle/freshness/portfolio policy",
+    "No migration, repair, execution, new detector harness or DOCX",
+    "No actual Windows/MT5/broker-gap, costs/fills, browser/network/load or crash/restore test",
+    "Existing Node tests may skip without Node",
+    "Existing ResourceWarnings not leak certification",
+    "No bug-free/profitability certification; demo/holdout still needed"
+  ]
+}

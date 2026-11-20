@@ -1,0 +1,71 @@
+{
+  "release": "3.9.27-btc",
+  "environment": {
+    "platform": "Linux",
+    "python": "3.13.14",
+    "packages": {
+      "flask": "3.1.3",
+      "flask-cors": "6.0.5",
+      "pandas": "3.0.6",
+      "numpy": "2.5.3"
+    }
+  },
+  "baseline": {
+    "release": "3.9.26-btc",
+    "archive_sha256": "93c539a90b8cb8efff1073c37ced9806447b85a17f42bed02cbaca8c270e1068",
+    "manifest_entries": 266,
+    "tests_passed": 646,
+    "skipped": 0
+  },
+  "initial_probe": {
+    "methods": 20,
+    "raw_assertion_failures_including_subtests": 23,
+    "raw_errors": 0,
+    "distinct_bug_count": null
+  },
+  "updated_suite": {
+    "tests_passed": 682,
+    "skipped": 0,
+    "new_methods": 36
+  },
+  "execution_stress": {
+    "seed": 3919,
+    "histories": 300,
+    "paired_side_runs": 600,
+    "matched_trade_pairs": 1413,
+    "invariant_failures": 0,
+    "scope": "synthetic executable-surface parity, not detector parity or profitability"
+  },
+  "sizing_stress": {
+    "seed": 3918,
+    "cases": 2000,
+    "accepted": 1501,
+    "rejected": 499,
+    "invariant_failures": 0
+  },
+  "syntax": {
+    "python_compilation": true,
+    "frontend_syntax": [
+      "dashboard",
+      "backtest",
+      "radar",
+      "market_terminal",
+      "DOCS"
+    ],
+    "execution_token_scan": true
+  },
+  "fresh_extraction": {
+    "tests_passed": 682,
+    "skipped": 0,
+    "compilation": true,
+    "manifest_entries": 270
+  },
+  "limitations": [
+    "Linux/mocked MT5; native Windows not validated",
+    "Calibration coherence is not authenticity or out-of-sample validity",
+    "Calibration model calls are not synchronized against concurrent mutation",
+    "Worker quote is sampled once, not actual historical spread/fills",
+    "Selection tie-break comparator probe uses controlled statistics, not profitability evidence",
+    "No rendered UI, detector harness, regenerated DOCX or storage/performance certification"
+  ]
+}

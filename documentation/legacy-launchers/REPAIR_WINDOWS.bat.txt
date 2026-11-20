@@ -1,0 +1,28 @@
+@echo off
+setlocal EnableExtensions
+cd /d "%~dp0"
+title BTCUSD Super Agent - Repair
+color 0E
+
+echo.
+echo ============================================================
+echo   BTCUSD Super Agent - Clean Environment Repair
+ echo ============================================================
+echo.
+echo This removes only the project's .venv and rebuilds dependencies.
+echo It does not delete databases, settings, logs, or research files.
+echo.
+set /p CONFIRM="Continue with clean repair? (Y/N): "
+if /I not "%CONFIRM%"=="Y" exit /b 0
+
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$root=[IO.Path]::GetFullPath('%CD%\.venv\'); Get-CimInstance Win32_Process -ErrorAction SilentlyContinue ^| Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($root,[StringComparison]::OrdinalIgnoreCase) } ^| ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }" >nul 2>&1
+timeout /t 2 /nobreak >nul
+if exist ".venv" rmdir /s /q ".venv"
+if exist ".venv" (
+  echo [ERROR] Windows still has .venv locked. Restart Windows, delete .venv,
+  echo and rerun REPAIR_WINDOWS.bat.
+  pause
+  exit /b 1
+)
+call SETUP_WINDOWS.bat
+exit /b %errorlevel%

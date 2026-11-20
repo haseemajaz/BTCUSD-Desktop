@@ -1,0 +1,76 @@
+{
+  "release": "3.9.32-btc",
+  "environment": {
+    "platform": "Linux",
+    "python": "3.13.14",
+    "packages": {
+      "flask": "3.1.3",
+      "flask-cors": "6.0.5",
+      "pandas": "3.0.6",
+      "numpy": "2.5.3"
+    }
+  },
+  "baseline": {
+    "release": "3.9.31-btc",
+    "archive_sha256": "ce6bd95d3185457ac714fb57a1bab520da694d7494d5e16bfdced88768c688ca",
+    "manifest_entries": 287,
+    "tests_passed": 879,
+    "skipped": 0,
+    "environment_note": "Declared Flask/Flask-CORS dependencies restored before baseline"
+  },
+  "initial_probe": {
+    "methods": 35,
+    "raw_failures": 26,
+    "raw_errors": 9,
+    "distinct_bug_count": null
+  },
+  "updated_suite": {
+    "tests_passed": 929,
+    "new_methods": 50,
+    "skipped": 0
+  },
+  "execution_stress": {
+    "seed": 3919,
+    "histories": 300,
+    "paired_side_runs": 600,
+    "matched_trade_pairs": 1413,
+    "invariant_failures": 0,
+    "scope": "synthetic executable-surface parity, not detector parity or profitability"
+  },
+  "sizing_stress": {
+    "seed": 3918,
+    "cases": 2000,
+    "accepted": 1501,
+    "rejected": 499,
+    "invariant_failures": 0
+  },
+  "syntax": {
+    "python_compilation": true,
+    "frontend_syntax": [
+      "dashboard",
+      "backtest",
+      "radar",
+      "market_terminal",
+      "DOCS"
+    ],
+    "execution_token_scan": true
+  },
+  "fresh_extraction": {
+    "tests_passed": 929,
+    "skipped": 0,
+    "compilation": true,
+    "manifest_entries": 291
+  },
+  "limitations": [
+    "Linux tests; native Windows/MT5 not validated",
+    "Low-level confirmation timing bugs do not prove an actual live admission; upstream history gates may already reject",
+    "Nominal UTC bar closure is not completed source-data authenticity or availability-time proof",
+    "entry_policy remains heuristic/name or trusted explicit-mode classification",
+    "qualify_live_pattern does not receive quote observation time; caller quote-freshness gates remain required",
+    "Clock/latency/broker session and exact bid/ask fills remain unverified",
+    "Lightweight research doubles without ptype retain their existing policy bypass for execution-model isolation",
+    "Malformed returned calibration numerics reject; genuine detector/calibrator execution errors are not silently swallowed",
+    "No rendered UI, live provider network, new detector harness or DOCX regeneration",
+    "No load, profitability or bug-free certification"
+  ]
+}

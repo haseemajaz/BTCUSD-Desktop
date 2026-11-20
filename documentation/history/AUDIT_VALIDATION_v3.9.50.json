@@ -1,0 +1,66 @@
+{
+  "release": "3.9.50-btc",
+  "environment": {
+    "platform": "Linux",
+    "python": "3.13.14",
+    "packages": {
+      "flask": "3.1.3",
+      "flask-cors": "6.0.5",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6"
+    }
+  },
+  "baseline": {
+    "release": "3.9.49-btc",
+    "manifest_entries": 360,
+    "tests_passed": 1547,
+    "skipped": 0,
+    "archive_sha256": "83ba6efdb3b433a2cb9bcaf59bee6a102570b6435451897f4e22c946377e1107"
+  },
+  "initial_probe": {
+    "methods": 12,
+    "failures": 11,
+    "errors": 1
+  },
+  "updated_suite": {
+    "tests_passed": 1579,
+    "new_methods": 32,
+    "skipped": 0
+  },
+  "statistical_stress": {
+    "seed": 3950,
+    "shared_bootstrap": {
+      "paired_cases": 200,
+      "total_engine_calls": 400,
+      "paths_per_version": 6000,
+      "mismatches": 0
+    },
+    "legacy_helper_reference": {
+      "cases": 200,
+      "paths": 4000,
+      "n_trades": 25,
+      "reference_mismatches": 0
+    },
+    "failures": 0,
+    "scope": "representable-input shared-bootstrap parity and seeded independent-binary arithmetic oracle; not broker, profitability or complete algorithm correctness proof"
+  },
+  "fresh_extraction": {
+    "tests_passed": 1579,
+    "skipped": 0,
+    "manifest_entries": 364
+  },
+  "checks": {
+    "python_compilation": true,
+    "frontend_bundles": 5,
+    "static_token_scan": true,
+    "zip_integrity": true,
+    "external_sha256": true
+  },
+  "not_validated_this_turn": [
+    "native Windows/MT5",
+    "live broker missing-interval/reconnect case",
+    "real browser verification",
+    "detector/sizing/event-execution stress rerun",
+    "profitability or broker fills"
+  ]
+}

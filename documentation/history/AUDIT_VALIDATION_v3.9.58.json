@@ -1,0 +1,23 @@
+{
+  "version": "3.9.58-btc",
+  "baseline_tests": 1811,
+  "new_test_methods": 30,
+  "original_applicable_methods": 29,
+  "original_assertion_failures": 10,
+  "original_schema_errors": 2,
+  "source_tests": 1841,
+  "fresh_tests": 1841,
+  "skips": 0,
+  "manifest_entries": 396,
+  "stress": {
+    "seed": 3958,
+    "valid_fit_evaluation_pairs": 200,
+    "persistence_roundtrips": 100,
+    "false_zero_model_rejections": 100,
+    "mismatches": 0
+  },
+  "native_windows_mt5_verified": false,
+  "all_database_resource_warnings_resolved": false,
+  "default_priors_changed": false,
+  "concurrent_refit_transaction_guaranteed": false
+}

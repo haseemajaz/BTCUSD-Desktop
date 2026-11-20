@@ -1,0 +1,30 @@
+{
+  "version": "3.9.61-btc",
+  "baseline_tests": 1911,
+  "new_test_methods": 16,
+  "original_assertion_failures": 12,
+  "source_tests": 1927,
+  "fresh_tests": 1927,
+  "skips": 0,
+  "source_resource_warnings": 0,
+  "fresh_resource_warnings": 0,
+  "focused_traced_tests": 167,
+  "focused_original_resource_warnings": 6,
+  "focused_fixed_resource_warnings": 0,
+  "fixture_contexts_closed": 10,
+  "manifest_entries": 408,
+  "stress": {
+    "operation_cycles": 100,
+    "tracked_connections": 1126,
+    "all_closed_exactly_once": true,
+    "final_completed_trades": 100,
+    "final_total_r": 200,
+    "exports": 10,
+    "backup_exports": 5,
+    "resource_warnings": 0,
+    "native_mt5": false
+  },
+  "native_windows_mt5_verified": false,
+  "universal_runtime_leak_certification": false,
+  "fixture_leaks_counted_as_runtime_leaks": false
+}

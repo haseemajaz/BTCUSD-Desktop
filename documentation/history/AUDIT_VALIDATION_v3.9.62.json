@@ -1,0 +1,31 @@
+{
+  "version": "3.9.62-btc",
+  "baseline_tests": 1927,
+  "new_test_methods": 20,
+  "original_subtest_assertion_failures": 39,
+  "original_missing_note_errors": 2,
+  "source_tests": 1947,
+  "fresh_tests": 1947,
+  "skips": 0,
+  "source_resource_warnings": 0,
+  "fresh_resource_warnings": 0,
+  "manifest_entries": 412,
+  "stress": {
+    "seed": 3962,
+    "json_byte_comparisons": 100,
+    "text_byte_comparisons": 100,
+    "concurrent_json_publications": 200,
+    "concurrent_text_publications": 200,
+    "reader_observations": 616,
+    "partial_or_invalid_reads": 0,
+    "remaining_temporary_files": 0,
+    "export_generations_verified": 10,
+    "backup_exports": 5,
+    "resource_warnings": 0,
+    "native_windows": false
+  },
+  "native_windows_mt5_verified": false,
+  "power_loss_verified": false,
+  "post_replace_failure_guarantees_rollback": false,
+  "universal_cleanup_certification": false
+}

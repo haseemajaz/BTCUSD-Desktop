@@ -1,0 +1,80 @@
+{
+  "release": "3.9.21-btc",
+  "scope": "server.py live history-gap preparation and diagnostics",
+  "environment": {
+    "platform": "linux",
+    "python": "3.13.14",
+    "packages": {
+      "flask": "3.1.3",
+      "flask-cors": "6.0.5",
+      "pandas": "3.0.6",
+      "numpy": "2.5.3"
+    }
+  },
+  "baseline": {
+    "release": "3.9.20-btc",
+    "archive_sha256": "2bf18ddd009f87c932c25b58879bcea701fec8aa3265e8eaa3460b45125d94f9",
+    "manifest_entries": 240,
+    "tests_passed": 389,
+    "skipped": 0
+  },
+  "baseline_gap_reproduction": {
+    "baseline": "v3.9.20-btc",
+    "actual_server_loop": true,
+    "mt5": "fake healthy feed",
+    "history": "499 valid source rows with one missing interval; 399-row contiguous suffix",
+    "repeated_quality_failures": 6,
+    "disconnect_calls": 1,
+    "connect_calls": 2,
+    "observation": "A persistent historical gap is incorrectly escalated into terminal reconnect."
+  },
+  "updated_suite": {
+    "tests_passed": 425,
+    "skipped": 0,
+    "new_methods": 36
+  },
+  "syntax": {
+    "python_compilation": true,
+    "frontend_bundles": [
+      "dashboard",
+      "backtest",
+      "radar",
+      "market_terminal",
+      "DOCS"
+    ],
+    "execution_token_scan": true
+  },
+  "execution_surface": {
+    "seed": 3919,
+    "histories": 300,
+    "paired_side_runs": 600,
+    "matched_trade_pairs": 1413,
+    "invariant_failures": 0,
+    "scope": "synthetic executable-surface parity, not detector parity or profitability"
+  },
+  "sizing": {
+    "seed": 3918,
+    "cases": 2000,
+    "accepted": 1501,
+    "rejected": 499,
+    "invariant_failures": 0
+  },
+  "release_checks": {
+    "fresh_extraction_tests_passed": 425,
+    "fresh_extraction_skipped": 0,
+    "manifest_entries": 246,
+    "zip_integrity": true,
+    "external_sha256": true
+  },
+  "policy": {
+    "min_contiguous_closed_bars": 200,
+    "fabricated_bars": false,
+    "indicators_cross_gaps": false,
+    "signals_blocked_on_any_missing_configured_frame": true,
+    "research_validation_changed": false,
+    "standalone_scanner_history_policy_changed": false
+  },
+  "native_windows_mt5_verified": false,
+  "real_broker_gap_cause_identified": false,
+  "docx_regenerated": false
+}

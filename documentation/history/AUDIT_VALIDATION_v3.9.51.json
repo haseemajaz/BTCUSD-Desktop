@@ -1,0 +1,60 @@
+{
+  "release": "3.9.51-btc",
+  "environment": {
+    "platform": "Linux",
+    "python": "3.13.14",
+    "packages": {
+      "flask": "3.1.3",
+      "flask-cors": "6.0.5",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6"
+    }
+  },
+  "baseline": {
+    "release": "3.9.50-btc",
+    "manifest_entries": 364,
+    "tests_passed": 1579,
+    "skipped": 0,
+    "archive_sha256": "9da3b6fc8ebb3b0fa209ec1fbf88d7a01519316000b81bf511135f9dd5ff0529"
+  },
+  "initial_probe": {
+    "methods": 12,
+    "failures": 10,
+    "errors": 2
+  },
+  "updated_suite": {
+    "tests_passed": 1611,
+    "new_methods": 32,
+    "skipped": 0
+  },
+  "valid_input_parity": {
+    "seed": 3948,
+    "histories": 200,
+    "paired_runs": 400,
+    "engine_executions": 800,
+    "matched_trade_pairs": 3280,
+    "failures": 0,
+    "scope": "valid numeric input compatibility against v3.9.50; not independent broker execution or profitability proof"
+  },
+  "fresh_extraction": {
+    "tests_passed": 1611,
+    "skipped": 0,
+    "manifest_entries": 368
+  },
+  "checks": {
+    "real_zero_trade_cli": true,
+    "real_zero_sample_fvg_cli": true,
+    "python_compilation": true,
+    "frontend_bundles": 5,
+    "static_token_scan": true,
+    "zip_integrity": true,
+    "external_sha256": true
+  },
+  "not_validated_this_turn": [
+    "native Windows/MT5",
+    "broker missing-interval/reconnect case",
+    "real browser verification",
+    "detector/sizing/bootstrap stress rerun",
+    "broker fills or profitability"
+  ]
+}

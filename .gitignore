@@ -1,0 +1,16 @@
+.runtime/
+__pycache__/
+*.pyc
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+data/
+logs/
+*.db
+*.log
+.env
+config.local.json
+backtest_results.json
+
+*.lock

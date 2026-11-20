@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BTCUSD Pattern Scanner — Complete Documentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=JetBrains+Mono:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04060e;--bg1:#07090f;--bg2:#0c1020;--bg3:#111626;
+  --bdr:#1c2a42;--bdr2:#243558;
+  --green:#00e096;--red:#ff3355;--Bitcoin:#f0b429;
+  --blue:#3dacff;--purple:#9a6aef;--cyan:#00c8e8;--orange:#ff7830;
+  --white:#dce8ff;--muted:#5a7090;--muted2:#8090a8;
+  --font-hud:"Orbitron",monospace;
+  --font-mono:"JetBrains Mono",monospace;
+  --font-ui:"Inter",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:var(--font-ui);font-size:14px;line-height:1.7}
+
+/* ── Layout ── */
+#sidebar{position:fixed;top:0;left:0;width:260px;height:100vh;background:var(--bg1);border-right:1px solid var(--bdr);overflow-y:auto;z-index:100;padding:20px 0}
+#sidebar::-webkit-scrollbar{width:3px}#sidebar::-webkit-scrollbar-thumb{background:var(--bdr2)}
+#content{margin-left:260px;padding:40px 48px;max-width:1100px}
+
+/* ── Sidebar ── */
+.sb-logo{font-family:var(--font-hud);font-size:10px;font-weight:700;letter-spacing:3px;color:var(--Bitcoin);padding:0 20px 16px;border-bottom:1px solid var(--bdr);margin-bottom:12px}
+.sb-logo span{color:var(--muted2)}
+.sb-section{font-size:8px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;padding:12px 20px 4px;font-weight:700}
+.sb-link{display:block;padding:6px 20px;font-size:11px;color:var(--muted2);text-decoration:none;transition:all .15s;border-left:2px solid transparent}
+.sb-link:hover{color:var(--white);background:var(--bg2);border-left-color:var(--bdr2)}
+.sb-link.active{color:var(--Bitcoin);border-left-color:var(--Bitcoin);background:rgba(240,180,41,.05)}
+.sb-sub{padding-left:32px;font-size:10px;color:var(--muted)}
+
+/* ── Content ── */
+.doc-hero{border-bottom:1px solid var(--bdr);margin-bottom:48px;padding-bottom:32px}
+.version-badge{display:inline-block;font-family:var(--font-mono);font-size:9px;padding:2px 10px;border-radius:12px;background:rgba(0,224,150,.1);color:var(--green);border:1px solid var(--green);margin-bottom:12px}
+h1{font-family:var(--font-hud);font-size:28px;font-weight:700;letter-spacing:2px;color:var(--Bitcoin);margin-bottom:8px}
+.hero-sub{font-size:14px;color:var(--muted2);max-width:700px;line-height:1.7}
+
+h2{font-family:var(--font-hud);font-size:14px;font-weight:700;letter-spacing:2px;color:var(--Bitcoin);margin:48px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--bdr);text-transform:uppercase}
+h3{font-size:13px;font-weight:700;color:var(--cyan);margin:28px 0 10px}
+h4{font-size:12px;font-weight:600;color:var(--white);margin:20px 0 8px}
+p{color:var(--muted2);margin-bottom:12px;line-height:1.8}
+strong{color:var(--white);font-weight:600}
+em{color:var(--Bitcoin);font-style:normal}
+
+/* ── Tables ── */
+table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:12px}
+th{background:var(--bg3);color:var(--muted);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid var(--bdr)}
+td{padding:10px 14px;border-bottom:1px solid var(--bdr);color:var(--muted2);vertical-align:top}
+tr:hover td{background:var(--bg2)}
+td:first-child{color:var(--white);font-weight:500;font-family:var(--font-mono);font-size:11px}
+td code{background:var(--bg3);padding:1px 5px;border-radius:3px;font-family:var(--font-mono);font-size:10px;color:var(--cyan)}
+
+/* ── Code blocks ── */
+pre{background:var(--bg2);border:1px solid var(--bdr);border-radius:6px;padding:16px 18px;overflow-x:auto;margin:12px 0 20px;font-family:var(--font-mono);font-size:11px;line-height:1.6;color:var(--white)}
+code{font-family:var(--font-mono);font-size:11px;background:var(--bg3);padding:1px 6px;border-radius:3px;color:var(--cyan)}
+
+/* ── Callout boxes ── */
+.box{border-radius:6px;padding:14px 18px;margin:16px 0;font-size:12px;line-height:1.7;border-left:3px solid}
+.box-Bitcoin{background:rgba(240,180,41,.06);border-color:var(--Bitcoin);color:var(--white)}
+.box-green{background:rgba(0,224,150,.06);border-color:var(--green);color:var(--white)}
+.box-red{background:rgba(255,51,85,.06);border-color:var(--red);color:var(--white)}
+.box-blue{background:rgba(61,172,255,.06);border-color:var(--blue);color:var(--white)}
+.box-cyan{background:rgba(0,200,232,.06);border-color:var(--cyan);color:var(--white)}
+.box-title{font-weight:700;margin-bottom:4px;font-size:11px;letter-spacing:.5px}
+
+/* ── Badges ── */
+.badge{display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;border-radius:3px;border:1px solid;margin:1px;vertical-align:middle}
+.badge-green{color:var(--green);border-color:var(--green);background:rgba(0,224,150,.08)}
+.badge-Bitcoin{color:var(--Bitcoin);border-color:var(--Bitcoin);background:rgba(240,180,41,.08)}
+.badge-red{color:var(--red);border-color:var(--red);background:rgba(255,51,85,.08)}
+.badge-cyan{color:var(--cyan);border-color:var(--cyan);background:rgba(0,200,232,.08)}
+.badge-blue{color:var(--blue);border-color:var(--blue);background:rgba(61,172,255,.08)}
+.badge-purple{color:var(--purple);border-color:var(--purple);background:rgba(154,106,239,.08)}
+.badge-orange{color:var(--orange);border-color:var(--orange);background:rgba(255,120,48,.08)}
+
+/* ── Pattern cards grid ── */
+.pattern-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 20px}
+.pcard{background:var(--bg2);border:1px solid var(--bdr);border-radius:6px;padding:12px 14px}
+.pcard-name{font-size:11px;font-weight:600;color:var(--white);margin-bottom:4px}
+.pcard-type{font-size:8px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+.pcard-desc{font-size:10px;color:var(--muted2);line-height:1.5}
+.pcard-conf{font-size:9px;font-family:var(--font-mono);margin-top:6px}
+
+/* ── Scalping setup card ── */
+.scalp-card{background:var(--bg2);border:1px solid var(--bdr2);border-radius:8px;padding:18px 20px;margin:12px 0}
+.scalp-card.A{border-color:var(--green);background:rgba(0,224,150,.03)}
+.scalp-card.B{border-color:var(--Bitcoin);background:rgba(240,180,41,.03)}
+.scalp-title{font-size:13px;font-weight:700;color:var(--white);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.scalp-grade{font-family:var(--font-hud);font-size:11px;font-weight:700;width:22px;height:22px;border-radius:3px;display:flex;align-items:center;justify-content:center}
+.scalp-subtitle{font-size:10px;color:var(--muted);margin-bottom:12px}
+.scalp-steps{list-style:none;padding:0}
+.scalp-steps li{display:flex;gap:10px;padding:5px 0;font-size:11px;color:var(--muted2);border-bottom:1px solid var(--bdr)}
+.scalp-steps li:last-child{border-bottom:none}
+.step-num{width:18px;height:18px;border-radius:50%;background:var(--bdr2);color:var(--white);font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+
+/* ── API endpoint listing ── */
+.endpoint{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--bdr)}
+.ep-method{font-family:var(--font-mono);font-size:9px;font-weight:700;padding:2px 7px;border-radius:3px;flex-shrink:0;margin-top:2px}
+.ep-get{background:rgba(0,224,150,.1);color:var(--green);border:1px solid var(--green)}
+.ep-post{background:rgba(255,120,48,.1);color:var(--orange);border:1px solid var(--orange)}
+.ep-path{font-family:var(--font-mono);font-size:11px;color:var(--cyan);margin-bottom:2px}
+.ep-desc{font-size:11px;color:var(--muted2);line-height:1.5}
+
+/* ── Section anchors ── */
+section{scroll-margin-top:20px}
+
+/* ── TOC numbers ── */
+.toc-num{font-family:var(--font-mono);font-size:9px;color:var(--muted);margin-right:4px}
+</style>
+</head>
+<body>
+<section><h2>Current release: v3.9.87-btc</h2><p>Fixes undefined guidance separator startup failure, rechecks tagged lifecycle evidence through unchanged rules and labels legacy rows unverified/recorded. Selected details clear and Score is not a probability. 2,622 tests (48 new methods), 299 retained browser scenarios; all 138 prior test/support files unchanged. Full builder coverage uses widget doubles, not native Tk. Native Windows/Tk/MT5 demo/shadow acceptance remains required before enhancements. See V3.9.87_DESKTOP_LIFECYCLE_AUDIT.md.</p></section>
+<section><h2>Historical release: v3.9.86-btc</h2><p>Desktop input/renderer ownership, detached historical events and rejected-update invalidation. 2,574 tests (40 new headless regressions) and 299 retained browser scenarios pass offline. All 137 previous test/support files unchanged. No trading/risk/sizing/producer/web changes. Native Windows/Tk/MT5 demo/shadow acceptance remains required before enhancements; deep copies do not provide atomic paint, cohort or producer-liveness guarantees. See V3.9.86_DESKTOP_OWNERSHIP_AUDIT.md.</p></section>
+<section><h2>Historical release: v3.9.85-btc</h2><p>Desktop stale-state invalidation, sampled-quote status, controlled render-failure cleanup and independent optional-panel evidence checks. 2,534 tests (40 new headless packaged-GUI methods) and 299 retained browser scenarios pass offline. All 135 prior test/support files unchanged. Headless widget doubles do not certify native Tk/Windows/MT5 behavior. Demo/shadow acceptance is required before enhancements. See V3.9.85_DESKTOP_STATE_AUDIT.md.</p></section>
+<section><h2>Historical release: v3.9.84-btc</h2><p>Strict, freshness-gated saved console viewers with explicit non-live labels, controlled errors, installation-relative radar paths and launcher exit propagation. 2,494 tests and 299 retained browser scenarios pass offline. All 133 prior test/support files and trading/risk/producer/frontend calculations unchanged. Native Windows/MT5 demo acceptance remains required. See V3.9.84_SAVED_CONSOLE_AUDIT.md.</p></section>
+<section><h2>Historical release: v3.9.83-btc</h2><p>Reliable integrity diagnostics for obstructed runtime paths, direct broken database links and audit initialization failures. 2,458 tests and 299 retained browser scenarios pass offline. Trading/risk/report calculations and all 132 prior test/support files unchanged. Native Windows/MT5 demo acceptance remains required. See V3.9.83_INTEGRITY_DIAGNOSTICS_AUDIT.md.</p></section>
+<section><h2>Historical release: v3.9.82-btc</h2><p>History-coverage metadata validation, honest complete/partial/unknown labels and recorded breakeven counts. 2,428 tests and 299 browser scenarios pass offline. All prior test/support files and trading calculations unchanged. Native Windows/MT5 demo acceptance remains required before enhancements. See V3.9.82_HISTORY_COVERAGE_AUDIT.md; earlier sections are historical.</p></section>
+
+<section><h2>Current release: v3.9.81-btc</h2><p>Recorded regime observation/recommendation integration, saved-context labels and known metadata validation. 2,396 tests and 249 browser scenarios pass offline. All prior test assertions and trading algorithms unchanged. Native Windows/MT5 demo acceptance remains required before enhancements. See V3.9.81_RECORDED_REGIME_AUDIT.md; older release sections are historical.</p></section>
+
+<section><h2>Current release: v3.9.80-btc</h2><p>Stored analytics panel wiring, supported timeframe display, stale-result cleanup and strict displayed metric validation. 2,362 tests and 199 browser scenarios pass offline. Trading/database calculations unchanged. Native Windows/MT5 demo acceptance remains required before enhancements. See V3.9.80_STORED_ANALYTICS_AUDIT.md; earlier release sections are historical.</p></section>
+
+<section><h2>Current release: v3.9.79-btc</h2><p>Optional simulation metadata, model-label and recorded ADX repairs; dashboard panel cleanup and bounded read recovery. 2,342 tests and 163 browser scenarios pass offline. Algorithms unchanged; native Windows/MT5 demo acceptance remains required before enhancements. See V3.9.79_OPTIONAL_EVIDENCE_AUDIT.md; earlier sections are historical.</p></section>
+
+<section><h2>Current release: v3.9.78-btc</h2><p>Strict report metrics and bounded historical-backtest request recovery. 2,320 tests and 122 browser scenarios pass offline. Timeouts do not cancel server work or automatically retry starts. Native Windows/MT5 demo acceptance remains required before enhancements. See V3.9.78_METRIC_AND_TIMEOUT_AUDIT.md; earlier release sections are historical.</p></section>
+
+<section><h2>Current release: v3.9.77-btc</h2><p>Backtest report readiness, run-consistency and nested-error repairs. 2,296 tests and 94 browser scenarios pass offline. Native Windows/MT5 demo acceptance remains required before enhancements. See V3.9.77_REPORT_PUBLICATION_AUDIT.md; earlier release sections are historical.</p></section>
+
+<section><h2>Current release: v3.9.76-btc</h2><p>Request-local publication consistency and live confluence recovery fixes. 2,274 tests and 83 browser scenarios pass offline. Native Windows/MT5 demo acceptance is still required before enhancements. See V3.9.76_REQUEST_CONSISTENCY_AUDIT.md; earlier release sections are historical.</p></section>
+
+<section><h2>Current release: v3.9.75-btc</h2><p>Chart storage recovery, drawing validation and honest alert eligibility. 2,249 tests and 65 browser scenarios pass offline; native Windows/MT5 demo acceptance is still required before enhancements. See V3.9.75_PERSISTENCE_ALERT_AUDIT.md. Earlier release sections are historical.</p></section>
+
+<section><h2>Current release: v3.9.75-btc</h2><p>Chart storage recovery, drawing validation and honest alert eligibility. 2,248 tests and 65 browser scenarios pass offline; native Windows/MT5 demo acceptance is still required before enhancements. See V3.9.75_PERSISTENCE_ALERT_AUDIT.md. Earlier release sections are historical.</p></section>
+
+<section><h2>Current release: v3.9.74-btc</h2><p>Follow-up selection, display and JSON boundary repairs. 2,247 offline tests and 49 browser scenarios pass. Native Windows/MT5 demo validation remains required before enhancements. See V3.9.74_REVISION_BOUNDARY_AUDIT.md; earlier release sections below are historical.</p></section>
+
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- SIDEBAR -->
+<!-- ════════════════════════════════════════════════════════ -->
+<nav id="sidebar">
+  <div class="sb-logo">BTC/<span>USD</span> SCANNER</div>
+
+  <div class="sb-section">Getting Started</div>
+  <a class="sb-link" href="#overview"><span class="toc-num">01</span> Overview</a>
+  <a class="sb-link" href="#quickstart"><span class="toc-num">02</span> Quick Start</a>
+  <a class="sb-link" href="#files"><span class="toc-num">03</span> File Structure</a>
+  <a class="sb-link" href="#requirements"><span class="toc-num">04</span> Requirements</a>
+
+  <div class="sb-section">Dashboard</div>
+  <a class="sb-link" href="#dashboard-layout"><span class="toc-num">05</span> Layout Guide</a>
+  <a class="sb-link" href="#signal-list"><span class="toc-num">06</span> Signal List</a>
+  <a class="sb-link" href="#best-setups"><span class="toc-num">07</span> Best Setups Panel</a>
+  <a class="sb-link" href="#backtest-tab"><span class="toc-num">08</span> Backtest Tab</a>
+  <a class="sb-link" href="#position-calc"><span class="toc-num">09</span> Position Calculator</a>
+  <a class="sb-link" href="#killzone-timer"><span class="toc-num">10</span> Killzone Timer</a>
+
+  <div class="sb-section">Pattern Detectors</div>
+  <a class="sb-link" href="#candlestick"><span class="toc-num">11</span> Candlestick Patterns</a>
+  <a class="sb-link" href="#chart-patterns"><span class="toc-num">12</span> Chart Patterns</a>
+  <a class="sb-link" href="#smc-ict"><span class="toc-num">13</span> SMC / ICT Concepts</a>
+  <a class="sb-link" href="#indicators"><span class="toc-num">14</span> Technical Indicators</a>
+  <a class="sb-link" href="#sr"><span class="toc-num">15</span> Support &amp; Resistance</a>
+  <a class="sb-link" href="#volume"><span class="toc-num">16</span> Volume Intelligence</a>
+  <a class="sb-link" href="#bill-williams"><span class="toc-num">17</span> Bill Williams</a>
+  <a class="sb-link" href="#killzones"><span class="toc-num">18</span> Killzones (ICT)</a>
+  <a class="sb-link" href="#fibonacci"><span class="toc-num">19</span> Fibonacci OTE</a>
+  <a class="sb-link" href="#htf-bias"><span class="toc-num">20</span> HTF Daily Bias</a>
+  <a class="sb-link" href="#probability"><span class="toc-num">21</span> Win Probability</a>
+
+  <div class="sb-section">Playbook Strategies</div>
+  <a class="sb-link" href="#sr-flip"><span class="toc-num">22</span> S/R Flip Retest</a>
+  <a class="sb-link" href="#breakout"><span class="toc-num">23</span> Consolidation Breakout</a>
+  <a class="sb-link" href="#ema-pullback"><span class="toc-num">24</span> EMA Trend Pullback</a>
+  <a class="sb-link" href="#stop-hunt"><span class="toc-num">25</span> Stop-Hunt Reversal</a>
+
+  <div class="sb-section">Scalping Guide</div>
+  <a class="sb-link" href="#scalping-intro"><span class="toc-num">26</span> Scalping with Scanner</a>
+  <a class="sb-link" href="#scalp-setup-A"><span class="toc-num">27</span> Setup A: KZ Sweep</a>
+  <a class="sb-link" href="#scalp-setup-B"><span class="toc-num">28</span> Setup B: Fib Bounce</a>
+  <a class="sb-link" href="#scalp-setup-C"><span class="toc-num">29</span> Setup C: OB Retest</a>
+  <a class="sb-link" href="#scalp-setup-D"><span class="toc-num">30</span> Setup D: Stop-Hunt</a>
+  <a class="sb-link" href="#scalp-checklist"><span class="toc-num">31</span> Pre-Trade Checklist</a>
+  <a class="sb-link" href="#scalp-times"><span class="toc-num">32</span> Best Trading Times</a>
+  <a class="sb-link" href="#scalp-rules"><span class="toc-num">33</span> Hard Rules</a>
+
+  <div class="sb-section">System</div>
+  <a class="sb-link" href="#confluence-engine"><span class="toc-num">34</span> Confluence Engine</a>
+  <a class="sb-link" href="#database"><span class="toc-num">35</span> Database &amp; Storage</a>
+  <a class="sb-link" href="#api"><span class="toc-num">36</span> API Reference</a>
+  <a class="sb-link" href="#alerts-system"><span class="toc-num">37</span> Alerts System</a>
+  <a class="sb-link" href="#config"><span class="toc-num">38</span> Configuration</a>
+  <a class="sb-link" href="#troubleshoot"><span class="toc-num">39</span> Troubleshooting</a>
+  <a class="sb-link" href="#changelog"><span class="toc-num">40</span> Changelog</a>
+</nav>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- MAIN CONTENT -->
+<!-- ════════════════════════════════════════════════════════ -->
+<main id="content">
+
+  <!-- HERO -->
+  <div class="doc-hero">
+    <div class="version-badge">v3.9.73 — Complete Documentation</div>
+    <h1>BTCUSD Pattern Scanner</h1>
+    <p class="hero-sub">Complete encyclopedia for the BTCUSD Pattern Scanner — a standalone 24/7 MT5-connected scanner covering 70+ pattern detectors, ICT killzones, Fibonacci OTE, HTF bias, confluence scoring, SQLite database, backtest engine, and scalping guide.</p>
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+      <span class="badge badge-green">Python 3.13</span>
+      <span class="badge badge-Bitcoin">MetaTrader 5</span>
+      <span class="badge badge-cyan">Flask Web Server</span>
+      <span class="badge badge-blue">SQLite Database</span>
+      <span class="badge badge-purple">70+ Patterns</span>
+      <span class="badge badge-orange">ICT/SMC</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="overview">
+  <h2>01 — Overview</h2>
+  <p>The BTCUSD Pattern Scanner is a real-time technical analysis engine that connects to your MetaTrader 5 terminal and continuously scans BTCUSD (Bitcoin) across four timeframes simultaneously. It detects over 70 patterns, calculates a multi-factor confluence score, grades setups A/B/C, and presents only the highest-probability opportunities — eliminating the noise of contradictory BUY/SELL signals.</p>
+
+  <div class="box box-Bitcoin">
+    <div class="box-title">⚡ Core Philosophy</div>
+    The scanner does NOT predict the future. It identifies when multiple independent technical factors align on the same direction — which statistically produces higher win-rate entries. The more categories that agree (EMA trend + volume + structure + Fibonacci + killzone), the higher the probability of the move continuing.
+  </div>
+
+  <h3>What it does in one sentence</h3>
+  <p>Every 8 seconds it scans M1, M5, M15, and H1, runs 15 different detection engines, scores the results with a 14-category confluence system, and shows you only the setups where enough independent evidence agrees — with entry, stop loss, take profit, R:R, and lot size already calculated.</p>
+
+  <h3>Architecture summary</h3>
+  <table>
+    <tr><th>Component</th><th>File</th><th>Purpose</th></tr>
+    <tr><td>Web Server</td><td><code>server.py</code></td><td>Flask server, scanner loop, all API endpoints</td></tr>
+    <tr><td>Pattern Engine</td><td><code>patterns.py</code></td><td>All 70+ detectors, confluence scorer, scan_all</td></tr>
+    <tr><td>MT5 Feed</td><td><code>mt5_feed.py</code></td><td>MT5 connection, OHLCV data, tick feed, account info</td></tr>
+    <tr><td>Database</td><td><code>database.py</code></td><td>SQLite storage, outcome tracking, JSON export</td></tr>
+    <tr><td>Backtest Engine</td><td><code>backtest.py</code></td><td>Walk-forward simulation, Monte Carlo, regime detection</td></tr>
+    <tr><td>Web Dashboard</td><td><code>dashboard.html</code></td><td>Main UI — chart, signals, setups, backtest tab</td></tr>
+    <tr><td>Backtest Page</td><td><code>backtest.html</code></td><td>Standalone backtest analytics page</td></tr>
+    <tr><td>GUI Dashboard</td><td><code>gui_dashboard.py</code></td><td>Tkinter desktop window (scanner.py mode)</td></tr>
+    <tr><td>Terminal Dashboard</td><td><code>dashboard.py</code></td><td>ANSI terminal display (scanner.py mode)</td></tr>
+    <tr><td>Alerts</td><td><code>alerts.py</code></td><td>Sound, desktop toast, console, log file</td></tr>
+    <tr><td>Scanner Loop</td><td><code>scanner.py</code></td><td>GUI mode entry point</td></tr>
+  </table>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="quickstart">
+  <h2>02 — Quick Start</h2>
+
+  <h3>Prerequisites</h3>
+  <ul style="color:var(--muted2);padding-left:20px;margin-bottom:12px">
+    <li style="padding:3px 0">Windows PC (MT5 is Windows-only)</li>
+    <li style="padding:3px 0">MetaTrader 5 installed and logged into your broker</li>
+    <li style="padding:3px 0">BTCUSD visible in MT5 Market Watch</li>
+    <li style="padding:3px 0">Python 3.10 or higher installed</li>
+  </ul>
+
+  <h3>Step-by-step setup</h3>
+  <div class="scalp-card A">
+    <ul class="scalp-steps">
+      <li><div class="step-num">1</div><div>Open <strong>MetaTrader 5</strong> and log into your broker account</div></li>
+      <li><div class="step-num">2</div><div>Press <strong>Ctrl+M</strong> to open Market Watch. Right-click → Show All to find BTCUSD</div></li>
+      <li><div class="step-num">3</div><div>Go to <strong>Tools → Options → Expert Advisors</strong> → check <em>Allow algorithmic trading</em></div></li>
+      <li><div class="step-num">4</div><div>Double-click <strong>START.bat</strong> in the scanner folder</div></li>
+      <li><div class="step-num">5</div><div>Browser opens automatically at <code>http://localhost:5000</code></div></li>
+      <li><div class="step-num">6</div><div>Wait 10–30 seconds for MT5 to connect and first scan to complete</div></li>
+    </ul>
+  </div>
+
+  <div class="box box-red">
+    <div class="box-title">⚠ Common Startup Problems</div>
+    <strong>Blank dashboard / "Connecting..."</strong> — MT5 is not connected. Check steps 1–3 above.<br>
+    <strong>"np2 is not defined"</strong> — Delete the <code>__pycache__</code> folder and restart.<br>
+    <strong>"Could not select BTCUSD"</strong> — BTCUSD is not in Market Watch. Right-click MT5 Market Watch → Show All → find BTCUSD → double-click.<br>
+    <strong>Wrong terminal connected</strong> — If you have multiple MT5 installations, the scanner auto-detects your broker terminal. Make sure only your broker's MT5 is open.
+  </div>
+
+  <h3>Two modes available</h3>
+  <table>
+    <tr><th>Mode</th><th>How to start</th><th>Best for</th></tr>
+    <tr><td>Web Dashboard</td><td><code>START.bat</code></td><td>Main use — full UI in browser</td></tr>
+    <tr><td>GUI Window</td><td><code>START_SCANNER.bat</code></td><td>Desktop tkinter window</td></tr>
+  </table>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="files">
+  <h2>03 — File Structure</h2>
+  <pre>btcusd_scanner/
+├── server.py              ← Main entry point — run this
+├── patterns.py            ← All 70+ pattern detectors (1895 lines)
+├── database.py            ← SQLite storage engine
+├── mt5_feed.py            ← MT5 connection and data feed
+├── backtest.py            ← Historical backtest engine
+├── alerts.py              ← Sound, desktop, log alerts
+├── scanner.py             ← GUI mode entry point
+├── dashboard.py           ← Terminal (ANSI) dashboard
+├── gui_dashboard.py       ← Tkinter GUI dashboard
+├── dashboard.html         ← Web UI (main interface)
+├── backtest.html          ← Standalone backtest analytics
+├── DOCS.html              ← This documentation file
+├── requirements.txt       ← Python dependencies
+├── START.bat              ← Web mode launcher
+├── START_SCANNER.bat      ← GUI mode launcher
+├── data/                  ← Auto-created
+│   ├── scanner.db         ← SQLite database
+│   ├── setups_export.json ← Auto-exported setups
+│   ├── signals_export.json← Auto-exported signals
+│   └── analytics_export.json
+└── logs/                  ← Auto-created
+    └── signals_YYYYMMDD.log</pre>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="requirements">
+  <h2>04 — Requirements</h2>
+  <table>
+    <tr><th>Package</th><th>Version</th><th>Purpose</th></tr>
+    <tr><td>MetaTrader5</td><td>≥5.0.45</td><td>MT5 Python bridge — data feed and account info</td></tr>
+    <tr><td>pandas</td><td>≥2.0.0</td><td>OHLCV DataFrame manipulation</td></tr>
+    <tr><td>numpy</td><td>≥1.24.0</td><td>Numerical calculations in all detectors</td></tr>
+    <tr><td>scipy</td><td>≥1.10.0</td><td>argrelextrema for swing high/low detection</td></tr>
+    <tr><td>flask</td><td>≥3.0.0</td><td>Web server for dashboard</td></tr>
+    <tr><td>flask-cors</td><td>≥4.0.0</td><td>Cross-origin headers</td></tr>
+    <tr><td>win10toast</td><td>≥0.9</td><td>Windows desktop notifications (optional)</td></tr>
+  </table>
+  <p>Install all at once: <code>pip install -r requirements.txt</code></p>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="dashboard-layout">
+  <h2>05 — Dashboard Layout</h2>
+  <p>The web dashboard at <code>http://localhost:5000</code> is divided into three columns plus a top bar.</p>
+
+  <table>
+    <tr><th>Zone</th><th>Location</th><th>Contents</th></tr>
+    <tr><td>Top Bar</td><td>Full width</td><td>Live price, bid/ask, spread, session, killzone timer, scan count, connection status</td></tr>
+    <tr><td>Strategy Filter Bar</td><td>Below top bar</td><td>Filter buttons: All Signals, S/R Flip, Breakout, EMA Cont., Stop-Hunt, SMC/ICT, BW, Volume Intel, Killzones, Fibonacci, Win Probability</td></tr>
+    <tr><td>Left Column</td><td>286px wide</td><td>Market Bias, TF grid, Best Trade card, signal tabs, signal list</td></tr>
+    <tr><td>Centre Column</td><td>Flexible</td><td>Candlestick chart with EMA 21/50/100 and volume, pattern type pills at bottom</td></tr>
+    <tr><td>Right Column</td><td>340px wide</td><td>Account info, Position Size Calculator, 4 tabs: ⚡ Setups / 📊 Backtest / Active / History</td></tr>
+    <tr><td>Status Bar</td><td>Bottom</td><td>Connection status, bias, day/time, log file path</td></tr>
+  </table>
+
+  <h3>Killzone Timer (top bar)</h3>
+  <p>Shows the countdown to the next ICT Killzone. <span class="badge badge-green">🟢 LON 45m 12s</span> = London Killzone active with 45 minutes remaining. <span class="badge badge-Bitcoin">⏳ NY 22m</span> = NY Killzone opens in 22 minutes. <span class="badge badge-red" style="color:var(--red);border-color:var(--red)">🔴 London in 3h40m</span> = no active killzone.</p>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="signal-list">
+  <h2>06 — Signal List (Left Column)</h2>
+  <p>The signal list shows all patterns detected in the current scan, filtered by your selected timeframe tab and strategy filter.</p>
+
+  <h3>Reading a signal card</h3>
+  <pre>┌─ BUY ─── M1 ─── Triple Bottom ──────────────── 86% ─┐
+│  E:$4835.20   SL:$4830.10   TP:$4872.80   1:3.5 R:R  │
+└─────────────────────────────────────────────────────┘</pre>
+  <table>
+    <tr><th>Field</th><th>Meaning</th></tr>
+    <tr><td>BUY / SELL / WATCH</td><td>Direction. WATCH = neutral / informational pattern</td></tr>
+    <tr><td>M1 / M5 / M15 / H1</td><td>Timeframe where the pattern was detected</td></tr>
+    <tr><td>Pattern name</td><td>Exact pattern. ★ prefix = Playbook Strategy (higher priority)</td></tr>
+    <tr><td>Confidence %</td><td>0–100%. Green ≥80%, Bitcoin ≥70%, Red &lt;70%</td></tr>
+    <tr><td>E: (Entry)</td><td>Suggested entry price (current close at time of detection)</td></tr>
+    <tr><td>SL: (Stop Loss)</td><td>ATR-based stop loss (1.5× ATR from entry)</td></tr>
+    <tr><td>TP: (Take Profit)</td><td>ATR-based target (3.0× ATR minimum)</td></tr>
+    <tr><td>R:R</td><td>Reward-to-risk ratio. Minimum 1.5, best setups ≥1:3</td></tr>
+  </table>
+
+  <div class="box box-Bitcoin">
+    <div class="box-title">Minimum Confidence for Alerts</div>
+    Default is 68%. Only patterns above this threshold are displayed and alerted. Adjust in DEFAULT_CONFIG in <code>server.py</code>.
+  </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="best-setups">
+  <h2>07 — Best Setups Panel (⚡ Tab)</h2>
+  <p>The Best Setups panel is the core feature that solves the "contradictory signals" problem. Instead of showing every BUY and SELL simultaneously, it uses a 14-category confluence engine to find setups where multiple independent signal types agree on one direction.</p>
+
+  <h3>How a setup qualifies</h3>
+  <ul style="color:var(--muted2);padding-left:20px;margin-bottom:16px">
+    <li style="padding:3px 0">One timeframe has <strong>&gt;57% of confidence mass</strong> pointing one direction</li>
+    <li style="padding:3px 0">At least <strong>3 independent confluence categories</strong> agree</li>
+    <li style="padding:3px 0">Best signal has <strong>R:R ≥ 1.5</strong> (filter adjustable)</li>
+    <li style="padding:3px 0">Setup is <strong>not expired</strong> (adjustable timer, default 30 min)</li>
+  </ul>
+
+  <h3>Setup card anatomy</h3>
+  <pre>┌── BUY  London KZ — Swept Asian Low  M5  H1✓  Grade A  2m ──┐
+│  ⚠ Wednesday — FOMC risk. Reduce size.                      │
+│  Confluence: ●●●●●●○○○○ 6/14  78% bull                     │
+│  Strategy · Killzone · Fibonacci  📍 At Support (3 pip)     │
+│  E: $4835.20   SL: $4830.10   TP: $4872.80   1:3.5 R:R     │
+│  📊 Similar: 62% WR · 18 trades · +12.4R total             │
+└─────────────────────────────────────────────────────────────┘</pre>
+
+  <table>
+    <tr><th>Element</th><th>Meaning</th></tr>
+    <tr><td><span class="badge badge-green">H1 ✓</span></td><td>H1 timeframe bias matches this setup's direction</td></tr>
+    <tr><td><span class="badge badge-red" style="color:var(--red);border-color:var(--red)">H1 ✗</span></td><td>H1 bias opposes this setup — trade with caution</td></tr>
+    <tr><td><span class="badge badge-green">Grade A</span></td><td>Score ≥6/14 AND confidence ≥82% — highest probability</td></tr>
+    <tr><td><span class="badge badge-Bitcoin">Grade B</span></td><td>Score ≥4/14 AND confidence ≥75% — good setup</td></tr>
+    <tr><td><span class="badge badge-cyan">Grade C</span></td><td>Score ≥3/14 — valid but lower conviction</td></tr>
+    <tr><td>2m ago / NEW</td><td>Expiry timer — how long ago this setup first fired</td></tr>
+    <tr><td>⚠ News warning</td><td>Major economic event within 30 minutes</td></tr>
+    <tr><td>📍 At S/R</td><td>Entry price is within 8 pips of a key level</td></tr>
+    <tr><td>📊 Replay stats</td><td>Historical performance of this strategy from your backtest DB</td></tr>
+  </table>
+
+  <h3>Filter controls</h3>
+  <table>
+    <tr><th>Control</th><th>Default</th><th>Effect</th></tr>
+    <tr><td>R:R ≥ 1:3 pill</td><td>ON</td><td>Only show setups with reward:risk ≥ 1:3</td></tr>
+    <tr><td>Conf ≥ 75% pill</td><td>ON</td><td>Only show setups with confidence ≥ 75%</td></tr>
+    <tr><td>Session pill</td><td>ON</td><td>Hide setups in Asian / dead zone sessions</td></tr>
+    <tr><td>Hide after slider</td><td>30 min</td><td>Auto-expire setups older than N minutes</td></tr>
+    <tr><td>H1→M5 confirm</td><td>OFF</td><td>When ON: blocks M1/M5 setups that contradict H1 bias</td></tr>
+  </table>
+
+  <div class="box box-cyan">
+    <div class="box-title">Grade A Alerts</div>
+    When a Grade A setup fires: (1) browser popup notification appears, (2) in-app Bitcoin-bordered toast shows for 15 seconds, (3) two-tone audio beep plays. Click "Allow" when the browser asks for notification permission.
+  </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="backtest-tab">
+  <h2>08 — Backtest Tab (📊)</h2>
+  <p>The Backtest tab shows real performance data from YOUR live trading sessions. Unlike the standalone <code>/backtest</code> page which runs a simulation on MT5 history, this tab reads from the local SQLite database where every Best Setup is automatically saved and its outcome tracked.</p>
+
+  <h3>How outcomes are determined</h3>
+  <ol style="color:var(--muted2);padding-left:20px;margin-bottom:16px">
+    <li style="padding:3px 0"><strong>MT5 bars (primary):</strong> After a setup fires, the scanner checks subsequent OHLCV bars on that timeframe. If the High hits TP or Low hits SL → resolved as win/loss</li>
+    <li style="padding:3px 0"><strong>Live ticks (fallback):</strong> If MT5 data isn't available, live price ticks are used instead</li>
+    <li style="padding:3px 0"><strong>Expired (24h):</strong> Setups that hit neither TP nor SL within 24 hours are marked expired</li>
+  </ol>
+
+  <h3>What the tab shows</h3>
+  <table>
+    <tr><th>Section</th><th>Contents</th></tr>
+    <tr><td>DB Status Pills</td><td>Total setups stored, wins, losses, pending, all signals count</td></tr>
+    <tr><td>Summary Cards</td><td>Win Rate, Net R, Profit Factor, Expectancy, Max Drawdown</td></tr>
+    <tr><td>Equity Curve</td><td>Cumulative R earned over time from resolved setups</td></tr>
+    <tr><td>By Grade</td><td>Win rate breakdown for Grade A, B, C separately</td></tr>
+    <tr><td>By Timeframe</td><td>Win rate for M1, M5, M15, H1</td></tr>
+    <tr><td>Strategy Breakdown</td><td>Each strategy with win rate bar, total R, EDGE/NEUTRAL/AVOID verdict</td></tr>
+    <tr><td>Recent Trades</td><td>Last 15 resolved setups with direction, grade, outcome, P&amp;L in R</td></tr>
+  </table>
+
+  <p>Use the <strong>↺ Refresh</strong> button to update. Use <strong>⬇ JSON</strong> to export all data to <code>data/</code> folder. Use <strong>🗑</strong> to clear history and start fresh.</p>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="position-calc">
+  <h2>09 — Position Size Calculator</h2>
+  <p>Located in the right panel above the tabs. Click any signal in the signal list or setup panel to auto-fill entry and SL.</p>
+
+  <h3>Formula used</h3>
+  <pre>Risk Amount ($) = Account Balance × Risk %
+SL Distance (pips) = |Entry - Stop Loss|
+Lot Size = Risk Amount ÷ (SL Pips × Pip Value per Lot)</pre>
+
+  <table>
+    <tr><th>Input</th><th>Default</th><th>Notes</th></tr>
+    <tr><td>Risk %</td><td>1.0%</td><td>Percentage of account balance to risk on one trade</td></tr>
+    <tr><td>Pip Value ($)</td><td>$10</td><td>Dollar value per pip per standard lot. Check with your broker — MavenTrade is typically $10 for BTCUSD</td></tr>
+  </table>
+
+  <div class="box box-Bitcoin">
+    <div class="box-title">Bitcoin Pip Value Note</div>
+    For BTCUSD on most brokers: 1 standard lot = 100 troy oz. 1 pip = $0.01 movement. Pip value = $1 per 0.01 move per lot = effectively $10 per pip per standard lot. If your broker shows different values, adjust the Pip Value input accordingly.
+  </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="killzone-timer">
+  <h2>10 — Killzone Timer</h2>
+  <p>The live countdown in the top bar shows which ICT Killzone is active or approaching. Killzones are the specific hours of day when institutional order flow is highest and the highest-probability setups occur.</p>
+
+  <table>
+    <tr><th>Killzone</th><th>UTC Time</th><th>Timer Color</th><th>What to expect</th></tr>
+    <tr><td>London Killzone</td><td>07:00–09:00</td><td>Green</td><td>Asian range sweep + reversal. Best entry of the day.</td></tr>
+    <tr><td>NY Killzone</td><td>12:00–14:00</td><td>Green</td><td>London continuation or NY reversal. Second best window.</td></tr>
+    <tr><td>Pre-London Alert</td><td>06:30–07:00</td><td>Bitcoin</td><td>Prepare: note Asian range high and low now</td></tr>
+    <tr><td>Pre-NY Alert</td><td>11:30–12:00</td><td>Bitcoin</td><td>Assess London direction. Ready for NY continuation</td></tr>
+    <tr><td>Outside KZ</td><td>All other times</td><td>Red/Muted</td><td>Countdown to next killzone. Lower probability period.</td></tr>
+  </table>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="candlestick">
+  <h2>11 — Candlestick Patterns</h2>
+  <p>Detected by <code>detect_candles()</code> in <code>patterns.py</code>. Applied to every timeframe on every scan. All use ATR-based SL/TP.</p>
+
+  <div class="pattern-grid">
+    <div class="pcard"><div class="pcard-name">Hammer</div><div class="pcard-type">CANDLE · Bullish</div><div class="pcard-desc">Lower wick ≥2× body. After downtrend. Signals demand absorption.</div><div class="pcard-conf"><span class="badge badge-Bitcoin">73%</span></div></div>
+    <div class="pcard"><div class="pcard-name">Hanging Man</div><div class="pcard-type">CANDLE · Bearish</div><div class="pcard-desc">Lower wick ≥2× body. At top of uptrend. Reversal warning.</div><div class="pcard-conf"><span class="badge badge-Bitcoin">65%</span></div></div>
+    <div class="pcard"><div class="pcard-name">Shooting Star</div><div class="pcard-type">CANDLE · Bearish</div><div class="pcard-desc">Upper wick ≥2× body after uptrend. Institutional selling rejection.</div><div class="pcard-conf"><span class="badge badge-Bitcoin">71%</span></div></div>
+    <div class="pcard"><div class="pcard-name">Inverted Hammer</div><div class="pcard-type">CANDLE · Bullish</div><div class="pcard-desc">Upper wick ≥2× body after downtrend. Possible reversal.</div><div class="pcard-conf"><span class="badge badge-Bitcoin">63%</span></div></div>
+    <div class="pcard"><div class="pcard-name">Bullish Engulfing</div><div class="pcard-type">CANDLE · Bullish</div><div class="pcard-desc">Bull candle completely covers prior bear candle body. Strong reversal.</div><div class="pcard-conf"><span class="badge badge-green">82%</span></div></div>
+    <div class="pcard"><div class="pcard-name">Bearish Engulfing</div><div class="pcard-type">CANDLE · Bearish</div><div class="pcard-desc">Bear candle completely covers prior bull candle body. Strong reversal.</div><div class="pcard-conf"><span class="badge badge-green">82%</span></div></div>
+    <div class="pcard"><div class="pcard-name">Morning Star</div><div class="pcard-type">CANDLE · Bullish</div><div class="pcard-desc">3-candle: Bear → Doji → Bull closing above midpoint. High reliability.</div><div class="pcard-conf"><span class="badge badge-green">84%</span></div></div>
+    <div class="pcard"><div class="pcard-name">Evening Star</div><div class="pcard-type">CANDLE · Bearish</div><div class="pcard-desc">3-candle: Bull → Doji → Bear closing below midpoint. High reliability.</div><div class="pcard-conf"><span class="badge badge-green">84%</span></div></div>
+    <div class="pcard"><div class="pcard-name">Doji</div><div class="pcard-type">CANDLE · Neutral</div><div class="pcard-desc">Body &lt;10% of range. Indecision. Watch next candle for direction break.</div><div class="pcard-conf"><span class="badge badge-cyan">58%</span></div></div>
+    <div class="pcard"><div class="pcard-name">Gravestone Doji</div><div class="pcard-type">CANDLE · Bearish</div><div class="pcard-desc">Upper wick &gt;60% of range, tiny body at bottom. Bears rejected highs.</div><div class="pcard-conf"><span class="badge badge-Bitcoin">74%</span></div></div>
+    <div class="pcard"><div class="pcard-name">Dragonfly Doji</div><div class="pcard-type">CANDLE · Bullish</div><div class="pcard-desc">Lower wick &gt;60% of range, tiny body at top. Bulls reclaimed price.</div><div class="pcard-conf"><span class="badge badge-Bitcoin">74%</span></div></div>
+    <div class="pcard"><div class="pcard-name">Pin Bar Bullish</div><div class="pcard-type">CANDLE · Bullish</div><div class="pcard-desc">ICT style: Lower wick ≥45% of range, close in top 30%. Demand absorbed.</div><div class="pcard-conf"><span class="badge badge-Bitcoin">77%</span></div></div>
+    <div class="pcard"><div class="pcard-name">Pin Bar Bearish</div><div class="pcard-type">CANDLE · Bearish</div><div class="pcard-desc">ICT style: Upper wick ≥45% of range, close in bottom 30%. Supply rejected.</div><div class="pcard-conf"><span class="badge badge-Bitcoin">77%</span></div></div>
+    <div class="pcard"><div class="pcard-name">Three White Soldiers</div><div class="pcard-type">CANDLE · Bullish</div><div class="pcard-desc">3 consecutive bull candles each closing higher. Institutional buying.</div><div class="pcard-conf"><span class="badge badge-Bitcoin">79%</span></div></div>
+    <div class="pcard"><div class="pcard-name">Three Black Crows</div><div class="pcard-type">CANDLE · Bearish</div><div class="pcard-desc">3 consecutive bear candles each closing lower. Institutional selling.</div><div class="pcard-conf"><span class="badge badge-Bitcoin">79%</span></div></div>
+    <div class="pcard"><div class="pcard-name">Bullish Marubozu</div><div class="pcard-type">CANDLE · Bullish</div><div class="pcard-desc">No wicks, body ≥85% of range. Pure one-sided institutional buying.</div><div class="pcard-conf"><span class="badge badge-Bitcoin">76%</span></div></div>
+    <div class="pcard"><div class="pcard-name">Bearish Marubozu</div><div class="pcard-type">CANDLE · Bearish</div><div class="pcard-desc">No wicks, body ≥85% of range. Pure one-sided institutional selling.</div><div class="pcard-conf"><span class="badge badge-Bitcoin">76%</span></div></div>
+    <div class="pcard"><div class="pcard-name">Piercing Line</div><div class="pcard-type">CANDLE · Bullish</div><div class="pcard-desc">Opens below prior bear's low, closes above its midpoint.</div><div class="pcard-conf"><span class="badge badge-Bitcoin">73%</span></div></div>
+    <div class="pcard"><div class="pcard-name">Dark Cloud Cover</div><div class="pcard-type">CANDLE · Bearish</div><div class="pcard-desc">Opens above prior bull's high, closes below its midpoint.</div><div class="pcard-conf"><span class="badge badge-Bitcoin">73%</span></div></div>
+    <div class="pcard"><div class="pcard-name">Inside Bar</div><div class="pcard-type">CANDLE · Neutral</div><div class="pcard-desc">Candle range entirely inside prior candle. Compression before breakout.</div><div class="pcard-conf"><span class="badge badge-cyan">62%</span></div></div>
+  </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="chart-patterns">
+  <h2>12 — Chart Patterns</h2>
+  <p>Detected by <code>detect_chart()</code> using <code>scipy.signal.argrelextrema</code> to find swing highs and lows, then checking geometric relationships.</p>
+
+  <table>
+    <tr><th>Pattern</th><th>Direction</th><th>Confidence</th><th>Description</th></tr>
+    <tr><td>Head & Shoulders</td><td>Bearish</td><td>82–87%</td><td>Three peaks, middle highest. Neckline break confirms. Classic reversal.</td></tr>
+    <tr><td>Inverse H&S</td><td>Bullish</td><td>82–87%</td><td>Three troughs, middle lowest. Strongest bullish reversal chart pattern.</td></tr>
+    <tr><td>Double Top</td><td>Bearish</td><td>83%</td><td>Two equal peaks within 0.5% tolerance. Bearish reversal on neckline break.</td></tr>
+    <tr><td>Double Bottom</td><td>Bullish</td><td>83%</td><td>Two equal troughs. Bullish reversal on neckline break above.</td></tr>
+    <tr><td>Triple Top</td><td>Bearish</td><td>86%</td><td>Three equal peaks. Very strong resistance. Highest chart pattern confidence.</td></tr>
+    <tr><td>Triple Bottom</td><td>Bullish</td><td>86%</td><td>Three equal troughs. Very strong support. Breakout imminent.</td></tr>
+    <tr><td>Ascending Triangle</td><td>Bullish</td><td>77%</td><td>Flat resistance + rising support. Bullish breakout probable.</td></tr>
+    <tr><td>Descending Triangle</td><td>Bearish</td><td>77%</td><td>Falling resistance + flat support. Bearish breakdown probable.</td></tr>
+    <tr><td>Symmetrical Triangle</td><td>Neutral</td><td>70%</td><td>Converging trendlines. Big move imminent — direction needs volume confirmation.</td></tr>
+    <tr><td>Rising Wedge</td><td>Bearish</td><td>74%</td><td>Both lines rising but converging. Bearish reversal — sell break below lower line.</td></tr>
+    <tr><td>Falling Wedge</td><td>Bullish</td><td>74%</td><td>Both lines falling but converging. Bullish reversal — buy break above upper line.</td></tr>
+    <tr><td>Bull Flag</td><td>Bullish</td><td>77%</td><td>Strong bull pole + tight consolidation (&lt;0.3% range). Continuation expected.</td></tr>
+    <tr><td>Bear Flag</td><td>Bearish</td><td>77%</td><td>Strong bear pole + tight consolidation. Continuation expected.</td></tr>
+    <tr><td>Cup & Handle</td><td>Bullish</td><td>80%</td><td>Rounded base + handle pullback. High win-rate bullish continuation.</td></tr>
+  </table>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="smc-ict">
+  <h2>13 — SMC / ICT Concepts</h2>
+  <p>Detected by <code>detect_smc()</code>. Smart Money Concepts and ICT methodology — the most powerful patterns in the scanner.</p>
+
+  <table>
+    <tr><th>Concept</th><th>Direction</th><th>Confidence</th><th>Description</th></tr>
+    <tr><td>CHoCH Bullish</td><td>Bullish</td><td>87%</td><td><strong>Change of Character</strong> — bearish structure broken. Highest conviction reversal signal. Wait for OB/FVG retest.</td></tr>
+    <tr><td>CHoCH Bearish</td><td>Bearish</td><td>87%</td><td>Bullish structure broken → bearish reversal. Maximum conviction on H4.</td></tr>
+    <tr><td>BOS Bullish</td><td>Bullish</td><td>78%</td><td><strong>Break of Structure</strong> — price broke swing high. Wait for 61.8–79% OTE pullback to enter long.</td></tr>
+    <tr><td>BOS Bearish</td><td>Bearish</td><td>78%</td><td>Price broke swing low. Watch for OTE pullback to enter short.</td></tr>
+    <tr><td>Bullish Market Structure</td><td>Bullish</td><td>72%</td><td>Higher Highs + Higher Lows confirmed. Only buy dips to OB/FVG/OTE zones.</td></tr>
+    <tr><td>Bearish Market Structure</td><td>Bearish</td><td>72%</td><td>Lower Highs + Lower Lows. Only sell rallies to OB/FVG/OTE zones.</td></tr>
+    <tr><td>Bullish Order Block</td><td>Bullish</td><td>59–83%</td><td>Last bearish candle before bull displacement. FRESH = 83%, tested once = 71%, twice = 59%.</td></tr>
+    <tr><td>Bearish Order Block</td><td>Bearish</td><td>59–83%</td><td>Last bullish candle before bear displacement. Confidence degrades with each retest.</td></tr>
+    <tr><td>Bull FVG</td><td>Bullish</td><td>66–81%</td><td><strong>Fair Value Gap</strong> — price imbalance that acts as magnet. Unfilled = 81%, partial = 66%.</td></tr>
+    <tr><td>Bear FVG</td><td>Bearish</td><td>66–81%</td><td>Bearish imbalance. Price returns to fill the gap.</td></tr>
+    <tr><td>In Bull OTE Zone</td><td>Bullish</td><td>84%</td><td><strong>Optimal Trade Entry</strong> — price at 61.8–79% Fibonacci of swing. Prime long entry after BOS.</td></tr>
+    <tr><td>In Bear OTE Zone</td><td>Bearish</td><td>84%</td><td>Price at 61.8–79% retracement of bearish swing. Prime short entry after BOS.</td></tr>
+    <tr><td>BSL Sweep Confirmed</td><td>Bearish</td><td>89%</td><td>Wick above equal highs, body closed below. Stop hunt complete. Highest confidence signal.</td></tr>
+    <tr><td>SSL Sweep Confirmed</td><td>Bullish</td><td>89%</td><td>Wick below equal lows, body closed above. Stop hunt complete. Enter immediately.</td></tr>
+    <tr><td>Premium Zone</td><td>Bearish</td><td>68%</td><td>Price above 50% equilibrium. Institutional sell bias.</td></tr>
+    <tr><td>Discount Zone</td><td>Bullish</td><td>68%</td><td>Price below 50% equilibrium. Institutional buy bias.</td></tr>
+  </table>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="indicators">
+  <h2>14 — Technical Indicators</h2>
+  <p>Detected by <code>detect_indicators()</code>. All calculated on the raw OHLCV data — no external libraries needed.</p>
+
+  <table>
+    <tr><th>Indicator</th><th>Signal</th><th>Confidence</th><th>Logic</th></tr>
+    <tr><td>EMA Bullish Stack</td><td>Bullish</td><td>77%</td><td>EMA8 &gt; EMA21 &gt; EMA50 &gt; EMA200. Perfect uptrend alignment.</td></tr>
+    <tr><td>EMA Bearish Stack</td><td>Bearish</td><td>77%</td><td>EMA8 &lt; EMA21 &lt; EMA50 &lt; EMA200. Perfect downtrend alignment.</td></tr>
+    <tr><td>EMA 8/21 Golden Cross</td><td>Bullish</td><td>78%</td><td>EMA8 crossed above EMA21. Short-term bullish momentum.</td></tr>
+    <tr><td>EMA 8/21 Death Cross</td><td>Bearish</td><td>78%</td><td>EMA8 crossed below EMA21. Short-term bearish momentum.</td></tr>
+    <tr><td>RSI Oversold (&lt;30)</td><td>Bullish</td><td>72%</td><td>RSI below 30. Statistically oversold. Bounce likely.</td></tr>
+    <tr><td>RSI Overbought (&gt;70)</td><td>Bearish</td><td>72%</td><td>RSI above 70. Statistically overbought. Pullback likely.</td></tr>
+    <tr><td>RSI Bullish Divergence</td><td>Bullish</td><td>81%</td><td>Price lower low but RSI higher low. Hidden buying pressure.</td></tr>
+    <tr><td>RSI Bearish Divergence</td><td>Bearish</td><td>81%</td><td>Price higher high but RSI lower high. Hidden selling pressure.</td></tr>
+    <tr><td>MACD Bullish Crossover</td><td>Bullish</td><td>75%</td><td>MACD histogram crossed above zero. Upward momentum confirmed.</td></tr>
+    <tr><td>MACD Bearish Crossover</td><td>Bearish</td><td>75%</td><td>MACD histogram crossed below zero. Downward momentum confirmed.</td></tr>
+    <tr><td>BB Lower Band Touch</td><td>Bullish</td><td>69%</td><td>Price below lower Bollinger Band. Statistically oversold.</td></tr>
+    <tr><td>BB Upper Band Touch</td><td>Bearish</td><td>69%</td><td>Price above upper Bollinger Band. Statistically overbought.</td></tr>
+    <tr><td>BB Squeeze</td><td>Neutral</td><td>67%</td><td>Bandwidth &lt;1.5%. Extreme compression — big move imminent.</td></tr>
+    <tr><td>Stoch Bullish Cross</td><td>Bullish</td><td>76%</td><td>%K crossed above %D in oversold zone (&lt;20). Strong buy confirmation.</td></tr>
+    <tr><td>Stoch Bearish Cross</td><td>Bearish</td><td>76%</td><td>%K crossed below %D in overbought zone (&gt;80). Strong sell confirmation.</td></tr>
+    <tr><td>CCI Oversold</td><td>Bullish</td><td>68%</td><td>CCI &lt;-100. Commodity Channel Index oversold zone.</td></tr>
+    <tr><td>CCI Overbought</td><td>Bearish</td><td>68%</td><td>CCI &gt;100. Overbought reversal zone.</td></tr>
+    <tr><td>ADX Strong Trend</td><td>Bull/Bear</td><td>73%</td><td>ADX &gt;25. Confirmed trend. +DI vs -DI determines direction.</td></tr>
+    <tr><td>Ichimoku TK Cross Bull</td><td>Bullish</td><td>79%</td><td>Tenkan crossed above Kijun. Bullish. Stronger above cloud.</td></tr>
+    <tr><td>Ichimoku TK Cross Bear</td><td>Bearish</td><td>79%</td><td>Tenkan crossed below Kijun. Bearish. Stronger below cloud.</td></tr>
+    <tr><td>Parabolic SAR</td><td>Bull/Bear</td><td>67%</td><td>SAR below price = uptrend. Use as trailing stop reference.</td></tr>
+  </table>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="sr">
+  <h2>15 — Support &amp; Resistance</h2>
+  <p>Detected by <code>detect_sr()</code>. Automatically finds and merges swing highs/lows, plus Bitcoin-specific psychological round numbers.</p>
+
+  <table>
+    <tr><th>Type</th><th>Logic</th><th>Confidence</th></tr>
+    <tr><td>Resistance levels</td><td>Swing highs within 5% of current price, merged within 0.2% tolerance</td><td>60–85% (closer = higher)</td></tr>
+    <tr><td>Support levels</td><td>Swing lows within 5% of current price, merged within 0.2% tolerance</td><td>60–85% (closer = higher)</td></tr>
+    <tr><td>Round Number $100</td><td>Within 1.5% of $100 increments ($4800, $4900…)</td><td>72%</td></tr>
+    <tr><td>Round Number $50</td><td>Within 1.5% of $50 increments ($4870, $4950…)</td><td>72%</td></tr>
+    <tr><td>Round Number $25</td><td>Within 1.5% of $25 increments ($4875, $4825…)</td><td>72%</td></tr>
+  </table>
+
+  <div class="box box-Bitcoin">
+    <div class="box-title">Bitcoin Round Numbers</div>
+    Bitcoin is heavily influenced by psychological levels at $100, $50, and $25 increments. These levels are hunted repeatedly by institutions for liquidity. A setup firing near $4900 or $5000 has extra conviction.
+  </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="volume">
+  <h2>16 — Volume Intelligence</h2>
+  <p>Detected by <code>detect_volume()</code>. MT5 provides tick volume which correlates well with real volume for direction confirmation.</p>
+
+  <table>
+    <tr><th>Signal</th><th>Direction</th><th>Confidence</th><th>Logic</th></tr>
+    <tr><td>OBV Bullish Divergence</td><td>Bullish</td><td>83%</td><td>Price falling but OBV rising. Institutional accumulation — smart money buying the dip.</td></tr>
+    <tr><td>OBV Bearish Divergence</td><td>Bearish</td><td>83%</td><td>Price rising but OBV falling. Institutional distribution — smart money selling into rally.</td></tr>
+    <tr><td>Volume Spike (≥2σ)</td><td>Bull/Bear</td><td>60–89%</td><td>Volume ≥2 standard deviations above 20-bar average. Direction from price move at time of spike.</td></tr>
+    <tr><td>VWAP Position</td><td>Bull/Bear</td><td>67%</td><td>Price above VWAP = institutional long bias. Below = institutional short bias.</td></tr>
+    <tr><td>VWAP Extended</td><td>Reversal</td><td>68%</td><td>Price &gt;1% from VWAP — mean reversion likely. VWAP acts as magnet.</td></tr>
+    <tr><td>MFI Oversold (&lt;20)</td><td>Bullish</td><td>75%</td><td>Money Flow Index oversold. Volume-weighted — stronger signal than RSI alone.</td></tr>
+    <tr><td>MFI Overbought (&gt;80)</td><td>Bearish</td><td>75%</td><td>Volume-weighted overbought. High probability pullback.</td></tr>
+    <tr><td>MFI Bullish Divergence</td><td>Bullish</td><td>80%</td><td>Price down but MFI rising. Volume not confirming drop.</td></tr>
+    <tr><td>MFI Bearish Divergence</td><td>Bearish</td><td>80%</td><td>Price up but MFI falling. Volume not confirming rally.</td></tr>
+  </table>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="bill-williams">
+  <h2>17 — Bill Williams Indicators</h2>
+  <p>Detected by <code>detect_bill_williams()</code>. Bill Williams' market structure theory — Alligator, Awesome Oscillator, Fractals, Market Facilitation Index.</p>
+
+  <table>
+    <tr><th>Signal</th><th>Confidence</th><th>Meaning</th></tr>
+    <tr><td>Alligator EATING UP</td><td>82%</td><td>Lips &gt; Teeth &gt; Jaw and price above Lips. Strong uptrend. Enter longs on pullbacks to Lips.</td></tr>
+    <tr><td>Alligator EATING DOWN</td><td>82%</td><td>Lips &lt; Teeth &lt; Jaw and price below Lips. Strong downtrend. Enter shorts on rallies to Lips.</td></tr>
+    <tr><td>Alligator SLEEPING</td><td>60%</td><td>Lines intertwined. Ranging market — no edge. Wait for separation.</td></tr>
+    <tr><td>AO Zero Line Cross UP</td><td>77%</td><td>Awesome Oscillator crossed above zero. Bullish momentum confirmed.</td></tr>
+    <tr><td>AO Zero Line Cross DOWN</td><td>77%</td><td>AO crossed below zero. Bearish momentum confirmed.</td></tr>
+    <tr><td>BW MFI Squat</td><td>75%</td><td>Volume rising but range falling. Battle at key level — BREAKOUT IMMINENT.</td></tr>
+    <tr><td>Bear/Bull Fractal</td><td>63%</td><td>Swing high/low fractal. Marks nearest liquidity target above/below price.</td></tr>
+  </table>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="killzones">
+  <h2>18 — ICT Killzones</h2>
+  <p>Detected by <code>detect_killzones()</code>. The most important concept from ICT (Inner Circle Trader) methodology — specific time windows when institutional order flow dominates and the highest-probability setups occur.</p>
+
+  <h3>London Killzone (07:00–09:00 UTC)</h3>
+  <div class="box box-green">
+    <div class="box-title">The #1 Trading Window for BTCUSD</div>
+    London institutions arrive and immediately hunt the liquidity stored above/below the Asian session range. The sequence is almost always: (1) sweep Asian high or low, (2) sharp reversal, (3) trend for the day established. The scanner detects which side was swept and fires a directional signal.
+  </div>
+
+  <table>
+    <tr><th>Signal</th><th>Direction</th><th>Confidence</th><th>Trigger</th></tr>
+    <tr><td>London KZ — Swept Asian High</td><td>Bearish</td><td>88%</td><td>Price swept Asian session high, body closed back below. Reversal down expected.</td></tr>
+    <tr><td>London KZ — Swept Asian Low</td><td>Bullish</td><td>88%</td><td>Price swept Asian session low, body closed back above. Reversal up expected.</td></tr>
+    <tr><td>London KZ — Watch for BSL Sweep</td><td>Bearish</td><td>72%</td><td>Price in upper half of Asian range. London will likely sweep the high first.</td></tr>
+    <tr><td>London KZ — Watch for SSL Sweep</td><td>Bullish</td><td>72%</td><td>Price in lower half. London likely sweeps the low first, then reverses up.</td></tr>
+  </table>
+
+  <h3>New York Killzone (12:00–14:00 UTC)</h3>
+  <table>
+    <tr><th>Signal</th><th>Direction</th><th>Confidence</th><th>Trigger</th></tr>
+    <tr><td>NY KZ — London Continuation Long</td><td>Bullish</td><td>80%</td><td>London was bullish. NY open continuing same direction. Buy dips to London midpoint.</td></tr>
+    <tr><td>NY KZ — London Continuation Short</td><td>Bearish</td><td>80%</td><td>London was bearish. NY continuing downward. Sell rallies to London midpoint.</td></tr>
+    <tr><td>NY KZ — Potential London Reversal</td><td>Neutral</td><td>68%</td><td>Price moving against London direction. Wait for strong confirmation before entry.</td></tr>
+  </table>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="fibonacci">
+  <h2>19 — Fibonacci OTE (Optimal Trade Entry)</h2>
+  <p>Detected by <code>detect_fibonacci()</code>. ICT's most precise entry technique — enter at the 61.8%–78.6% retracement of a clear impulse move.</p>
+
+  <h3>Why 61.8%–78.6% is special</h3>
+  <p>The golden ratio (61.8%) is where institutional orders are placed for pullback entries. 78.6% is the deepest acceptable retracement before the move is considered failed. Between these levels: highest probability, best R:R, tightest SL.</p>
+
+  <table>
+    <tr><th>Zone</th><th>Direction</th><th>Confidence</th><th>When to use</th></tr>
+    <tr><td>Golden Zone (61.8–78.6%)</td><td>Bull/Bear</td><td>87%</td><td>After any clear impulse move ≥15 pips. ICT's OTE — highest-probability entry on Bitcoin.</td></tr>
+    <tr><td>38.2–61.8% Zone</td><td>Bull/Bear</td><td>74%</td><td>Shallow pullback in strong trend. Enter here if momentum is very strong.</td></tr>
+    <tr><td>Deep Retracement (&gt;78.6%)</td><td>Bull/Bear</td><td>65%</td><td>Last-chance entry zone before swing low/high. Must have OB or CHoCH confirmation.</td></tr>
+  </table>
+
+  <div class="box box-cyan">
+    <div class="box-title">Best Fibonacci Combination</div>
+    Fibonacci Golden Zone + Order Block + Killzone = ICT's "Triple Confluence" entry. When all three align on M5 or M15 in the correct HTF direction, this is the highest-probability trade setup in the entire scanner.
+  </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="htf-bias">
+  <h2>20 — HTF Daily Bias</h2>
+  <p>Detected by <code>detect_htf_bias()</code> on H1, H4, and D1 only. Reads higher timeframe direction before you trade lower timeframes. ICT's #1 rule: <em>trade WITH the higher timeframe bias, never against it.</em></p>
+
+  <table>
+    <tr><th>Signal</th><th>Confidence</th><th>Logic</th></tr>
+    <tr><td>HTF Bias: BULLISH [H1]</td><td>74–85%</td><td>EMA alignment bullish AND/OR swing structure shows HH+HL. Only take BUY setups on M1/M5/M15.</td></tr>
+    <tr><td>HTF Bias: BEARISH [H1]</td><td>74–85%</td><td>EMA alignment bearish AND/OR LH+LL structure. Only take SELL setups on lower TFs.</td></tr>
+    <tr><td>HTF Bias: MIXED [H1]</td><td>50%</td><td>No clear direction. Use tight SL or wait for clearer bias.</td></tr>
+  </table>
+
+  <p>Strong bias (85%) = both EMA alignment AND swing structure agree. Moderate (74%) = only one confirms. Use the <strong>H1→M5 confirm</strong> toggle in the Setups panel to automatically block any setup that contradicts the H1 bias.</p>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="probability">
+  <h2>21 — Win Probability Score</h2>
+  <p>Detected by <code>detect_probability_score()</code>. Aggregates all available factors into a single composite score and grade.</p>
+
+  <h3>Scoring factors</h3>
+  <table>
+    <tr><th>Factor</th><th>Points</th><th>Condition</th></tr>
+    <tr><td>In Killzone</td><td>+2</td><td>Current time is in London KZ or NY KZ</td></tr>
+    <tr><td>Day of week — Tuesday</td><td>+3</td><td>Best delivery day (Judas Swing day)</td></tr>
+    <tr><td>Day of week — Thursday</td><td>+2</td><td>Second best delivery day</td></tr>
+    <tr><td>Day of week — Wednesday</td><td>+1</td><td>News risk but still tradeable</td></tr>
+    <tr><td>High-confidence pattern ≥85%</td><td>+2 each</td><td>Counts each qualifying pattern</td></tr>
+    <tr><td>Good-confidence pattern ≥75%</td><td>+1 each</td><td>Counts each qualifying pattern</td></tr>
+    <tr><td>EMA bullish alignment</td><td>+2</td><td>Price &gt; EMA21 &gt; EMA50</td></tr>
+    <tr><td>EMA bearish alignment</td><td>+2</td><td>Price &lt; EMA21 &lt; EMA50</td></tr>
+    <tr><td>RSI oversold (&lt;40)</td><td>+2</td><td>Favours bullish setups</td></tr>
+    <tr><td>RSI overbought (&gt;60)</td><td>+2</td><td>Favours bearish setups</td></tr>
+  </table>
+
+  <table>
+    <tr><th>Score</th><th>Grade</th><th>Action</th></tr>
+    <tr><td>≥10 (bull &gt; bear +3)</td><td>A</td><td>HIGH PROBABILITY — trade at full size in killzone</td></tr>
+    <tr><td>6–9 (bull &gt; bear +3)</td><td>B</td><td>GOOD PROBABILITY — trade at normal size</td></tr>
+    <tr><td>Bull ≈ Bear</td><td>—</td><td>NEUTRAL — wait for more confluence</td></tr>
+  </table>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="sr-flip">
+  <h2>22 — S/R Flip Retest (Playbook Strategy 1)</h2>
+  <div class="box box-blue">
+    <div class="box-title">Core Concept</div>
+    When a key support or resistance level is broken decisively (15+ pip expansion), it flips roles. Old resistance becomes new support, old support becomes new resistance. Trade the RETEST of the flipped level, not the initial break. The crowd buys/sells the breakout — you enter the retest with a better price and tighter SL.
+  </div>
+  <h3>Entry rules</h3>
+  <ul style="color:var(--muted2);padding-left:20px">
+    <li style="padding:3px 0">Level must have been tested ≥2 times before the break</li>
+    <li style="padding:3px 0">Break must be confirmed with 15+ pip expansion</li>
+    <li style="padding:3px 0">Enter on rejection candle (long wick back at the level) — NOT on the break</li>
+    <li style="padding:3px 0">SL: 3–5 pips beyond the level</li>
+    <li style="padding:3px 0">Target: R:R 1:3 minimum</li>
+  </ul>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="breakout">
+  <h2>23 — Consolidation Breakout (Playbook Strategy 2)</h2>
+  <div class="box box-blue">
+    <div class="box-title">Core Concept</div>
+    Find a consolidation range (8–80 pips wide, ≥2 touches on each boundary). After a genuine breakout (15+ pip extension), wait for the retest of the broken boundary. The crowd enters on the breakout candle — you enter the retest with confirmation and much better R:R.
+  </div>
+  <h3>Target calculation</h3>
+  <p>Project the range height from the breakout level. If range was 30 pips and broke upward at $4870, target = $4870 + $30 = $4880.</p>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="ema-pullback">
+  <h2>24 — EMA Trend Pullback (Playbook Strategy 3)</h2>
+  <div class="box box-blue">
+    <div class="box-title">Core Concept</div>
+    When the 21/50/100 EMA stack is aligned (bull: 21&gt;50&gt;100, bear: 21&lt;50&lt;100), price pulling back to the EMA zone is the optimal trend continuation entry. The deeper the pullback (100 EMA) the better the R:R.
+  </div>
+  <table>
+    <tr><th>EMA Touched</th><th>Confidence</th><th>R:R</th><th>Notes</th></tr>
+    <tr><td>100 EMA</td><td>83%</td><td>1:3.6</td><td>Deep pullback — best R:R, highest conviction entry</td></tr>
+    <tr><td>50 EMA</td><td>81%</td><td>1:3.1</td><td>Primary entry zone — most common setup</td></tr>
+    <tr><td>21 EMA</td><td>76%</td><td>1:2.5</td><td>Minor pullback — only in very strong trends</td></tr>
+  </table>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="stop-hunt">
+  <h2>25 — Stop-Hunt Reversal (Playbook Strategy 4)</h2>
+  <div class="box box-blue">
+    <div class="box-title">Core Concept — Highest R:R Setup (1:3.5+)</div>
+    Institutions hunt retail stop losses clustered above swing highs and below swing lows (equal highs/lows). The signature: fast spike through the level → candle CLOSES back inside → reversal. You are trading AGAINST the crowd who just got stopped out.
+  </div>
+  <h3>Identification rules</h3>
+  <ul style="color:var(--muted2);padding-left:20px">
+    <li style="padding:3px 0">Must have ≥2 equal highs (Buy-Side Liquidity) or equal lows (Sell-Side Liquidity)</li>
+    <li style="padding:3px 0">Spike must be 5–50 pips beyond the pool level (not too small, not news-driven)</li>
+    <li style="padding:3px 0">Wick above/below but body closed back inside the range</li>
+    <li style="padding:3px 0">Enter on close of first reversal candle after the spike — act within 1–3 minutes</li>
+    <li style="padding:3px 0">SL above wick extreme + 3–5 pips (very tight)</li>
+  </ul>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="scalping-intro">
+  <h2>26 — Scalping with the Scanner</h2>
+  <div class="box box-Bitcoin">
+    <div class="box-title">🎯 Core Scalping Philosophy</div>
+    Scalping Bitcoin profitably is not about trading more — it's about waiting for the <strong>one or two high-probability setups per session</strong> and executing them with precision. The scanner shows you when conditions align. Your job is to wait for Grade A or B, enter clean, and exit at TP1 (50% off) then trail the rest.
+  </div>
+
+  <h3>The scalper's daily routine with this scanner</h3>
+  <ul style="color:var(--muted2);padding-left:20px;margin-bottom:16px">
+    <li style="padding:4px 0"><strong>6:30 AM UTC</strong> — Open scanner. Note Asian range H/L shown in Killzone signals. This is today's liquidity map.</li>
+    <li style="padding:4px 0"><strong>6:55 AM UTC</strong> — Check H1 HTF Bias. If bullish → only take BUY setups today. If bearish → only SELL.</li>
+    <li style="padding:4px 0"><strong>7:00–7:20 AM UTC</strong> — London KZ opens. WATCH for the Asian range sweep signal (88% confidence). This is your best trade of the day.</li>
+    <li style="padding:4px 0"><strong>7:20–9:00 AM UTC</strong> — If sweep happened, trade continuation. Enable H1→M5 confirm toggle. Look for Grade A on M5.</li>
+    <li style="padding:4px 0"><strong>9:00–12:00 AM UTC</strong> — Avoid. Low-probability window. Review signals, check backtest tab.</li>
+    <li style="padding:4px 0"><strong>11:30 AM UTC</strong> — Pre-NY alert fires. Check London direction. Decide: continuation or reversal?</li>
+    <li style="padding:4px 0"><strong>12:00–14:00 UTC</strong> — NY KZ. Second opportunity. If London was strong, continuation trade. If London stalled, reversal.</li>
+    <li style="padding:4px 0"><strong>After 14:00 UTC</strong> — Done for the day. No more entries.</li>
+  </ul>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="scalp-setup-A">
+  <h2>27 — Scalp Setup A: Killzone Asian Sweep</h2>
+  <p><em>Best setup in the scanner. Fires at 07:00–08:30 UTC. Win rate in ideal conditions: ~65–72%.</em></p>
+
+  <div class="scalp-card A">
+    <div class="scalp-title">
+      <div class="scalp-grade" style="background:rgba(0,224,150,.15);color:var(--green);border:1px solid var(--green)">A</div>
+      Killzone Asian Sweep + Reversal
+    </div>
+    <div class="scalp-subtitle">London KZ · M5 entry · 1:3–1:5 R:R · Best trade of the day</div>
+    <ul class="scalp-steps">
+      <li><div class="step-num">1</div><div><strong>Wait for London KZ to open (07:00 UTC).</strong> KZ timer turns green. Pre-London signal fires at 06:30.</div></li>
+      <li><div class="step-num">2</div><div><strong>Watch for the sweep signal.</strong> Scanner fires "London KZ — Swept Asian High" (Bearish 88%) or "Swept Asian Low" (Bullish 88%). Do NOT enter yet.</div></li>
+      <li><div class="step-num">3</div><div><strong>Confirm the reversal candle on M5.</strong> You need a strong candle closing back inside the Asian range — bullish engulfing / pin bar / marubozu in the reversal direction.</div></li>
+      <li><div class="step-num">4</div><div><strong>Check confluence.</strong> Scanner should show ≥3 categories agreeing. Look for Grade A or B in the Setups panel. H1 ✓ badge is ideal.</div></li>
+      <li><div class="step-num">5</div><div><strong>Enter at close of confirmation candle.</strong> Use Position Size Calculator: 1% risk. SL = beyond the sweep wick + 5 pips.</div></li>
+      <li><div class="step-num">6</div><div><strong>TP1 = 50% at 1:1.5 R:R.</strong> Remove half position. Move SL to breakeven. Let TP2 run to 1:3.</div></li>
+    </ul>
+  </div>
+
+  <div class="box box-red">
+    <div class="box-title">❌ Do NOT take this trade if:</div>
+    Major news within 30 minutes (scanner shows ⚠ news badge) · H1 bias contradicts direction · Spread above 0.8 pips · Already 45+ minutes into KZ (sweep should happen early) · Second sweep in same direction (only the first sweep is valid)
+  </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="scalp-setup-B">
+  <h2>28 — Scalp Setup B: Fibonacci Golden Zone Bounce</h2>
+  <p><em>Works all day but best in killzones. Fires after any clean impulse move. Win rate: ~60–68%.</em></p>
+
+  <div class="scalp-card B">
+    <div class="scalp-title">
+      <div class="scalp-grade" style="background:rgba(240,180,41,.15);color:var(--Bitcoin);border:1px solid var(--Bitcoin)">B</div>
+      Fibonacci 61.8–78.6% Golden Zone + OB/FVG Confirmation
+    </div>
+    <div class="scalp-subtitle">All sessions · M5/M15 entry · 1:2.5–1:4 R:R · ICT Optimal Trade Entry</div>
+    <ul class="scalp-steps">
+      <li><div class="step-num">1</div><div><strong>Wait for a clear impulse move</strong> — at least 20–30 pips in one direction with strong candles. This is the "swing" that Fibonacci is measured from.</div></li>
+      <li><div class="step-num">2</div><div><strong>Scanner fires Fib Golden Zone signal</strong> (87% confidence) when price retraces to the 61.8–78.6% zone. This is the entry window — price is in the right area but do not enter yet.</div></li>
+      <li><div class="step-num">3</div><div><strong>Look for an Order Block or FVG in the same zone.</strong> If the scanner shows "Bullish Order Block" + "Fib Golden Zone BUY" on the same M5 candle area — this is ICT's triple confluence entry.</div></li>
+      <li><div class="step-num">4</div><div><strong>Enter on confirmation candle.</strong> Long lower wick closing bullish (for buys). Enter at close. SL: 5 pips below the Fib 78.6% level.</div></li>
+      <li><div class="step-num">5</div><div><strong>Target:</strong> Return to swing high (1:2.5–1:4 R:R). Trail with EMA21.</div></li>
+    </ul>
+  </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="scalp-setup-C">
+  <h2>29 — Scalp Setup C: Order Block Retest</h2>
+  <p><em>High-precision entry. Fires throughout the day. Win rate when fresh OB: ~63–70%.</em></p>
+
+  <div class="scalp-card B">
+    <div class="scalp-title">
+      <div class="scalp-grade" style="background:rgba(240,180,41,.15);color:var(--Bitcoin);border:1px solid var(--Bitcoin)">B</div>
+      Fresh Order Block Retest in HTF Direction
+    </div>
+    <div class="scalp-subtitle">Any killzone session · M5 entry · 1:2–1:3 R:R</div>
+    <ul class="scalp-steps">
+      <li><div class="step-num">1</div><div><strong>HTF Bias must be clear.</strong> H1 or H4 showing "HTF Bias: BULLISH" (for buy OBs) or "HTF Bias: BEARISH" (for sell OBs).</div></li>
+      <li><div class="step-num">2</div><div><strong>Scanner fires "Bullish Order Block — FRESH"</strong> (83% confidence). "Fresh" means the OB zone has NOT been retested since the displacement candle.</div></li>
+      <li><div class="step-num">3</div><div><strong>Wait for price to pull back INTO the OB zone.</strong> The OB zone is printed as a price range in the signal notes (e.g. OB zone $4830–$4835).</div></li>
+      <li><div class="step-num">4</div><div><strong>Enter on first bullish candle inside the OB zone.</strong> This can be a pin bar, engulfing, or simple close above the OB low.</div></li>
+      <li><div class="step-num">5</div><div><strong>SL: 3–5 pips below the OB zone low.</strong> TP: previous swing high or equal distance. Trail SL to break-even after 1:1.</div></li>
+    </ul>
+  </div>
+
+  <div class="box box-Bitcoin">
+    <div class="box-title">OB Confidence Grades</div>
+    Fresh (never retested) = 83% · Tested once = 71% · Tested twice = 59% (avoid). The scanner automatically tracks this and shows the appropriate confidence level.
+  </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="scalp-setup-D">
+  <h2>30 — Scalp Setup D: Stop-Hunt Reversal</h2>
+  <p><em>Fastest R:R setup. Must act within 1–3 minutes of signal. Win rate when confirmed: ~60–65%.</em></p>
+
+  <div class="scalp-card A">
+    <div class="scalp-title">
+      <div class="scalp-grade" style="background:rgba(0,224,150,.15);color:var(--green);border:1px solid var(--green)">A</div>
+      SSL/BSL Sweep Confirmed Reversal
+    </div>
+    <div class="scalp-subtitle">Any time but best in KZ · M1/M5 entry · 1:3.5–1:5 R:R · Fastest entry</div>
+    <ul class="scalp-steps">
+      <li><div class="step-num">1</div><div><strong>Scanner fires "BSL Sweep Confirmed" (89%)</strong> or "SSL Sweep Confirmed" (89%). This is the highest-confidence single signal in the scanner.</div></li>
+      <li><div class="step-num">2</div><div><strong>Verify the candle pattern.</strong> The sweep candle must have: wick beyond the equal highs/lows level AND body closed back inside the range.</div></li>
+      <li><div class="step-num">3</div><div><strong>Enter immediately</strong> on close of the first reversal candle after the sweep. This setup degrades rapidly — do not wait more than 2–3 minutes.</div></li>
+      <li><div class="step-num">4</div><div><strong>SL: beyond the wick extreme + 3–5 pips.</strong> This is a very tight SL which gives excellent R:R.</div></li>
+      <li><div class="step-num">5</div><div><strong>Target: opposite liquidity pool</strong> (the equal lows/highs on the other side of the range). Typical R:R is 1:3.5–1:5.</div></li>
+    </ul>
+  </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="scalp-checklist">
+  <h2>31 — Pre-Trade Checklist</h2>
+  <p>Run through this before every trade. If any RED item fails, do not enter.</p>
+
+  <table>
+    <tr><th>Check</th><th>Required</th><th>Where to look</th></tr>
+    <tr><td>✅ HTF Bias confirmed</td><td>H1 bias matches trade direction</td><td>H1✓ badge on setup card</td></tr>
+    <tr><td>✅ In or near killzone</td><td>Green or Bitcoin KZ timer preferred</td><td>Top bar</td></tr>
+    <tr><td>✅ Grade A or B</td><td>Confluence score ≥4/14</td><td>Setup card grade badge</td></tr>
+    <tr><td>✅ No news warning</td><td>No ⚠ badge on setup card</td><td>Setup card</td></tr>
+    <tr><td>✅ R:R ≥ 1:2</td><td>Minimum 1:2, prefer 1:3</td><td>Setup card bottom row</td></tr>
+    <tr><td>✅ Setup not expired</td><td>Under 15 minutes old for scalps</td><td>Expiry badge (green/Bitcoin)</td></tr>
+    <tr><td>✅ Spread acceptable</td><td>Below 0.8 pips for M1/M5</td><td>Top bar spread field</td></tr>
+    <tr><td>✅ Position size calculated</td><td>Max 1% risk per trade</td><td>Position size calculator</td></tr>
+    <tr><td>✅ Not Asian session</td><td>Session filter ON or manually verified</td><td>SESSION label on setup</td></tr>
+    <tr><td>✅ Not Friday afternoon</td><td>After 16:00 UTC Friday = avoid</td><td>Day profile signal</td></tr>
+  </table>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="scalp-times">
+  <h2>32 — Best Trading Times (UTC)</h2>
+
+  <table>
+    <tr><th>Time (UTC)</th><th>Session</th><th>Quality</th><th>What to do</th></tr>
+    <tr><td>06:30–07:00</td><td>Pre-London</td><td><span class="badge badge-Bitcoin">Prepare</span></td><td>Note Asian range H/L. Check H1 bias. Get ready.</td></tr>
+    <tr><td>07:00–07:30</td><td>London Open</td><td><span class="badge badge-green">⭐ Best</span></td><td>Highest probability. Watch for Asian sweep signal. Act immediately on Grade A.</td></tr>
+    <tr><td>07:30–09:00</td><td>London Active</td><td><span class="badge badge-green">Good</span></td><td>Continuation setups. FIB + OB entries work well. Enable H1→M5 confirm.</td></tr>
+    <tr><td>09:00–11:30</td><td>Mid-session</td><td><span class="badge badge-cyan">Low</span></td><td>Avoid new entries. Review results. Prepare for NY.</td></tr>
+    <tr><td>11:30–12:00</td><td>Pre-NY</td><td><span class="badge badge-Bitcoin">Prepare</span></td><td>Assess London direction. Pre-NY alert fires at 11:30.</td></tr>
+    <tr><td>12:00–13:00</td><td>NY Open</td><td><span class="badge badge-green">⭐ Good</span></td><td>Second-best window. London continuation or NY reversal. Full size allowed.</td></tr>
+    <tr><td>13:00–14:00</td><td>NY Active</td><td><span class="badge badge-green">Good</span></td><td>Continuation of NY direction. Watch for reversal signals.</td></tr>
+    <tr><td>14:00–17:00</td><td>NY Afternoon</td><td><span class="badge badge-cyan">Low</span></td><td>Reduced size only. Setups exist but lower reliability.</td></tr>
+    <tr><td>17:00+</td><td>NY Close</td><td><span class="badge badge-red">Avoid</span></td><td>No new entries after 17:00 UTC. Close profitable positions.</td></tr>
+  </table>
+
+  <h3>Day of week quality</h3>
+  <table>
+    <tr><th>Day</th><th>Quality</th><th>Notes</th></tr>
+    <tr><td>Monday</td><td><span class="badge badge-cyan">Weak</span></td><td>Accumulation day. Range. Wait for Tuesday direction.</td></tr>
+    <tr><td>Tuesday</td><td><span class="badge badge-green">⭐ Best</span></td><td>Judas Swing day. Sweeps Monday range then establishes weekly trend. Full size.</td></tr>
+    <tr><td>Wednesday</td><td><span class="badge badge-Bitcoin">Caution</span></td><td>FOMC/news risk. Continues Tuesday OR reverses. Reduce size to 50%.</td></tr>
+    <tr><td>Thursday</td><td><span class="badge badge-green">Good</span></td><td>Delivery day. Second strongest. Continuation of weekly direction.</td></tr>
+    <tr><td>Friday</td><td><span class="badge badge-red">Avoid</span></td><td>Trap and reverse. Weekly highs/lows swept. Lock profits, no new entries after 13:00 UTC.</td></tr>
+  </table>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="scalp-rules">
+  <h2>33 — Hard Rules for Profitable Scalping</h2>
+
+  <div class="box box-red">
+    <div class="box-title">🔴 NEVER Break These Rules</div>
+    <ol style="padding-left:20px;line-height:2">
+      <li>Maximum <strong>1% account risk per trade</strong>. Use the position size calculator every time.</li>
+      <li>Never enter during Asian session (22:00–07:00 UTC). Wait for London.</li>
+      <li>Never enter if spread is above 0.8 pips. Check the spread in the top bar.</li>
+      <li>Never fight the H1 HTF Bias. If H1 is bearish, only take SELL setups on M1/M5.</li>
+      <li>Never chase a move that's already run 30+ pips. Wait for the next setup.</li>
+      <li>Always set SL before entering. No "I'll set it after." The scanner shows the SL for every signal.</li>
+      <li>Maximum <strong>2 trades per session</strong> (London = 1 session, NY = 1 session). Quality over quantity.</li>
+      <li>If first trade is a loss, reduce next trade size to 0.5% risk. Never revenge trade.</li>
+    </ol>
+  </div>
+
+  <div class="box box-green">
+    <div class="box-title">✅ Habits That Build Consistent Profit</div>
+    <ol style="padding-left:20px;line-height:2">
+      <li>Take <strong>TP1 at 1:1.5</strong> (half position). Move SL to breakeven. Let the rest run free.</li>
+      <li>Check the Setup Replay stats in every setup card — if a strategy shows &lt;45% WR in YOUR database, avoid it.</li>
+      <li>Best trades fire within the first 20 minutes of a Killzone. If nothing by 30 min — wait for the next session.</li>
+      <li>When Grade A fires with the KZ timer green AND H1 ✓ badge — this is maximum conviction. Enter at full 1% risk.</li>
+      <li>Keep the backtest tab open and check win rate by timeframe weekly. If M1 shows &lt;45% — stop trading M1.</li>
+    </ol>
+  </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="confluence-engine">
+  <h2>34 — Confluence Engine</h2>
+  <p>The 14-category confluence engine is the core of the Best Setups panel. It prevents double-counting by allowing each category to contribute at most 1 point, regardless of how many signals of that type fire.</p>
+
+  <table>
+    <tr><th>#</th><th>Category</th><th>What counts</th></tr>
+    <tr><td>1</td><td>strategy</td><td>Any of the 4 playbook strategies (S/R Flip, Breakout, EMA Pullback, Stop-Hunt)</td></tr>
+    <tr><td>2</td><td>trend_ema</td><td>EMA Stack, EMA Cross, Price above/below EMA200</td></tr>
+    <tr><td>3</td><td>momentum</td><td>RSI, MACD, Stochastic, CCI, ADX, Parabolic SAR</td></tr>
+    <tr><td>4</td><td>structure</td><td>CHoCH, BOS, Market Structure (HH/HL or LH/LL)</td></tr>
+    <tr><td>5</td><td>candle</td><td>Any CANDLE type pattern (Engulfing, Pin Bar, Hammer, etc.)</td></tr>
+    <tr><td>6</td><td>sr_level</td><td>Support/Resistance or Round Number proximity</td></tr>
+    <tr><td>7</td><td>volume</td><td>OBV, VWAP, Volume Spike, MFI signals</td></tr>
+    <tr><td>8</td><td>session</td><td>Active non-Asian session signal</td></tr>
+    <tr><td>9</td><td>ote_fvg_ob</td><td>OTE Zone, Order Block, Fair Value Gap, FVG</td></tr>
+    <tr><td>10</td><td>bill_williams</td><td>Alligator EATING (not sleeping), AO Zero Line Cross</td></tr>
+    <tr><td>11</td><td>killzone</td><td>London KZ or NY KZ signal active</td></tr>
+    <tr><td>12</td><td>fibonacci</td><td>Fibonacci Golden Zone or 38.2–61.8% zone</td></tr>
+    <tr><td>13</td><td>htf_bias</td><td>HTF Bias signal on H1/H4/D1</td></tr>
+    <tr><td>14</td><td>probability</td><td>Win Probability Score signal</td></tr>
+  </table>
+
+  <p><strong>Minimum to show setup: 3/14.</strong> Grade A: ≥6/14 AND confidence ≥82%. Grade B: ≥4/14 AND confidence ≥75%.</p>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="database">
+  <h2>35 — Database &amp; Storage</h2>
+  <p>The <code>database.py</code> module manages a local SQLite database at <code>data/scanner.db</code>.</p>
+
+  <h3>Tables</h3>
+  <table>
+    <tr><th>Table</th><th>Records</th><th>Purpose</th></tr>
+    <tr><td>setups</td><td>Every Best Setup (Grade A/B/C) detected</td><td>Outcome tracking, backtest analytics</td></tr>
+    <tr><td>all_signals</td><td>Every signal above 68% confidence</td><td>Full signal history, JSON export</td></tr>
+    <tr><td>price_ticks</td><td>Every live price tick (24h rolling)</td><td>Outcome resolution for pending setups</td></tr>
+  </table>
+
+  <h3>JSON exports (auto-generated hourly)</h3>
+  <table>
+    <tr><th>File</th><th>Contents</th></tr>
+    <tr><td><code>data/setups_export.json</code></td><td>All Best Setups with outcomes, grades, confluence cats</td></tr>
+    <tr><td><code>data/signals_export.json</code></td><td>Last 10,000 raw signals</td></tr>
+    <tr><td><code>data/analytics_export.json</code></td><td>Full backtest analytics snapshot</td></tr>
+  </table>
+
+  <p>Click <strong>⬇ JSON</strong> in the Backtest tab to trigger an immediate export. Exports update automatically every hour while the scanner is running.</p>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="api">
+  <h2>36 — API Reference</h2>
+  <p>All endpoints served by <code>server.py</code> on port 5000.</p>
+
+  <h3>Pages</h3>
+  <div class="endpoint"><span class="ep-method ep-get">GET</span><div><div class="ep-path">/</div><div class="ep-desc">Main dashboard (dashboard.html)</div></div></div>
+  <div class="endpoint"><span class="ep-method ep-get">GET</span><div><div class="ep-path">/backtest</div><div class="ep-desc">Standalone backtest analytics page (backtest.html)</div></div></div>
+
+  <h3>Live Scanner</h3>
+  <div class="endpoint"><span class="ep-method ep-get">GET</span><div><div class="ep-path">/api/state</div><div class="ep-desc">Full live state: price, bid, ask, spread, all signals (up to 40), candles (last 80 bars per TF), account info, scan count, connection status, diag info</div></div></div>
+  <div class="endpoint"><span class="ep-method ep-get">GET</span><div><div class="ep-path">/api/ping</div><div class="ep-desc">Health check: returns ok, time, MT5 available flag, backtest available flag</div></div></div>
+  <div class="endpoint"><span class="ep-method ep-get">GET</span><div><div class="ep-path">/api/confluence</div><div class="ep-desc">Live confluence score for BUY and SELL based on current signals</div></div></div>
+  <div class="endpoint"><span class="ep-method ep-get">GET</span><div><div class="ep-path">/api/regime</div><div class="ep-desc">Current market regime detection (TRENDING/RANGING/VOLATILE/BREAKOUT) per timeframe</div></div></div>
+
+  <h3>Position Sizing</h3>
+  <div class="endpoint"><span class="ep-method ep-get">GET</span><div><div class="ep-path">/api/position-size?balance=10000&risk_pct=1&entry=4835&sl=4830&pip_value=10</div><div class="ep-desc">Returns lot_size, sl_pips, risk_usd, risk_actual. All params required except pip_value (default 10).</div></div></div>
+
+  <h3>Database / Setup Backtest</h3>
+  <div class="endpoint"><span class="ep-method ep-get">GET</span><div><div class="ep-path">/api/db/stats</div><div class="ep-desc">Quick stats: total setups, wins, losses, pending, all_signals count, db_path</div></div></div>
+  <div class="endpoint"><span class="ep-method ep-get">GET</span><div><div class="ep-path">/api/db/backtest</div><div class="ep-desc">Full backtest analytics: win rate, net R, profit factor, expectancy, equity curve, by_strategy, by_grade, by_timeframe, recent trades</div></div></div>
+  <div class="endpoint"><span class="ep-method ep-get">GET</span><div><div class="ep-path">/api/db/signals?limit=200&tf=M5</div><div class="ep-desc">Recent signals from all_signals table. Optional: limit (default 200), tf (filter by timeframe)</div></div></div>
+  <div class="endpoint"><span class="ep-method ep-post">POST</span><div><div class="ep-path">/api/db/export</div><div class="ep-desc">Trigger immediate JSON export to data/ folder. Returns paths and counts.</div></div></div>
+  <div class="endpoint"><span class="ep-method ep-post">POST</span><div><div class="ep-path">/api/db/clear</div><div class="ep-desc">Delete all stored setups and price ticks. Irreversible. Used to start fresh.</div></div></div>
+
+  <h3>MT5 Backtest Engine</h3>
+  <div class="endpoint"><span class="ep-method ep-post">POST</span><div><div class="ep-path">/api/backtest/run</div><div class="ep-desc">Start MT5 historical backtest (runs in background thread). Requires MT5 connection. Takes 60–90 seconds.</div></div></div>
+  <div class="endpoint"><span class="ep-method ep-get">GET</span><div><div class="ep-path">/api/backtest/status</div><div class="ep-desc">Progress: running, progress (0–100), step, message, error</div></div></div>
+  <div class="endpoint"><span class="ep-method ep-get">GET</span><div><div class="ep-path">/api/backtest/results</div><div class="ep-desc">Full simulation results: win rate, equity curve, by_strategy table, Monte Carlo simulation, regime recommendations</div></div></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="alerts-system">
+  <h2>37 — Alerts System</h2>
+
+  <table>
+    <tr><th>Alert type</th><th>Trigger</th><th>How</th></tr>
+    <tr><td>Grade A Browser Notification</td><td>New Grade A setup detected</td><td>Browser native notification popup (requires Allow permission)</td></tr>
+    <tr><td>Grade A In-App Toast</td><td>New Grade A setup detected</td><td>Bitcoin-bordered overlay top-right, auto-dismisses after 15 seconds</td></tr>
+    <tr><td>Grade A Audio Beep</td><td>New Grade A setup detected</td><td>Two-tone via AudioContext API: high pitch = BUY, low pitch = SELL</td></tr>
+    <tr><td>Console alert (scanner.py mode)</td><td>Any alert above minconf</td><td>ANSI-colored box printed to terminal</td></tr>
+    <tr><td>Windows toast notification</td><td>Any alert above minconf (scanner.py mode)</td><td>win10toast library popup</td></tr>
+    <tr><td>Sound beep (scanner.py mode)</td><td>Any alert above minconf</td><td>winsound.Beep() — 880/1100 Hz for BUY, 440/330 Hz for SELL</td></tr>
+    <tr><td>Log file</td><td>Every signal above minconf</td><td>Written to <code>logs/signals_YYYYMMDD.log</code></td></tr>
+  </table>
+
+  <h3>Deduplication</h3>
+  <p>The same pattern + direction + timeframe will not alert again within 15 minutes (configurable via <code>--cooldown</code> flag). This prevents alert spam when the same pattern fires repeatedly.</p>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="config">
+  <h2>38 — Configuration</h2>
+
+  <h3>server.py defaults</h3>
+  <pre>TIMEFRAMES    = ["M1", "M5", "M15", "H1"]   # Timeframes to scan
+SCAN_INTERVAL = 8                              # Seconds between scans
+MIN_CONFIDENCE = 68.0                          # Minimum confidence to include signal</pre>
+
+  <h3>scanner.py command-line flags (GUI mode)</h3>
+  <table>
+    <tr><th>Flag</th><th>Default</th><th>Effect</th></tr>
+    <tr><td><code>--symbol</code></td><td>BTCUSD</td><td>Symbol to scan</td></tr>
+    <tr><td><code>--tfs</code></td><td>M1,M5,M15,H1</td><td>Timeframes (comma-separated)</td></tr>
+    <tr><td><code>--interval</code></td><td>10</td><td>Scan interval in seconds</td></tr>
+    <tr><td><code>--minconf</code></td><td>68</td><td>Minimum confidence threshold</td></tr>
+    <tr><td><code>--cooldown</code></td><td>15</td><td>Minutes between re-alerts of same pattern</td></tr>
+    <tr><td><code>--bars</code></td><td>500</td><td>History bars to load per timeframe</td></tr>
+    <tr><td><code>--no-sound</code></td><td>off</td><td>Disable audio alerts</td></tr>
+    <tr><td><code>--no-desktop</code></td><td>off</td><td>Disable Windows toast notifications</td></tr>
+  </table>
+
+  <h3>Scalping configuration (recommended)</h3>
+  <pre>python scanner.py --tfs M1,M5 --interval 5 --minconf 72</pre>
+  <p>Scans M1 and M5 every 5 seconds with a higher minimum confidence, giving you only the cleanest scalp signals.</p>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="troubleshoot">
+  <h2>39 — Troubleshooting</h2>
+
+  <table>
+    <tr><th>Problem</th><th>Cause</th><th>Fix</th></tr>
+    <tr><td>Dashboard blank / "Connecting to MT5..."</td><td>MT5 not connected or algo trading disabled</td><td>Open MT5, log in, Tools→Options→Expert Advisors→Allow algorithmic trading ✓</td></tr>
+    <tr><td><code>name 'np2' is not defined</code></td><td>Stale Python cache</td><td>Delete <code>__pycache__</code> folder, restart scanner</td></tr>
+    <tr><td>Could not select BTCUSD</td><td>BTCUSD not in Market Watch</td><td>MT5 → Market Watch (Ctrl+M) → right-click → Show All → find BTCUSD → double-click</td></tr>
+    <tr><td>Connected to wrong MT5 terminal</td><td>Multiple MT5 installations</td><td>Close MetaQuotes demo terminal, keep only your broker's MT5 open</td></tr>
+    <tr><td>No signals appearing</td><td>All signals contradictory / Asian session</td><td>Turn off filter pills (R:R, Conf, Session) temporarily. Check if it's Asian session.</td></tr>
+    <tr><td>Best Setups panel empty</td><td>Filters too strict or mixed market</td><td>Disable R:R ≥ 1:3 or Conf ≥ 75% pills. Increase expiry slider.</td></tr>
+    <tr><td>Port 5000 already in use</td><td>Previous scanner instance still running</td><td>Close all CMD windows, open Task Manager → find python.exe → End Task</td></tr>
+    <tr><td>Grade A notification not showing</td><td>Browser permission not granted</td><td>Click the lock icon in browser URL bar → Allow notifications for localhost</td></tr>
+    <tr><td>Database not saving setups</td><td>data/ folder permission issue</td><td>Run CMD as Administrator, or manually create the <code>data/</code> folder</td></tr>
+    <tr><td>Backtest tab shows "No data"</td><td>Scanner hasn't run long enough</td><td>Leave the scanner running. Best Setups auto-save. Check after 1–2 hours of scanning.</td></tr>
+  </table>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <section id="changelog">
+  <h2>40 — Changelog</h2>
+
+  <h3>Integrated BTCUSD Platform v3.9.73-btc (Current)</h3>
+  <p>Consumer readiness now reaches dashboard, radar and Chart Studio. Unavailable analysis is hidden, live price alerts require fresh quotes and pause in replay, failed timeframe changes cannot relabel old bars, and RSI zero is preserved. Nested export errors return structured JSON and malformed API tokens reject safely. Related signal-expiry, interior candle revision, saved-alert and orphan sizing-hook bugs are corrected.</p>
+  <p>Offline checks: 2,237 tests, 40 actual-page browser scenarios and 72 shared browser-contract assertions. Keep the new publication_guard.js file beside server.py. See V3.9.73_CONSUMER_READINESS_AUDIT.md for limits and upgrade steps. Stop processes, back up data and extract separately. Native Windows/BTCUSDm broker-demo acceptance is still required before enhancements; no strategy/risk change, automatic repair, broker execution or regenerated DOCX is claimed.</p>
+  <h3>Integrated BTCUSD Platform v3.9.72-btc</h3>
+<p>Fresh timestamps and historical-role age exemption cannot override explicit unavailable/malformed top-level ready metadata. Current-analysis API exports reject before writing and return the actual eligibility reason. Direct/offline diagnostic text exports remain allowed with an UNAVAILABLE banner. Legacy missing-ready and explicit-true eligibility/text behavior remain. 2,206 tests pass, zero skips/ResourceWarnings; 22 new methods. Controlled threaded publication rejects 100 blocked snapshots and exports 100 eligible snapshots. 500 freshness and 200 text compatibility comparisons pass. See V3.9.72_EVIDENCE_READINESS_AUDIT.md. These checks are not authentication, complete schema validation, transactional publication or native Windows/MT5 recovery certification.</p>
+  <h3>Integrated BTCUSD Platform v3.9.71-btc (Historical)</h3>
+<p>Observed feed identity now guards whole history batches, live/research decision boundaries and retained chart/research caches. Native tokens include initialization generation, symbol revision and resolved contract; legacy adapters get symbol-only checks. Mixed batches are discarded, not repaired. 2,184 tests pass, zero skips/ResourceWarnings; 26 new methods. 100 threaded fake-native reconnect cases reject/recover correctly; 200 stable batch comparisons match v3.9.70. See V3.9.71_FEED_IDENTITY_AUDIT.md. These are not atomic broker snapshots, cross-process isolation, rollback of prior intermediate writes, or native Windows/BTCUSDm recovery certification. Strategy/risk defaults remain unchanged.</p>
+  <h3>Integrated BTCUSD Platform v3.9.70-btc (Historical)</h3>
+<p>MT5 symbol readiness is scoped to each shared native transport generation, including failed initialization attempts. Peers reselect before instrument reads. History retries require literal successful reselection and invalidate readiness before fallible selection. Explicit contracts stay pinned. 2,158 tests pass, zero skips/ResourceWarnings; 20 new methods. 100 threaded fake-native reconnect cycles and 200 ordinary snapshot comparisons pass. See V3.9.70_MT5_GENERATION_AUDIT.md. Native Windows/BTCUSDm missing-interval recovery remains unverified; no default strategy/risk changes or execution added.</p>
+  <h3>Integrated BTCUSD Platform v3.9.69-btc (Historical)</h3>
+<p>Auxiliary backtest ownership spans native cleanup, callbacks and startup acknowledgement. API/frontend retries wait for worker_busy to clear. Primary exceptions survive secondary disconnect/diagnostic faults. 2,138 tests passed, zero skips/ResourceWarnings; 29 new methods. See V3.9.69_BACKTEST_DRAIN_AUDIT.md. This is not global MT5 session isolation, guaranteed cleanup or native broker certification; strategy/risk rules remain unchanged.</p>
+<h3>Integrated BTCUSD Platform v3.9.68-btc</h3>
+<p>Context timestamps/source labels now reflect actual selected contributors, not unused newer or empty inputs. All-empty records are unavailable; genuine zero/primary precedence stay unchanged. Mixed timestamps mean latest contributing observation, not uniform freshness; no per-field age engine is added. 2,109 tests passed, zero skips/ResourceWarnings; 24 new methods. See V3.9.68_CONTEXT_MERGE_AUDIT.md. Native MT5 recovery remains unverified.</p>
+<h3>Integrated BTCUSD Platform v3.9.67-btc</h3>
+<p>Public OI history now records identified provider components from one snapshot. Approximate 24h change requires matching cohorts, reconciled totals and at most ten minutes baseline lag; ambiguous/invalid latest evidence never backfills older rows. Legacy totals cannot prove comparability: allow roughly 24h new-history warm-up. 2,085 tests passed, zero skips/ResourceWarnings; 28 new methods. See V3.9.67_PUBLIC_HISTORY_AUDIT.md. Native MT5 recovery remains unverified.</p>
+<h3>Integrated BTCUSD Platform v3.9.66-btc</h3>
+<p>Optional public numeric conversion rejects nonzero underflow instead of neutral zero; known optional fields are normalized. Finite Binance midpoint overflow has a safe fallback; unsupported optional notional/change calculations stay unavailable without poisoning core quotes. 2,057 tests passed, zero skips/ResourceWarnings; 35 new methods. See V3.9.66_PUBLIC_NUMERIC_AUDIT.md. Mocked providers are not live API/native MT5 certification.</p>
+<h3>Integrated BTCUSD Platform v3.9.65-btc</h3>
+<p>Shared JSON snapshot IO now distinguishes open-time absence from post-open faults, preserving primary errors through secondary cleanup. Prevents false daily-risk initialization and empty FVG defaults. 2,022 tests passed, zero skips/ResourceWarnings; 24 new methods. Strict JSON and default risk rules unchanged. See V3.9.65_JSON_READ_AUDIT.md; native Windows/MT5 recovery remains unverified.</p>
+<h3>Integrated BTCUSD Platform v3.9.64-btc</h3>
+<p>Audit IO now distinguishes missing-at-open history from post-open errors, preserves primary IO failures through close faults and validates reported append counts. Weak per-path lock references release unused paths while live owners preserve sharing. 1,998 tests passed, zero skips/ResourceWarnings; 25 new methods. No automatic repair or native Windows/MT5 certification. See V3.9.64_AUDIT_OWNERSHIP_REPORT.md.</p>
+<h3>Integrated BTCUSD Platform v3.9.63-btc</h3>
+<p>Process-lock cleanup preserves primary errors and closes handles best effort even after unlock faults. Successful-body release/close failures still propagate. 1,973 tests passed, zero skips/ResourceWarnings; 26 new methods. Real Linux four-process stress verified serialization and audit-chain integrity; Windows branch checks are mocked, not native certification. See V3.9.63_PROCESS_LOCK_AUDIT.md.</p>
+<h3>Integrated BTCUSD Platform v3.9.62-btc</h3>
+<p>Shared publication now owns raw descriptors and transferred handles explicitly, cleans up on Python failures/interruption and preserves primary errors through secondary cleanup faults. Legacy exports reuse the strict writer. 1,947 tests passed, zero skips/ResourceWarnings; 20 new methods. Post-replace interruption does not prove rollback; native Windows/MT5 recovery and power-loss behavior remain unverified. See V3.9.62_ATOMIC_PUBLICATION_AUDIT.md.</p>
+<h3>Integrated BTCUSD Platform v3.9.61-btc</h3>
+<p>Legacy SQLite cleanup preserves active primary failures through secondary cleanup/diagnostic failures. Observed unclosed SQLite warnings were traced to fixture ownership and corrected with explicit closure, retaining transaction semantics. 1,927 tests passed, zero skips/ResourceWarnings in checked full suites; 16 new methods. This is not universal leak certification or native MT5 recovery validation. See V3.9.61_SQLITE_CLEANUP_AUDIT.md.</p>
+<h3>Integrated BTCUSD Platform v3.9.60-btc</h3>
+<p>Legacy entry points validate explicit control types, preserve supported numeric text/Decimal inputs and reject silent nonzero conversion loss before native work. Timeframes are snapshotted before validation and execution; only None selects defaults. 1,911 tests passed, zero skips; 33 new methods. Native Windows/MT5 recovery and SQLite warnings remain open. See V3.9.60_LEGACY_CONTROLS_AUDIT.md.</p>
+<h3>Integrated BTCUSD Platform v3.9.59-btc</h3>
+<p>Research conversion now rejects nonzero evidence or controls erased into float zero. Default event configuration is selected only for None. 1,878 tests passed, zero skips; 37 new methods. Later arithmetic/rounding, other SQLite warnings and native Windows/MT5 recovery remain outside this fix. See V3.9.59_RESEARCH_CONVERSION_AUDIT.md.</p>
+<h3>Integrated BTCUSD Platform v3.9.58-btc</h3>
+<p>Calibration rejects unsupported posterior arithmetic and validates complete refit candidates before state replacement. Persisted schema errors are typed. 1,841 tests passed; 30 new methods. Default priors and ordinary metrics are unchanged; native broker recovery and other SQLite warnings remain open. See V3.9.58_CALIBRATION_STATE_AUDIT.md.</p>
+<h3>Integrated BTCUSD Platform v3.9.57-btc</h3>
+<p>Routing requires text identities and nonblank names; invalid individual rows are blocked and logged safely without losing valid peers. Structural batch errors reject. 1,811 tests passed; 32 new methods. Routing policy remains unchanged on supported inputs. See V3.9.57_ROUTER_BOUNDARY_AUDIT.md.</p>
+<h3>Integrated BTCUSD Platform v3.9.56-btc</h3>
+<p>Ledger CLI reads close before output and on read/serialization faults, emit shared-reader-valid JSON and validate 1-1000 row limits before acquisition. 1,779 tests passed; 36 new methods. Other SQLite warnings and native broker recovery remain open. See V3.9.56_LEDGER_CLI_AUDIT.md.</p>
+<h3>Integrated BTCUSD Platform v3.9.55-btc</h3>
+<p>Snapshots preflight serialized CSV before publication; partial scanner setup attempts acquired-resource cleanup and prior-handler restoration without masking the primary error. 1,743 tests passed; 35 new methods. Other SQLite warnings and native broker verification remain open. See V3.9.55_SNAPSHOT_SCANNER_AUDIT.md.</p>
+<h3>Integrated BTCUSD Platform v3.9.54-btc</h3>
+<p>Historical CSV framing is strict and inferred numeric nonzero-to-zero loss rejects. Failed research-ledger initialization attempts close without masking primary errors. 1,708 tests passed; 36 new methods. Other SQLite ResourceWarnings and native broker verification remain open. See V3.9.54_CSV_LEDGER_AUDIT.md.</p>
+<h3>Integrated BTCUSD Platform v3.9.53-btc</h3>
+<p>Context constructors enforce the shared optional metric/domain rules and aware UTC timestamps; invalid optional evidence remains unavailable. 1,672 tests passed, 29 new methods. See V3.9.53_CONTEXT_OBJECT_AUDIT.md. Native broker integration and the earlier missing-interval case remain unverified.</p>
+<h3>Integrated BTCUSD Platform v3.9.52-btc</h3>
+<p>Context/news CSV framing is strict; malformed quotes reject rather than swallow events. Optional metric underflow becomes unknown; strict JSON nonzero-to-zero underflow rejects. Positive news windows must fit datetime precision; explicit zero remains valid. 1,643 tests passed; 32 new methods. See V3.9.52_CONTEXT_WIRE_INTEGRITY_AUDIT.md. No strategy/default-window change or native broker verification.</p>
+<h3>Integrated BTCUSD Platform v3.9.51-btc</h3>
+<p>Research CLIs protect declared input evidence from output aliases before reading and before publishing. Relative CLI paths use the project root; library loaders retain caller-cwd semantics. Walk-forward base controls/spread-column presence validate even without folds. 1,611 tests passed; 32 new methods; 400 paired valid execution runs match. See V3.9.51_RESEARCH_PUBLICATION_AUDIT.md. No strategy or native broker verification change.</p>
+<h3>Integrated BTCUSD Platform v3.9.50-btc</h3>
+<p>Direct legacy Monte Carlo calls now validate inputs, use a local integer-seeded RNG, share safe equity compounding, clamp bankruptcy and classify unrounded terminal equity. This independent supplied-mean model is not the observed-return bootstrap used by the main runner. 1,579 tests passed; 32 new methods. See V3.9.50_LEGACY_MONTE_CARLO_AUDIT.md. No strategy changes or native broker verification.</p>
+<h3>Integrated BTCUSD Platform v3.9.49-btc</h3>
+<p>Bootstrap requires explicit integer seeds and rejects nonzero risk/change precision loss. Equity overlays now show displayed-path pointwise medians, with complete finite points required. Terminal balance below half of initial is not bankruptcy/intrapath ruin; prob_ruin is a legacy alias. 1,547 tests passed; 32 new regressions. See V3.9.49_BOOTSTRAP_SEMANTICS_AUDIT.md. No strategy changes; native Windows/MT5 remains unverified.</p>
+<h3>Integrated BTCUSD Platform v3.9.48-btc</h3>
+<p>Research now validates raw real numeric OHLC and dynamic-spread values without coercing booleans, numeric text or time-like prices. Duplicate column labels reject explicitly. Invalid entry spreads are counted/rejected; invalid open-trade spreads abort. 1,515 tests passed; 32 new regressions; 400 paired compatibility runs matched. See V3.9.48_RESEARCH_NUMERIC_INPUTS_AUDIT.md. No strategy changes or broker execution; Windows/MT5 remains unverified.</p>
+<h3>Integrated BTCUSD Platform v3.9.47-btc</h3>
+<p>Report outputs cannot alias audit JSONL, outcomes CSV or audit lock files. Relative paths consistently use the project root. Strict CSV quoting and audit-file presence metadata prevent misleading input interpretation. 1,483 tests passed; 24 new regression methods. See V3.9.47_REPORT_PUBLICATION_AUDIT.md. Windows/MT5 remains unverified; no strategy change or broker execution.</p>
+<h3>Integrated BTCUSD Platform v3.9.46-btc</h3>
+<ul><li>Fixed decision rule-version cohort and matching admission labels</li><li>Supplied outcome identity, fills/slippage and chronology validation</li><li>Nonzero-to-zero numeric underflow rejection; legitimate zero preserved</li><li>Explicit optional-file and supplied/linkage evidence counts</li><li>Legacy minimal CSV supported; placeholder fills no longer presented as zero prices</li><li>1,459 tests passed, no skips on Linux; 32 new methods</li></ul>
+<p>See V3.9.46_DEMO_OUTCOMES_AUDIT.md. Matching labels are not proof of unchanged configuration. CSV R and metadata are supplied, not authenticated fills or recomputed net cash. Blanks remain unknown; audit and CSV are not an atomic snapshot. Preserve mixed-version chains and use a reviewed fixed validation window, not edited labels/rows. Windows/MT5, the broker-gap case, costs/fills and holdout/demo remain unverified. No strategy change, migration, repair, execution or regenerated DOCX.</p>
+  <h3>Integrated BTCUSD Platform v3.9.45-btc (Previous)</h3>
+<ul><li>Ledger helper transaction ownership with caller savepoints</li><li>No premature commit inside reserved portfolio admission</li><li>Fatal admission rollback and primary-error preservation</li><li>Exact stored/pattern/plan price linkage and recording chronology</li><li>One captured UTC opening/session timestamp</li><li>1,427 tests passed, no skips on Linux; 32 new methods</li></ul>
+<p>See V3.9.45_ADMISSION_TRANSACTIONS_AUDIT.md. Caller batches now explicitly own commit/rollback. Savepoints cannot guarantee recovery from full transaction abort, failed cleanup or after-commit acknowledgement errors. Linkage is not complete context/fill authentication or a substitute for freshness/portfolio gates. Invalid stored evidence requires review, not automatic repair. Windows/MT5, the broker-gap case, costs/fills and holdout/demo remain unverified. No strategy change, migration, execution or regenerated DOCX.</p>
+  <h3>Integrated BTCUSD Platform v3.9.44-btc (Previous)</h3>
+<ul><li>Strict typed risk inputs and positive price geometry before approval</li><li>Explicit identity/config; supplied R:R remains subordinate to geometry</li><li>All broker fields validated; legitimate loss-value fallback retained</li><li>Unrounded canonical risk diagnostics with existing lot/budget checks</li><li>Default thresholds and daily/portfolio policy unchanged</li><li>1,395 tests passed, no skips on Linux; 28 new methods</li></ul>
+<p>See V3.9.44_RISK_INPUTS_AUDIT.md. Typed fields are not account/spec/currency authentication. Diagnostic digits do not establish broker precision or fills. Existing risk anchors are account observations, not approval records. Native Windows/MT5, the broker-gap case, costs/fills and untouched holdout/demo remain unverified. No new strategy, migration, repair, execution or regenerated DOCX.</p>
+  <h3>Integrated BTCUSD Platform v3.9.43-btc (Previous)</h3>
+<ul><li>Idempotent local lease release before fallible native shutdown</li><li>New connection rollback with primary-error preservation and cleanup notes</li><li>Shared base registry for subclasses and healthy peer IPC reuse</li><li>Cooperating native reads serialized with lifecycle operations</li><li>Generic BTCUSD discovery; explicit contracts pinned; checked native selection</li><li>1,367 tests passed, no skips on Linux; 34 new methods</li></ul>
+<p>See V3.9.43_MT5_OWNERSHIP_AUDIT.md. Local release does not prove native shutdown succeeded. Tests used fake native modules and thread barriers, not actual Windows/MT5. Locking may add contention and cannot cancel hung native calls or coordinate external processes/account switches. Explicit missing contracts no longer substitute aliases. Native broker-gap regression, real costs/fills and independent holdout/demo remain unverified. No strategy threshold change, migration, repair, execution or regenerated DOCX.</p>
+  <h3>Integrated BTCUSD Platform v3.9.42-btc (Previous)</h3>
+<ul><li>Fatal/startup backtest failures reset running state; safe bounded diagnosis</li><li>Valid empty samples publish no-performance-evidence reports without retuning advice</li><li>Recorded requested/loaded/skipped timeframe coverage and eligible sample bounds</li><li>Explicit page readiness, visible failures, single-flight polling and generation guards</li><li>Old optional charts reset, audited literal text and absent-Chart.js guards</li><li>1,333 tests passed, no skips on Linux; 40 new methods</li></ul>
+<p>See V3.9.42_BACKTEST_LIFECYCLE_AUDIT.md. Status no longer duplicates the full result; use the results endpoint. Coverage complete means all requested frames met the minimum, not all 400 bars. Zero trades provide no performance estimate. Tests used worker/MT5 and DOM/fetch doubles, not native Windows/MT5 or actual browser/CDN validation. No server-issued run identity or hanging-call cancellation. Real costs/fills, production load and independent holdout/demo remain unverified. No strategy threshold change, migration, automatic repair, execution or regenerated DOCX.</p>
+  <h3>Integrated BTCUSD Platform v3.9.41-btc (Previous)</h3>
+<ul><li>Strict historical signal queries, selected-row validation and no live-entry approval</li><li>Structured unavailable HTTP reads and coherent single-statement raw counters</li><li>Dashboard readiness gates, stale-response suppression and checked clear acknowledgement</li><li>Escaped audited text sinks and descriptive win-rate buckets, not EDGE claims</li><li>Stored Setup Analytics is a refresh; separate chronological backtest unchanged</li><li>1,293 tests passed, no skips on Linux; 40 new methods</li></ul>
+<p>See V3.9.41_HTTP_READINESS_AUDIT.md. Only selected signal rows validated; old corrupt history may block reads and requires review, not reset. Historical read-auth policy unchanged. Node functions used controlled DOM/fetch doubles, not real browser certification. Windows/MT5, production load, authenticated fills/costs and independent holdout/demo remain unverified. No new strategy, execution, migration, automatic repair or regenerated DOCX.</p>
+  <h3>Integrated BTCUSD Platform v3.9.40-btc (Previous)</h3>
+<ul><li>Reserved backup-to-clear transaction, complete standalone scanner.db recovery image</li><li>All signals and retained ticks backed up; AUTOINCREMENT high-water marks preserved</li><li>Single-query-generation export capture and analytics reuse</li><li>Completion manifest, checked captured payloads and cooperating publisher lock</li><li>Failure-before-delete guards, rollback and typed clear confirmation payload</li><li>1,253 tests passed, no skips on Linux; 30 new methods</li></ul>
+<p>See V3.9.40_BACKUP_SNAPSHOT_AUDIT.md. Root export files are not an atomic group; use the manifest-aware captured reader, not verification followed by rereading paths. Legacy readers are not automatically migrated. Clear is destructive and not atomic with filesystem acknowledgement; inspect a failed call before retry. The SQLite image covers scanner.db, not all platform state. Windows/MT5, crash/power-loss restore, production load and realistic fills/costs remain unverified. No new strategy, execution, migration or regenerated DOCX.</p>
+  <h3>Integrated BTCUSD Platform v3.9.39-btc (Previous)</h3>
+<ul><li>Validation of all pending/completed evidence before analytics readiness</li><li>Unknown/ERROR states, corrupt expiry and incoherent geometry/chronology block metrics</li><li>UTC resolution-time equity/recent ordering with stable ID ties</li><li>Finite aggregate guards and compensated running equity</li><li>Preserved WIN/LOSS denominator, zero-expiry exclusion and no-loss null profit factor</li><li>1,223 tests passed, no skips on Linux; 36 new methods</li></ul>
+<p>See V3.9.39_LEGACY_ANALYTICS_AUDIT.md. Older incomplete rows may block reports and require review, not automatic reset/repair. Resolution timestamps are write times, not broker fills. Legacy R rounding tolerance is explicit, and display rounding remains. Account isolation, multi-file export coherence, native Windows/MT5, realistic fills/costs, production load and holdout/demo remain unverified. No new strategy, automatic execution or regenerated DOCX.</p>
+  <h3>Integrated BTCUSD Platform v3.9.38-btc (Previous)</h3>
+<ul><li>Validated closed OHLC only; exact firing-bar open required, no pre-entry extremes</li><li>Valid timestamped spread proxy for SELL bars; no missing-quote zero fallback</li><li>Executable retained bid/ask ticks bounded by evaluation and expiry</li><li>Replay eligible exits before timeout; future firing remains pending</li><li>Unrounded outcome R, processed-evidence counts and visible feed/evidence diagnostics</li><li>1,187 tests passed, no skips on Linux; 40 new methods</li></ul>
+<p>See V3.9.38_LEGACY_RESOLUTION_AUDIT.md. Intrabar entries require retained executable quotes or remain pending/expire; absence of evidence does not prove an untouched stop/target. Existing completed outcomes are not repaired. SELL bar spread is a current constant proxy, not historical ask data. This is modeled/sampled research, not broker fills. Windows/MT5, production load, realistic costs and holdout/demo remain unverified. No new strategy, automatic execution or regenerated DOCX.</p>
+  <h3>Integrated BTCUSD Platform v3.9.37-btc (Previous)</h3>
+<ul><li>Typed SQLite-range resolution IDs/counts and outcome-consistent return signs</li><li>Pre-SQL identity/metadata checks, no boolean numeric aliases, finite positive derived R:R</li><li>Canonical signal deduplication with a reserved SQLite check/insert transaction</li><li>Deterministic connection cleanup and rollback; original failure preserved</li><li>Shared tick insertion/retention timestamp</li><li>1,147 tests passed, no skips on Linux; 36 new methods; four-process dedup test</li></ul>
+<p>See V3.9.37_LEGACY_PERSISTENCE_AUDIT.md. Existing rows are not repaired or migrated; IDs are not authorization/account namespaces. Separate setup lookup/insertion and multi-file exports are not made atomic. A commit followed by a close failure may have persisted despite an error response. Windows/MT5, production load, real fills/costs and holdout/demo remain unverified. No new strategy, automatic execution or regenerated DOCX.</p>
+  <h3>Integrated BTCUSD Platform v3.9.36-btc (Previous)</h3>
+<ul><li>Explicit standalone scanner/export/backtest worker ownership; no import-time export thread</li><li>Feed cleanup on setup failure, interruption and worker exit; blocked stale readiness</li><li>Detector exceptions block cycles instead of silently losing evidence</li><li>Interruptible waits, stop guards, bounded shared joins and partial-startup diagnostics</li><li>Periodic export failure diagnostics and next-interval retry</li><li>1,111 tests passed, no skips on Linux; 42 new methods</li></ul>
+<p>See V3.9.36_WEB_WORKER_AUDIT.md. START.bat and START_BTCUSD_PLATFORM.bat run the web server; START_SCANNER.bat and START_ALWAYS_ON.bat run/supervise the console scanner. Real POSIX signal tests use the actual standalone owner with a controlled app runner and SQLite worker, not native Windows/MT5 or a real HTTP socket. Cooperative stop does not cancel native calls, drain all HTTP requests or atomically fence writes. Production WSGI, Windows/MT5, broker fills/costs and holdout/demo remain unverified. No new strategy, automatic execution or regenerated DOCX.</p>
+  <h3>Integrated BTCUSD Platform v3.9.35-btc (Previous)</h3>
+<ul><li>Typed positive SQLite-range trade IDs, metadata and UTC evaluation times</li><li>Observation-derived MFE/MAE lower bounds and finite transactional persistence</li><li>Representable active paper-expiry configuration</li><li>Console signal stop requests with deferred owner cleanup</li><li>Independent cleanup attempts, original-error preservation and stop admission guards</li><li>1,069 tests passed, no skips on Linux; 53 new methods</li></ul>
+<p>See V3.9.35_LEDGER_SHUTDOWN_AUDIT.md. Real POSIX signal tests use isolated production-class/SQLite harnesses, not native Windows/MT5. Console shutdown is cooperative; the separate Flask lifecycle is unchanged. Historical extrema, broker fills/costs, full web/GUI shutdown and load/holdout/demo require review. No new strategy, automatic execution or regenerated DOCX.</p>
+  <h3>Integrated BTCUSD Platform v3.9.34-btc (Previous)</h3>
+<ul><li>Validated alert clocks, cooldown controls and timestamp history</li><li>Monotonic regression checks and all-before-delete cleanup</li><li>Safe reservation failure/retry and same-key concurrency</li><li>Health cycle heartbeat/error-counter integrity before reset</li><li>Typed fault metadata and future-candle diagnostics</li><li>1,016 tests passed, no skips on Linux; 44 new methods</li></ul>
+<p>See V3.9.34_ALERT_HEALTH_AUDIT.md. Diagnostic time tolerance does not relax strict confirmation closure. In-memory cooldown is not durable notification acknowledgement or atomic paper admission. Windows/MT5/device delivery, live endpoints, load and holdout/demo remain unverified. No new detector, automatic execution or regenerated DOCX.</p>
+  <h3>Integrated BTCUSD Platform v3.9.33-btc (Previous)</h3>
+<ul><li>Restartable, serialized optional-feed lifecycle without reviving stopping workers</li><li>Aware UTC freshness evidence; missing success cannot be ONLINE</li><li>Safe per-source diagnostics and shared strict core quote validation</li><li>Typed provider controls and representable interval duration</li><li>972 tests passed, no skips on Linux; 43 new methods</li></ul>
+<p>See V3.9.33_PUBLIC_RUNTIME_AUDIT.md. Stop remains a bounded wait, not request cancellation. Public data is informational, not broker sizing/fill evidence. Native Windows/MT5, live endpoints, load and holdout/demo remain unverified. No new detector, automatic execution or regenerated DOCX.</p>
+  <h3>Integrated BTCUSD Platform v3.9.32-btc (Previous)</h3>
+<ul><li>Actual aware-UTC lifecycle times and strictly closed confirmations</li><li>UTC elapsed candle durations across DST; unrepresentable close times reject</li><li>Typed prices/controls and finite derived R:R/gap checks</li><li>Known entry modes/metadata, side agreement and batch timeframe binding</li><li>JSON-safe rejected diagnostics and strict research candidate numerics</li><li>929 automated tests passed, no skips on Linux; 50 new methods</li></ul>
+<p>See V3.9.32_LIFECYCLE_ENTRY_AUDIT.md. Nominal closure and policy labels do not authenticate detector events or broker fills. Quote freshness is still a separate caller gate. Legacy naive timestamps must be converted from their actual source zone. Native Windows/MT5, realistic costs/fills and holdout/demo evidence remain required. No automatic execution or regenerated DOCX.</p>
+<h3>Integrated BTCUSD Platform v3.9.31-btc (Previous)</h3>
+<ul><li>Snapshot hash/parse from identical captured bytes and owned writer digest</li><li>Cooperating pair lock, strict manifest metadata and verified quality agreement</li><li>Typed price/volume quality checks and explicit verification control</li><li>Strict owned audit payloads, canonical keys and append separators</li><li>Chained envelope checks and known-head verification/load protection</li><li>Empty/read-error manifest failures and read-only SQLite integrity checks</li><li>879 automated tests passed, no skips on Linux; 42 new methods</li></ul>
+<p>See V3.9.31_SNAPSHOT_AUDIT_INTEGRITY_AUDIT.md. Locking applies to cooperating helpers; snapshot pairs are not crash-atomic. Audit hashes are not authenticated provenance or durable rollback anchors. Keep stable lock files, preserve audit history and reconcile invalid state. Native Windows/MT5 and realistic broker validation remain required. No automatic execution or regenerated DOCX.</p>
+<h3>Integrated BTCUSD Platform v3.9.30-btc (Previous)</h3>
+<ul><li>Positive recognized finite evidence only; no manufactured zero/unknown groups</li><li>Confluence counts/timeframe votes share evidence validation</li><li>Typed ranking inputs, known bias/regime and directional geometry checks</li><li>Aligned SignalFilter/MTF controls and aware UTC killzone/dedup times</li><li>Portfolio configuration/cooldown validation before paper admission</li><li>837 automated tests passed, no skips on Linux; 53 new methods</li></ul>
+<p>See V3.9.30_VOTING_QUALIFICATION_AUDIT.md. Evidence groups remain heuristic, not statistical independence or calibrated probabilities. Invalid configuration blocks with diagnostic placeholders, not measured zero risk. Native Windows/MT5, actual fills/costs and holdout/demo evidence remain required. No automatic execution or regenerated DOCX.</p>
+<h3>Integrated BTCUSD Platform v3.9.29-btc (Previous)</h3>
+<ul><li>Shared derivatives/options CSV structure and aware-UTC selection validation</li><li>Conflicting latest observations reject; valid equivalent UTC duplicates remain supported</li><li>Typed representable age limits and complete CME gap pairs</li><li>Strict FVG history/control validation and UTC session classification</li><li>Deferred unproven entry-bar targets and observed subsequent stop gaps</li><li>Full-precision research geometry and complete final formation window</li><li>FVG CLI shared CSV ingestion and atomic strict JSON publication</li><li>784 automated tests passed, no skips on Linux; 55 new methods</li></ul>
+<p>See V3.9.29_CONTEXT_FVG_RESEARCH_AUDIT.md. Regenerate FVG reports before comparison. This remains a gross idealized touch model without costs, actual order fills or synchronized portfolio equity. Missing optional feeds are not proof of market/news coverage. Native Windows/MT5 and holdout/demo testing remain required. No automatic execution or regenerated DOCX.</p>
+<h3>Integrated BTCUSD Platform v3.9.28-btc (Previous)</h3>
+<ul><li>Typed calendar controls, normalized filters and strict CSV structure</li><li>Duplicate JSON-key rejection and validated atomic writer serialization</li><li>Owned public-provider payloads and copied nested snapshots</li><li>Overflow-resistant order-book/median calculations and unavailable invalid aggregates</li><li>Atomic public cache, defensive stale-only reload and aware history timestamps</li><li>729 automated tests passed, no skips on Linux; 47 new methods</li></ul>
+<p>See V3.9.28_CALENDAR_PUBLIC_JSON_AUDIT.md. A missing optional news calendar still supplies no configured events; it is not verified news coverage. Public feeds remain optional context, not executable broker quotes. Stop writers and back up runtime state before upgrade. Native Windows/MT5, live provider contracts, real fills and holdout/demo validation remain open. No automatic execution or regenerated DOCX.</p>
+<h3>Integrated BTCUSD Platform v3.9.27-btc (Previous)</h3>
+<ul><li>Calibration bin/configuration coherence before prediction/evaluation/save/load</li><li>Typed binary labels and persisted numeric fields; no unfitted model publication</li><li>Duplicate confidence-trial rejection and corrected unbounded profit-factor tie-break</li><li>Cash/R sign, exit-reason and profit-factor finite summary checks</li><li>Fresh worker quote with explicit constant-proxy provenance and failure cleanup</li><li>682 automated tests passed, no skips on Linux; 36 new methods</li></ul>
+<p>See V3.9.27_CALIBRATION_RESEARCH_AUDIT.md. Stop writers/back up models and state before upgrade. Historical spread/fills, untouched holdout/demo evidence, native Windows/MT5 and account/cash/provenance gates remain open. Structural calibration validity is not forecasting validity. No automatic execution or regenerated DOCX.</p>
+<h3>Integrated BTCUSD Platform v3.9.26-btc (Previous)</h3>
+  <ul><li>Persisted drift evidence coherence and ERROR quarantine before thresholds</li><li>Unique paper-admission identities, chronological joins and consistent approvals</li><li>Strict outcome CSV shape and status/outcome alias handling</li><li>Standalone completed-cycle heartbeat plus typed health/snapshot validation</li><li>UTC offset-conversion overflow becomes a validation failure</li><li>646 automated tests passed, no skips on Linux; 43 new methods</li></ul>
+  <p>See V3.9.26_REPORTING_HEALTH_AUDIT.md. Stop writers and back up state before upgrade. Invalid legacy evidence requires review; drift metrics retain their WIN/LOSS-only scope. Reports are not proof of fills or cash P&amp;L, and health is not strategy approval. Native Windows/MT5 and broker/demo verification remain open. No automatic execution or DOCX regeneration.</p>
+  <h3>Integrated BTCUSD Platform v3.9.25-btc (Previous)</h3>
+  <ul><li>Per-record paper quarantine without stopping healthy monitoring</li><li>Typed monitoring/closure values and latest-check chronology validation</li><li>Persisted geometry, exit/R and excursion coherence before risk/summary use</li><li>Known daily-anchor disappearance/replacement/rollback refusal and honest recovery</li><li>Strict-JSON blocked-plan diagnostics and positive derived risk percentage</li><li>603 automated tests passed, no skips on Linux; 40 new methods</li></ul>
+  <p>See V3.9.25_LEDGER_RISK_RECOVERY_AUDIT.md. Stop writers and back up state before upgrade. Invalid legacy accounting evidence requires reconciliation. Known-anchor memory is not durable authentication or account isolation. Native Windows/MT5, realistic fills and forward-demo validation remain open. No automatic execution or DOCX regeneration.</p>
+  <h3>Integrated BTCUSD Platform v3.9.24-btc (Previous)</h3>
+  <ul><li>Consistent bid/ask, midpoint and spread validation</li><li>Broker-precision normalization before safe midpoint/spread derivation</li><li>Malformed native quote/history/specification metadata fails closed</li><li>Actual boolean approvals and finite real signal/plan numerics</li><li>FVG chronology, backward-cycle and duplicate-observation controls</li><li>563 automated tests passed, no skips on Linux; 40 new methods</li></ul>
+  <p>See V3.9.24_QUOTE_FEED_STATE_AUDIT.md. Stop writers and back up state before upgrading. Invalid legacy FVG chronology requires review. Broker precision/specification availability, native Windows/MT5 and demo-forward checks remain required. No automatic execution, rendered UI or DOCX regeneration claim.</p>
+  <h3>Integrated BTCUSD Platform v3.9.23-btc (Previous)</h3>
+  <ul><li>Immutable candle/logic pairs and additive hashed observations</li><li>Validated candle intervals and signal-bound paper admission</li><li>No FVG expiry from unavailable or invalid history evidence</li><li>Validated persisted zone state and precise source FVG geometry</li><li>Checked-snapshot exports with unique filenames and publication recheck</li><li>One-state cached-packet annotations; unavailable D1 change shown explicitly</li><li>523 automated tests passed, no skips on Linux</li></ul>
+  <p>See V3.9.23_EVIDENCE_PUBLICATION_AUDIT.md. Stop writers and back up state before upgrade. Old ledger evidence is not repaired; legacy invalid FVG state requires review. Single-producer paths, native Windows/MT5/broker sessions, exact fills, account/cash accounting, durable notifications and storage growth remain gates. No DOCX regeneration or profitability claim.</p>
+  <h3>Integrated BTCUSD Platform v3.9.22-btc (Previous)</h3>
+  <ul><li>Live gap/warm-up/freshness gates in web and standalone scanners</li><li>Nominal candle-close/future/stale validation after source reads</li><li>Monotonic completed-cycle readiness and individual packet timestamp provenance</li><li>Late quote/deadline/news qualification and fresh confluence voting</li><li>Full-row chart-cache fingerprints and same-bar research-revision invalidation</li><li>Unrounded signal/chart/quote and AI candle transport</li><li>Strict persisted FVG/risk/export JSON reads and precision-safe zone IDs</li><li>487 automated tests passed, no skips on Linux</li></ul>
+  <p>See V3.9.22_LIVE_FRESHNESS_STATE_AUDIT.md. Single-producer runtime paths, broker-aware session policy, native Windows/MT5 checks, account isolation, cash accounting, durable notification delivery, and audit-history performance remain deployment gates. No DOCX regeneration.</p>
+  <h3>Integrated BTCUSD Platform v3.9.21-btc (Previous)</h3>
+  <ul><li>Web-scanner missing-interval reconnect storm reproduced and corrected</li><li>Newest contiguous closed history only; 200-bar minimum after gaps</li><li>Per-timeframe quarantine, exact gap diagnostics, and no synthetic candles</li><li>Configured-frame signal gate and stale chart/signal invalidation</li><li>Cached analysis/export provenance and history evidence in text exports</li><li>Read-only MT5 history diagnostic command</li></ul>
+  <p>See V3.9.21_HISTORY_GAP_HOTFIX.md. Research strictness and the separate standalone scanner history policy are unchanged. Broker maintenance versus missing downloads is not inferred; native broker testing is required.</p>
+  <h3>Integrated BTCUSD Platform v3.9.20-btc (Previous)</h3>
+  <ul><li>Retryable alert reservations and one signal-log publication</li><li>New paper-admission identity rather than existing-trade IDs</li><li>Fresh account snapshots and active-process account-switch refusal</li><li>Final quote-age and original entry-window check inside SQLite admission</li><li>Broker-native executable price precision</li><li>Repeated feed-failure reconnect handling and monotonic cycle timing</li><li>Bounded strict JSON reads including exponent-overflow rejection</li><li>Pending/failed/current/saved backtest result separation and worker-launch recovery</li><li>389 passing automated tests, no skips on Linux</li></ul>
+  <p>See V3.9.20_RECOVERY_PUBLICATION_AUDIT.md. Full native scanner/Windows/MT5 integration, persisted account scoping across restart, broker-net cash, durable alert delivery, and large-history performance remain unverified. No revised DOCX handbook was rendered.</p>
+  <h3>Integrated BTCUSD Platform v3.9.19-btc (Previous)</h3>
+  <ul><li>Executable bid/ask research stop and target surfaces</li><li>Conservative target gaps and no post-entry spread-based trade deletion</li><li>Calibration availability/support and original signal geometry gates</li><li>Order-preserving, explicitly timezoned CSV research input</li><li>Single-frame news-calendar enforcement and duplicate-frame rejection</li><li>Exit-bar ordered statistics, separate breakeven counts, and finite aggregates</li><li>Verified audit snapshots, reserved metadata protection, and live known-head rollback refusal</li><li>Decision-to-admission hash linkage and blocked/orphan outcome rejection</li><li>Per-row drift quarantine before minimum-sample checks</li><li>349 passing automated tests, no skips on Linux</li></ul>
+  <p>Native Windows/MT5 testing, broker-net cash reconciliation, and large-history audit latency remain deployment gates. Event times are bar-opening stamps, not exact fills. See V3.9.19_RESEARCH_LINEAGE_AUDIT.md. No new DOCX handbook was rendered.</p>
+  <h3>Integrated BTCUSD Platform v3.9.18-btc (Previous)</h3>
+  <ul><li>Conservative target-gap exits and terminal excursion/check persistence</li><li>Realized expiry exits included in portfolio loss limits; edge summaries remain separate</li><li>Per-row portfolio validation and UTC-normalized session/week boundaries</li><li>Exit-price/R consistency and stale-observation rejection</li><li>Atomic SQLite paper admission before alerts</li><li>Step-aligned broker-volume caps and unrounded risk accounting inputs</li><li>Cross-process daily-anchor and audit-chain locks</li><li>302 automated tests passed with Flask installed, no skips</li></ul>
+  <p>Validated on Linux. Windows/MT5 deployment and native Windows locking require host verification. Stop writers and back up runtime records before upgrading; do not delete active .lock files. See V3.9.18_PAPER_RISK_PROCESS_AUDIT.md for scope and remaining gates.</p>
+  <h3>Integrated BTCUSD Platform v3.9.17-btc (Previous)</h3>
+  <ul><li>Fail-closed radar timeframe, OHLC, and candle-matrix validation</li><li>Directionally coherent trigger, invalidation, and target geometry</li><li>Candidate-specific blocker isolation</li><li>Collision-safe atomic strict-JSON runtime packet publication</li><li>Visible packet persistence failures and concurrent-writer tests</li><li>271 passing automated tests</li></ul>
+  <ul><li>Scale-normalized regime routing with no absolute-dollar ATR rule</li><li>Fail-closed chronological OHLC and legacy-backtest configuration validation</li><li>Observed bar-open stop-gap loss accounting</li><li>Finite, sign-consistent completed-result validation</li><li>Validated AI export geometry, timestamps, candle grids, and strict atomic publication</li><li>265 passing automated tests</li></ul>
+  <ul><li>Expired setups excluded from win/loss edge metrics</li><li>Finite-only primary risk inputs and broker specifications</li><li>Linked SHA-256 audit chain with tamper-location reporting</li><li>Locked shared-ledger reads and 10-second busy timeout</li><li>Offline manifest, database, runtime JSON, and audit verification</li><li>129 passing automated tests</li></ul>
+  <ul><li>Previous-closed-D1 change reference instead of tick-to-tick change</li><li>Timezone-correct MT5 paper-trade resolution</li><li>Project-root storage paths across core runtime writers</li><li>SQLite WAL concurrency and bounded public responses</li><li>Visible persistence diagnostics and guaranteed backtest feed cleanup</li><li>124 passing automated tests</li></ul>
+  <ul><li>Finite-only advisory position sizing with conservative broker-step rounding</li><li>Atomic strict-JSON results and exports</li><li>Backup-first, transactional clearing of all research tables</li><li>Launch-directory-independent runtime paths</li><li>Same-origin protection for browser API mutations</li><li>116 passing automated tests</li></ul>
+  <ul style="color:var(--muted2);padding-left:20px"><li style="padding:3px 0">Historical replay anti-look-ahead controls and exact candle-time cutoff</li><li style="padding:3px 0">Stale-request cancellation, timeout-safe last-good chart cache, and non-overlapping polling</li><li style="padding:3px 0">Corrupt browser-workspace recovery and sanitized dynamic labels</li><li style="padding:3px 0">Localhost-only default server binding, opt-in CORS, bounded queries, and confirmed database deletion</li><li style="padding:3px 0">110 automated tests plus Chromium replay-integrity QA</li></ul>
+
+  <h3>Legacy scanner UI v3.2.1 (Hotfix)</h3>
+  <ul style="color:var(--muted2);padding-left:20px"><li style="padding:3px 0">Fixed: <code>np2 is not defined</code> crash in <code>detect_htf_bias</code></li><li style="padding:3px 0">Fixed: Scanner connecting to MetaQuotes demo terminal instead of broker terminal on reconnect</li></ul>
+
+  <h3>v3.2</h3>
+  <ul style="color:var(--muted2);padding-left:20px"><li style="padding:3px 0">Multi-TF confirmation toggle (H1→M5 confirm)</li><li style="padding:3px 0">Setup expiry timer (5–60 min slider)</li><li style="padding:3px 0">Grade A browser notification + audio beep + in-app toast</li><li style="padding:3px 0">Key level proximity detection on every setup card</li><li style="padding:3px 0">News risk filter (CPI/NFP/FOMC/ECB time windows)</li><li style="padding:3px 0">Setup replay stats from DB backtest on every card</li><li style="padding:3px 0">H1 ✓/✗ HTF match badge on setup cards</li></ul>
+
+  <h3>v3.1</h3>
+  <ul style="color:var(--muted2);padding-left:20px"><li style="padding:3px 0">London &amp; NY Killzone detector with Asian sweep logic</li><li style="padding:3px 0">Fibonacci Golden Zone (61.8–78.6%) OTE detector</li><li style="padding:3px 0">HTF Daily Bias (H1/H4/D1)</li><li style="padding:3px 0">Win Probability composite score</li><li style="padding:3px 0">Position Size Calculator</li><li style="padding:3px 0">Killzone countdown timer in top bar</li><li style="padding:3px 0">New filter tabs: Killzones, Fibonacci, Win Probability</li></ul>
+
+  <h3>v3.0</h3>
+  <ul style="color:var(--muted2);padding-left:20px"><li style="padding:3px 0">Auto-retry MT5 connection every 15s (never exits on failure)</li><li style="padding:3px 0">SQLite database for setup tracking and outcome resolution</li><li style="padding:3px 0">All signals saved to <code>all_signals</code> table</li><li style="padding:3px 0">Outcome resolution via MT5 bars + live tick fallback</li><li style="padding:3px 0">JSON auto-export (hourly) to data/ folder</li><li style="padding:3px 0">Backtest tab in right panel (DB-backed, no MT5 needed)</li><li style="padding:3px 0">Diagnostics panel (4-step fix guide when MT5 disconnects)</li><li style="padding:3px 0">Error recovery: auto-reconnect after 5 consecutive errors</li></ul>
+
+  <h3>v2.2 and earlier</h3>
+  <ul style="color:var(--muted2);padding-left:20px"><li style="padding:3px 0">Best Setups panel with 14-category confluence engine</li><li style="padding:3px 0">Smart noise filter (contradictory BUY+SELL eliminated)</li><li style="padding:3px 0">4 playbook strategies: S/R Flip, Breakout, EMA Pullback, Stop-Hunt</li><li style="padding:3px 0">scan_all double-override fix</li><li style="padding:3px 0">Alerts dedup direction fix</li><li style="padding:3px 0">R:R ≥ 1.5 minimum filter</li><li style="padding:3px 0">Flask server with web dashboard</li><li style="padding:3px 0">MT5 backtest engine with Monte Carlo and regime detection</li></ul>
+
+  <div style="margin-top:48px;padding:20px;background:var(--bg2);border-radius:6px;border:1px solid var(--bdr);text-align:center;color:var(--muted);font-size:11px;line-height:1.7">
+    <strong style="color:var(--Bitcoin);display:block;margin-bottom:6px">⚠ Risk Disclaimer</strong>
+    This software is for research and educational purposes only. Past pattern performance does not guarantee future results. Always use proper risk management. Never risk more than you can afford to lose. The scanner does not constitute financial advice.
+  </div>
+  </section>
+
+</main>
+
+<script>
+// Active sidebar link on scroll
+const sections = document.querySelectorAll("section[id]");
+const links = document.querySelectorAll(".sb-link");
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      links.forEach(l=>l.classList.remove("active"));
+      const active = document.querySelector(`.sb-link[href="#${e.target.id}"]`);
+      if(active) active.classList.add("active");
+    }
+  });
+},{threshold:0.3,rootMargin:"-10% 0px -60% 0px"});
+sections.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>

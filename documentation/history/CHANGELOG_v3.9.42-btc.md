@@ -1,0 +1,10 @@
+# v3.9.42-btc
+
+The standalone backtest worker now exits the running state on fatal interruption and startup failure, with bounded safe error formatting; fatal exceptions still propagate for owner diagnostics. A valid zero-completed-trade run publishes an explicit no-performance-evidence report under unchanged rules instead of suggesting a lower confidence threshold. Requested/loaded/skipped timeframe coverage and sample bounds are recorded; a timeframe needs at least 151 bars for the 150-bar warmup and one next-bar entry.
+
+The results page requires HTTP success and explicit ready=true, visibly handles unavailable results/status, prevents overlapping status polls and duplicate in-flight start requests, and suppresses superseded responses. It clears old optional charts/regime content and hides old results on new/failed runs. Initial status is checked before loading saved results. Audited messages/names/text sinks are rendered literally. If Chart.js is absent, numerical/table reporting remains usable and charts are labelled omitted.
+
+**Checks:** 1,333 tests passed, no skips; 40 new methods. Controlled worker/MT5 doubles, temporary files, Flask test clients and executed Node functions with DOM/fetch doubles. Source and fresh extraction reran the full suite. Execution stress: 600 paired runs / 1,413 matched trade pairs, zero invariant failures; sizing: 2,000 cases, zero invariant failures. See `V3.9.42_BACKTEST_LIFECYCLE_AUDIT.md` and `BUILD_VALIDATION.md`.
+
+**Upgrade:** stop processes and back up runtime state. The status endpoint no longer duplicates the complete results object; use /api/backtest/results for it. Older saved reports remain labelled previous-run with coverage not recorded. A zero-trade report is available evidence of an empty sample, not evidence of a profitable/adequate strategy. No strategy threshold change, migration, automatic history repair, broker execution or regenerated DOCX. Native Windows/MT5, real browser/CDN/network/load, broker costs/fills and independent holdout/demo remain unverified.
+

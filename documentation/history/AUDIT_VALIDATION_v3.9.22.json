@@ -1,0 +1,82 @@
+{
+  "release": "3.9.22-btc",
+  "environment": {
+    "platform": "linux",
+    "python": "3.13.14",
+    "packages": {
+      "flask": "3.1.3",
+      "flask-cors": "6.0.5",
+      "pandas": "3.0.6",
+      "numpy": "2.5.3"
+    }
+  },
+  "baseline": {
+    "release": "3.9.21-btc",
+    "archive_sha256": "e9b2fef905fd0de120b88bea782554f731ac2e98aaaf8288bd27ce817c185892",
+    "manifest_entries": 246,
+    "tests_passed": 425,
+    "skipped": 0
+  },
+  "initial_probe": {
+    "methods": 13,
+    "assertion_failures": 10,
+    "absent_interface_errors": 3,
+    "distinct_bug_count": null
+  },
+  "updated_suite": {
+    "tests_passed": 487,
+    "skipped": 0,
+    "new_methods": 62
+  },
+  "syntax": {
+    "python_compilation": true,
+    "frontend_syntax": [
+      "dashboard",
+      "backtest",
+      "radar",
+      "market_terminal",
+      "DOCS"
+    ],
+    "execution_token_scan": true,
+    "new_test_methods": 62
+  },
+  "execution_surface": {
+    "seed": 3919,
+    "histories": 300,
+    "paired_side_runs": 600,
+    "matched_trade_pairs": 1413,
+    "invariant_failures": 0,
+    "scope": "synthetic executable-surface parity, not detector parity or profitability"
+  },
+  "sizing": {
+    "seed": 3918,
+    "cases": 2000,
+    "accepted": 1501,
+    "rejected": 499,
+    "invariant_failures": 0
+  },
+  "release_checks": {
+    "fresh_extraction_tests_passed": 487,
+    "fresh_extraction_skipped": 0,
+    "manifest_entries": 251,
+    "zip_integrity": true,
+    "external_sha256": true
+  },
+  "scope": {
+    "actual_mocked_web_loops": true,
+    "standalone_class_ast_branches": true,
+    "full_native_scanner_startup": false,
+    "windows_mt5_broker_verified": false,
+    "multi_file_atomicity": false,
+    "cross_process_producer_enforcement": false,
+    "profitability_verified": false,
+    "docx_regenerated": false
+  },
+  "upgrade_cautions": [
+    "Stop all writers and back up runtime state",
+    "Review old sub-cent FVG identities; no automatic remapping",
+    "One producer per runtime directory",
+    "Broker nominal candle-close/session policy requires native review",
+    "Preserve and investigate corrupt state rather than auto-reset"
+  ]
+}

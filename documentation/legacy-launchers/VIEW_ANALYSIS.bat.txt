@@ -1,0 +1,14 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+title BTCUSD Super Agent - Latest Intelligence
+color 0B
+if not exist ".venv\Scripts\python.exe" (
+  echo [ERROR] Run SETUP_WINDOWS.bat first.
+  pause
+  exit /b 1
+)
+".venv\Scripts\python.exe" view_analysis.py
+set "VIEW_EXIT=%ERRORLEVEL%"
+pause
+exit /b %VIEW_EXIT%

@@ -1,0 +1,80 @@
+{
+  "release": "3.9.40-btc",
+  "environment": {
+    "platform": "Linux",
+    "python": "3.13.14",
+    "packages": {
+      "flask": "3.1.3",
+      "flask-cors": "6.0.5",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6"
+    }
+  },
+  "baseline": {
+    "release": "3.9.39-btc",
+    "manifest_entries": 320,
+    "tests_passed": 1223,
+    "skipped": 0,
+    "archive_sha256": "250abc35a362966d962d1f622d1af9983127f1ee9550cea678ded0f61315249e"
+  },
+  "initial_probe": {
+    "methods": 8,
+    "raw_failures": 11,
+    "raw_errors": 0,
+    "distinct_bug_count": null
+  },
+  "updated_suite": {
+    "tests_passed": 1253,
+    "new_methods": 30,
+    "skipped": 0
+  },
+  "execution_stress": {
+    "seed": 3919,
+    "histories": 300,
+    "paired_side_runs": 600,
+    "matched_trade_pairs": 1413,
+    "invariant_failures": 0,
+    "scope": "synthetic executable-surface parity, not detector parity or profitability"
+  },
+  "sizing_stress": {
+    "seed": 3918,
+    "cases": 2000,
+    "accepted": 1501,
+    "rejected": 499,
+    "invariant_failures": 0
+  },
+  "integration": {
+    "temporary_sqlite": true,
+    "independent_writer_reservation": true,
+    "concurrent_subprocess_publishers": 3,
+    "backup_over_10000_signals": true,
+    "image_schema_blob_sequence_readback": true,
+    "http_flask_test_client": true,
+    "native_mt5": false
+  },
+  "syntax": {
+    "python_compilation": true,
+    "frontend_bundles": 5,
+    "execution_token_scan": true
+  },
+  "fresh_extraction": {
+    "tests_passed": 1253,
+    "skipped": 0,
+    "compilation": true,
+    "manifest_entries": 324
+  },
+  "limitations": [
+    "Scanner.db image is not full-platform/config/audit-ledger disaster recovery",
+    "No automatic restore or repair; clear remains destructive and explicitly confirmed",
+    "Root files still switch individually; manifest-aware captured reader rejects partial/mixed sets",
+    "Legacy raw readers are not automatically migrated",
+    "Local hashes are not signatures or authenticated rollback protection",
+    "Post-commit acknowledgement can be ambiguous; inspect before retrying",
+    "Writer reservation spans file work; no production memory/size/latency or retention benchmark",
+    "POSIX directory fsync only; no native Windows directory durability implementation/test",
+    "No crash/power-loss, populated production restore, native Windows/MT5, real socket/browser or load test",
+    "No new strategy/detector harness, broker execution, migration or regenerated DOCX",
+    "Existing ResourceWarnings are not resource-leak certification",
+    "No bug-free or profitability certification"
+  ]
+}

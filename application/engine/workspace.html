@@ -1,0 +1,4102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BTCUSD · Trading workspace</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #10151d;
+        --surface: #18212c;
+        --raised: #202d3c;
+        --text: #f3f6fa;
+        --muted: #b0bed0;
+        --line: #3c4d62;
+        --blue: #86bcff;
+        --green: #89ddb0;
+        --amber: #ffd085;
+        --red: #ff9b9e;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 24px;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          16px/1.5 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      a {
+        color: var(--blue);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      button,
+      select {
+        font: inherit;
+        color: var(--text);
+        background: var(--raised);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        min-height: 44px;
+        padding: 8px 14px;
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--blue);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      button[aria-pressed="true"] {
+        background: #2a4565;
+        border-color: var(--blue);
+      }
+      :focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 3px;
+      }
+      .top {
+        border-bottom: 1px solid var(--line);
+        padding: 16px 32px;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        flex-wrap: wrap;
+        background: #141d28;
+      }
+      .brand {
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+      }
+      .brand small {
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--muted);
+        margin-left: 8px;
+      }
+      .top nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-left: auto;
+      }
+      .top a {
+        padding: 10px 12px;
+        min-height: 44px;
+        font-size: 14px;
+      }
+      .top .current {
+        background: var(--raised);
+        border-radius: 8px;
+        color: white;
+      }
+      .wrap {
+        max-width: 1560px;
+        padding: 32px;
+        margin: auto;
+      }
+      .eyebrow {
+        color: var(--blue);
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1.8px;
+        font-weight: 650;
+      }
+      h1 {
+        font-size: 32px;
+        line-height: 1.2;
+        letter-spacing: -1px;
+        margin: 8px 0 12px;
+      }
+      h2 {
+        font-size: 22px;
+        line-height: 1.3;
+        margin: 0;
+      }
+      h3 {
+        font-size: 16px;
+        margin: 0 0 10px;
+      }
+      p {
+        margin: 8px 0;
+        color: var(--muted);
+      }
+      .hero {
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        align-items: flex-end;
+        margin-bottom: 24px;
+      }
+      .hero p {
+        max-width: 760px;
+      }
+      .label {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        line-height: 1.4;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px 10px;
+        color: var(--muted);
+      }
+      .badge.good {
+        color: var(--green);
+        background: #18392e;
+        border-color: #3b7b60;
+      }
+      .badge.warn {
+        color: var(--amber);
+        background: #3a3021;
+        border-color: #81673e;
+      }
+      .status {
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--amber);
+        background: var(--surface);
+        border-radius: 8px;
+        padding: 16px 20px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      .status b {
+        display: block;
+        font-size: 16px;
+      }
+      .status p {
+        font-size: 14px;
+        margin: 4px 0 0;
+      }
+      .status.live {
+        border-left-color: var(--green);
+      }
+      .modes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .mode {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 20px 24px;
+        background: var(--surface);
+      }
+      .mode.paper {
+        border-top: 3px solid var(--blue);
+      }
+      .mode p {
+        font-size: 14px;
+        margin-top: 12px;
+      }
+      .modehead {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .modehead h2 {
+        font-size: 18px;
+      }
+      .mode small {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+        margin: 24px 0;
+      }
+      .stat {
+        padding: 16px 20px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+      .stat strong {
+        display: block;
+        font-size: 26px;
+        letter-spacing: -0.6px;
+        margin-top: 4px;
+      }
+      .stat small {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: minmax(0, 2.3fr) minmax(280px, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+        overflow: hidden;
+        min-width: 0;
+      }
+      .panelhead {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .price {
+        font-size: 30px;
+        letter-spacing: -1px;
+        font-variant-numeric: tabular-nums;
+      }
+      .subline {
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .tools {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .chartbox {
+        position: relative;
+        height: 390px;
+        margin: 16px 16px 0;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .empty {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        align-content: center;
+        text-align: center;
+        padding: 24px;
+        color: var(--muted);
+        pointer-events: none;
+      }
+      .empty b {
+        font-size: 20px;
+        color: var(--text);
+      }
+      .chartnote {
+        padding: 12px 24px 20px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .tradebody {
+        padding: 24px;
+      }
+      .tradelevel {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 12px 0;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--line);
+        font-size: 14px;
+      }
+      .tradelevel strong {
+        font-size: 16px;
+        font-variant-numeric: tabular-nums;
+      }
+      .note {
+        overflow-wrap: anywhere;
+        padding: 14px 16px;
+        border-radius: 8px;
+        background: var(--raised);
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .history {
+        margin-top: 24px;
+      }
+      .tablewrap {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 500;
+        background: #141d28;
+      }
+      td,
+      th {
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+      td strong {
+        display: block;
+      }
+      td small {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .outcome {
+        color: var(--muted);
+      }
+      .outcome.WIN {
+        color: var(--green);
+      }
+      .outcome.LOSS {
+        color: var(--red);
+      }
+      .outcome.INCONCLUSIVE {
+        color: var(--amber);
+      }
+      .historyempty {
+        padding: 32px 24px;
+      }
+      .paging {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 16px 24px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .paging span {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      footer {
+        font-size: 14px;
+        color: var(--muted);
+        margin: 24px 0 8px;
+      }
+      .danger {
+        color: var(--red);
+      }
+      .connectiondetail {
+        font-family: inherit;
+        overflow-wrap: anywhere;
+      }
+      #network {
+        display: none;
+      }
+      #network.show {
+        display: block;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      @media (max-width: 1050px) {
+        .split {
+          grid-template-columns: 1fr;
+        }
+        .stats {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .hero {
+          align-items: flex-start;
+        }
+      }
+      @media (max-width: 650px) {
+        .wrap {
+          padding: 24px 16px;
+        }
+        .top {
+          padding: 16px;
+          gap: 12px;
+        }
+        .top nav {
+          margin-left: 0;
+        }
+        .top a {
+          padding: 10px 8px;
+        }
+        .brand small {
+          display: block;
+          margin: 4px 0 0;
+        }
+        .hero {
+          display: block;
+        }
+        .hero > .badge {
+          margin-top: 12px;
+        }
+        h1 {
+          font-size: 28px;
+        }
+        .modes {
+          grid-template-columns: 1fr;
+        }
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 8px;
+        }
+        .stat {
+          padding: 14px 16px;
+        }
+        .status {
+          grid-template-columns: 1fr;
+          padding: 16px;
+        }
+        .panelhead {
+          padding: 20px 16px;
+        }
+        .chartbox {
+          height: 300px;
+          margin: 8px;
+        }
+        .chartnote,
+        .tradebody {
+          padding: 16px;
+        }
+        .mode {
+          padding: 20px;
+        }
+        .price {
+          font-size: 26px;
+        }
+        .paging {
+          padding: 16px;
+        }
+        .historyempty {
+          padding: 24px 16px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          scroll-behavior: auto !important;
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+
+      /* v3.9.99 workspace refinement: compact hierarchy, service separation and selected records. */
+      :root {
+        --line: #43556c;
+        --control: #647d9c;
+      }
+      button,
+      select {
+        border-color: var(--control);
+      }
+      .top {
+        padding: 12px 32px;
+        gap: 16px;
+        background: #141d28;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .brand small {
+        margin-left: 4px;
+      }
+      .brandmark {
+        display: inline-grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #86bcff;
+        background: #21374d;
+        color: #b9d8ff;
+        border-radius: 8px;
+        font-size: 18px;
+      }
+      .wrap {
+        padding: 24px 32px;
+        max-width: 1536px;
+      }
+      .hero {
+        align-items: center;
+        margin-bottom: 20px;
+        gap: 24px;
+      }
+      h1 {
+        font-size: 32px;
+        letter-spacing: -0.8px;
+        margin: 4px 0 8px;
+      }
+      .hero p {
+        margin: 0;
+        max-width: 680px;
+      }
+      .hero > .badge {
+        overflow-wrap: anywhere;
+        max-width: 100%;
+      }
+      .eyebrow {
+        font-size: 14px;
+        letter-spacing: 1.3px;
+      }
+      .status {
+        margin-bottom: 16px;
+        background: #18232f;
+      }
+      .serviceRail {
+        grid-column: 1/-1;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+        margin-top: 4px;
+      }
+      .serviceRail span {
+        font-size: 14px;
+        color: var(--muted);
+        min-width: 0;
+      }
+      .serviceRail strong {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+        margin-top: 4px;
+        overflow-wrap: anywhere;
+      }
+      .modes {
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      .mode {
+        padding: 16px 20px;
+        border-radius: 8px;
+      }
+      .mode.paper {
+        border-top: 1px solid var(--line);
+        border-left: 3px solid var(--blue);
+      }
+      .mode p {
+        margin: 8px 0;
+        font-size: 14px;
+      }
+      .modehead h2 {
+        font-size: 18px;
+      }
+      .stats {
+        margin: 16px 0 20px;
+        gap: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .stat {
+        border: 0;
+        border-radius: 0;
+        padding: 16px 20px;
+        background: transparent;
+        position: relative;
+      }
+      .stat:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 16px;
+        bottom: 16px;
+        width: 1px;
+        background: var(--line);
+      }
+      .stat strong {
+        font-size: 28px;
+        font-variant-numeric: tabular-nums;
+      }
+      #wins {
+        color: var(--green);
+      }
+      #losses {
+        color: var(--red);
+      }
+      #unknown {
+        color: var(--amber);
+      }
+      .panel {
+        border-radius: 8px;
+      }
+      .panelhead {
+        padding: 16px 20px;
+      }
+      .price {
+        font-size: 32px;
+      }
+      .chartbox {
+        height: 400px;
+      }
+      .recordstate {
+        padding: 10px 20px;
+        border-bottom: 1px solid var(--line);
+        font-size: 14px;
+        color: var(--muted);
+        background: #15202b;
+      }
+      .recordstate.danger {
+        color: var(--amber);
+        background: #29251b;
+        border-left: 3px solid var(--amber);
+        padding-left: 17px;
+      }
+      .tradebody {
+        padding: 20px;
+      }
+      .tradelevel {
+        margin: 12px 0;
+      }
+      .chartnote {
+        padding: 12px 20px 16px;
+      }
+      .tablewrap:focus-visible {
+        outline-offset: -3px;
+      }
+      .selected-row {
+        background: #21344a;
+      }
+      .selected-row td:first-child {
+        box-shadow: inset 3px 0 var(--blue);
+      }
+      .outcome {
+        display: inline-flex;
+        padding: 4px 8px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        font-size: 14px;
+      }
+      .outcome.WIN {
+        border-color: #4f8d6e;
+        background: #19372b;
+      }
+      .outcome.LOSS {
+        border-color: #a1666b;
+        background: #38262e;
+      }
+      .outcome.INCONCLUSIVE {
+        border-color: #9e7d47;
+        background: #392f21;
+      }
+      .skip-link {
+        position: absolute;
+        left: 16px;
+        top: -80px;
+        z-index: 10;
+        padding: 12px 16px;
+        background: var(--raised);
+        border: 2px solid var(--blue);
+        border-radius: 8px;
+      }
+      .skip-link:focus {
+        top: 12px;
+      }
+      .note {
+        line-height: 1.6;
+      }
+      .tradebody h3 {
+        overflow-wrap: anywhere;
+      }
+      #historyRows td {
+        font-variant-numeric: tabular-nums;
+      }
+      @media (max-width: 1050px) {
+        .stats {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+        .stat {
+          padding: 16px 12px;
+        }
+        .split {
+          grid-template-columns: 1fr;
+        }
+        .chartbox {
+          height: 360px;
+        }
+      }
+      @media (max-width: 650px) {
+        .top {
+          padding: 12px 16px;
+        }
+        .brand small {
+          margin: 0;
+          display: inline;
+        }
+        .wrap {
+          padding: 20px 16px;
+        }
+        .hero {
+          display: block;
+          margin-bottom: 16px;
+        }
+        h1 {
+          font-size: 28px;
+        }
+        .hero > .badge {
+          margin-top: 12px;
+        }
+        .serviceRail {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 12px 16px;
+        }
+        .status {
+          padding: 16px;
+        }
+        .modes {
+          gap: 12px;
+        }
+        .mode {
+          padding: 16px;
+        }
+        .stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0;
+        }
+        .stat {
+          padding: 12px 16px;
+        }
+        .stat::after {
+          display: none;
+        }
+        .stat:not(:last-child) {
+          border-bottom: 1px solid var(--line);
+        }
+        .stat:last-child {
+          grid-column: 1/-1;
+        }
+        .stat strong {
+          font-size: 26px;
+        }
+        .panelhead {
+          padding: 16px;
+        }
+        .chartbox {
+          height: 300px;
+        }
+        .chartnote,
+        .tradebody {
+          padding: 16px;
+        }
+        .price {
+          font-size: 28px;
+        }
+      }
+
+      .tradelevel strong {
+        text-align: right;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 980px) {
+        .history table {
+          white-space: normal;
+        }
+        .history thead {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+        }
+        .history tbody {
+          display: block;
+        }
+        .history tbody tr {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 4px 12px;
+          padding: 12px;
+          border-bottom: 1px solid var(--line);
+          border-left: 3px solid transparent;
+        }
+        .history tbody tr.selected-row {
+          border-left-color: var(--blue);
+        }
+        .history td {
+          display: block;
+          min-width: 0;
+          padding: 8px 0;
+          border: 0;
+          overflow-wrap: anywhere;
+        }
+        .history td:first-child,
+        .history td:nth-child(2),
+        .history td:last-child {
+          grid-column: 1/-1;
+        }
+        .history td::before {
+          content: attr(data-label);
+          display: block;
+          font-size: 14px;
+          color: var(--muted);
+          margin-bottom: 4px;
+        }
+        .history td:first-child::before,
+        .history td:nth-child(2)::before,
+        .history td:last-child::before {
+          display: none;
+        }
+        .history .selected-row td:first-child {
+          box-shadow: none;
+        }
+        .history td:last-child button {
+          width: 100%;
+        }
+      }
+      .historytools {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .historytools label {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      @media (max-width: 650px) {
+        .historytools {
+          justify-content: flex-start;
+          width: 100%;
+        }
+        .historytools select {
+          max-width: 100%;
+        }
+      }
+      .diagnostics {
+        margin: -4px 0 20px;
+      }
+      .diagnostictools {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .diagnosticpanel {
+        margin-top: 12px;
+      }
+      .diagnostictools button,
+      #copyDiagnostics {
+        border-color: #657e9c;
+      }
+      .diagnostictools button:hover,
+      #copyDiagnostics:hover {
+        border-color: var(--blue);
+      }
+      .diagnosticpanel[hidden] {
+        display: none;
+      }
+      .diagnosticpanel .panelhead {
+        align-items: flex-start;
+      }
+      .diagnosticpanel .subline {
+        max-width: 66ch;
+        margin-bottom: 0;
+      }
+      .diagnosticbody {
+        padding: 16px 20px 20px;
+      }
+      .diagnosticbody label {
+        display: block;
+        font-size: 14px;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+      #diagnosticReport {
+        display: block;
+        width: 100%;
+        min-height: 340px;
+        resize: vertical;
+        padding: 14px;
+        border: 1px solid #657e9c;
+        border-radius: 8px;
+        background: #10151d;
+        color: var(--text);
+        font:
+          14px/1.6 ui-monospace,
+          Consolas,
+          monospace;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      @media (max-width: 650px) {
+        .diagnostictools {
+          gap: 8px;
+        }
+        #diagnosticReport {
+          min-height: 420px;
+        }
+      }
+      #pauseHistory {
+        border-color: #657e9c;
+      }
+      .historyrefreshnote {
+        padding: 12px 20px;
+        color: var(--muted);
+        background: #182b40;
+        border-bottom: 1px solid var(--line);
+        font-size: 14px;
+      }
+      .historyrefreshnote[hidden] {
+        display: none;
+      }
+
+      /* v3.9.99: chart-first review layout. Presentation only. */
+      :root {
+        --bg: #0d131c;
+        --surface: #151f2c;
+        --raised: #202e40;
+        --line: #3e5067;
+        --control: #7189a6;
+      }
+      html {
+        scroll-padding-top: 24px;
+      }
+      body {
+        background: var(--bg);
+      }
+      button,
+      select {
+        border-color: var(--control);
+        transition:
+          background-color 0.12s,
+          border-color 0.12s;
+      }
+      button:not(:disabled):hover,
+      select:hover {
+        background: #2a3b51;
+        border-color: var(--blue);
+      }
+      button:disabled {
+        opacity: 1;
+        color: #95a2b5;
+        background: #192332;
+        border-color: #3e5067;
+      }
+      button[aria-pressed="true"] {
+        background: #284567;
+      }
+      .top {
+        padding: 12px max(24px, calc((100% - 1440px) / 2));
+        background: #121c29;
+        border-color: #33455c;
+      }
+      .top nav {
+        gap: 4px;
+      }
+      .top nav a {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid transparent;
+        border-radius: 8px;
+      }
+      .top nav a:hover {
+        background: #1d2d41;
+        text-decoration: none;
+      }
+      .top nav .current {
+        background: #223955;
+        border-color: #547da6;
+        color: #d5e7ff;
+      }
+      .brand {
+        letter-spacing: -0.35px;
+      }
+      .brand small {
+        color: var(--muted);
+      }
+      .wrap {
+        max-width: 1504px;
+        padding: 28px 32px 32px;
+      }
+      .hero {
+        margin-bottom: 24px;
+        align-items: center;
+      }
+      .eyebrow {
+        letter-spacing: 1.2px;
+        font-weight: 650;
+      }
+      h1 {
+        font-size: 36px;
+        line-height: 1.15;
+        letter-spacing: -1px;
+        margin: 8px 0;
+      }
+      .hero p {
+        max-width: 65ch;
+      }
+      .hero > .badge {
+        background: #151f2c;
+        font-variant-numeric: tabular-nums;
+      }
+      .status {
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding: 16px 20px;
+        border-radius: 12px;
+        margin: 0 0 12px;
+        background: #162332;
+      }
+      .status b {
+        font-size: 16px;
+      }
+      .serviceRail {
+        gap: 12px;
+        margin-top: 0;
+        padding-top: 12px;
+      }
+      .serviceRail span {
+        padding-left: 12px;
+        border-left: 1px solid #4b6079;
+      }
+      .serviceRail span:first-child {
+        padding-left: 0;
+        border-left: 0;
+      }
+      .serviceRail strong {
+        margin-top: 4px;
+      }
+      .diagnostics {
+        margin: 0 0 20px;
+      }
+      .diagnostictools {
+        gap: 12px;
+      }
+      .diagnostictools button {
+        background: transparent;
+      }
+      .diagnostictools .subline {
+        margin: 0;
+      }
+      .diagnosticpanel {
+        border-radius: 12px;
+      }
+      .modes {
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .mode {
+        background: #121c29;
+        padding: 16px 20px;
+        border-radius: 12px;
+        border-color: #3e5067;
+      }
+      .mode.paper {
+        border-left: 3px solid #86bcff;
+      }
+      .modehead h2 {
+        font-size: 16px;
+        font-weight: 650;
+        letter-spacing: 0;
+      }
+      .mode p {
+        line-height: 1.5;
+        margin: 8px 0;
+      }
+      .mode small {
+        display: block;
+        line-height: 1.5;
+      }
+      .badge {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+      .split {
+        grid-template-columns: minmax(0, 2.2fr) minmax(300px, 1fr);
+        gap: 20px;
+      }
+      .panel {
+        border-radius: 12px;
+        border-color: #3e5067;
+      }
+      .panelhead {
+        padding: 20px 24px;
+      }
+      .charthead {
+        align-items: flex-start;
+        gap: 16px;
+      }
+      .quoteblock {
+        min-width: 0;
+      }
+      .quoteline {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .quoteline h2 {
+        font-size: 20px;
+        letter-spacing: -0.3px;
+      }
+      .price {
+        font-size: 36px;
+        font-weight: 600;
+        line-height: 1.25;
+        letter-spacing: -1px;
+        overflow-wrap: anywhere;
+      }
+      .charthead .tools {
+        align-self: center;
+      }
+      #chartLayout {
+        border-color: #86bcff;
+        color: #d6e8ff;
+        background: #213a57;
+      }
+      #chartLayout:hover {
+        background: #2a4c70;
+      }
+      .chartbox {
+        height: 400px;
+        margin: 16px 20px 0;
+      }
+      .chartnote {
+        padding: 12px 24px 20px;
+        border-top: 1px solid #304056;
+        margin-top: 12px;
+        line-height: 1.6;
+      }
+      .recordstate {
+        padding: 10px 24px;
+        background: #121e2d;
+      }
+      .tradebody {
+        padding: 20px 24px 24px;
+      }
+      .tradelevel {
+        margin: 16px 0;
+        padding-bottom: 16px;
+      }
+      .tradebody .note {
+        background: #1e2d40;
+      }
+      .split.chart-wide {
+        grid-template-columns: 1fr;
+      }
+      .split.chart-wide .chartbox {
+        height: 480px;
+      }
+      .split.chart-wide #tradeDetail {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 24px;
+      }
+      .split.chart-wide #tradeDetail > .eyebrow,
+      .split.chart-wide #tradeDetail > h3,
+      .split.chart-wide #tradeDetail > p,
+      .split.chart-wide #tradeDetail > .note {
+        grid-column: 1/-1;
+      }
+      .activity-heading {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        margin: 32px 0 12px;
+      }
+      .activity-heading h2 {
+        font-size: 22px;
+        letter-spacing: -0.4px;
+      }
+      .activity-heading p {
+        font-size: 14px;
+        margin: 0;
+      }
+      .stats {
+        margin: 0 0 20px;
+        gap: 0;
+        border-radius: 12px;
+        background: #141f2d;
+      }
+      .stat {
+        padding: 16px 24px;
+      }
+      .stat strong {
+        font-size: 28px;
+        line-height: 1.2;
+        margin-top: 8px;
+        font-weight: 650;
+      }
+      .stat:not(:last-child)::after {
+        top: 16px;
+        bottom: 16px;
+      }
+      .stat small {
+        display: block;
+      }
+      .history {
+        margin-top: 0;
+      }
+      .history > .panelhead {
+        display: block;
+        padding-bottom: 0;
+      }
+      .historytools {
+        margin: 16px -24px 0;
+        padding: 16px 24px;
+        justify-content: flex-start;
+        border-top: 1px solid #3e5067;
+        background: #121d2b;
+        gap: 8px;
+      }
+      .historytools label {
+        margin-right: 4px;
+      }
+      #pauseHistory {
+        margin-left: auto;
+        border-color: #7189a6;
+      }
+      #pauseHistory[aria-pressed="true"] {
+        border-color: #86bcff;
+      }
+      .historyrefreshnote {
+        padding: 12px 24px;
+      }
+      #historyStatus {
+        margin-top: 8px;
+      }
+      table {
+        white-space: normal;
+        table-layout: fixed;
+      }
+      th {
+        background: #152233;
+        color: #c0cddd;
+        font-weight: 550;
+      }
+      td,
+      th {
+        padding: 16px;
+        overflow-wrap: anywhere;
+      }
+      th:first-child {
+        width: 17%;
+      }
+      th:nth-child(2) {
+        width: 25%;
+      }
+      th:nth-child(3) {
+        width: 9%;
+      }
+      th:nth-child(4) {
+        width: 15%;
+      }
+      th:nth-child(5) {
+        width: 12%;
+      }
+      th:nth-child(6) {
+        width: 10%;
+      }
+      th:last-child {
+        width: 12%;
+      }
+      #historyRows tr:not(.selected-row):hover {
+        background: #1b2b3f;
+      }
+      .selected-row {
+        background: #213952;
+      }
+      .selected-row [data-trade] {
+        background: #2a4c70;
+        border-color: #86bcff;
+      }
+      .selected-row [data-trade]::before {
+        content: "› ";
+      }
+      .paging {
+        padding: 16px 24px;
+        background: #121c29;
+      }
+      .historyempty {
+        padding: 28px 24px;
+      }
+      footer {
+        border-top: 1px solid #3e5067;
+        padding-top: 16px;
+        margin-top: 24px;
+        max-width: 95ch;
+      }
+      .empty {
+        padding: 24px;
+      }
+      .empty p {
+        max-width: 50ch;
+        margin: 8px auto;
+      }
+      @media (min-width: 1200px) {
+        .status {
+          grid-template-columns: minmax(0, 1fr) auto minmax(460px, 1.2fr);
+          align-items: center;
+          gap: 20px;
+        }
+        .serviceRail {
+          grid-column: auto;
+          border-top: 0;
+          border-left: 1px solid #4b6079;
+          padding: 0 0 0 20px;
+        }
+      }
+      @media (max-width: 1199px) {
+        .charthead .tools {
+          width: 100%;
+        }
+      }
+      @media (max-width: 1050px) {
+        .split {
+          grid-template-columns: 1fr;
+        }
+        .chartbox {
+          height: 360px;
+        }
+        .stat {
+          padding: 16px;
+        }
+      }
+      @media (max-width: 980px) {
+        .history table {
+          table-layout: auto;
+        }
+        .history tbody tr {
+          padding: 16px 20px;
+          gap: 8px 16px;
+        }
+        .history td:first-child,
+        .history td:nth-child(2) {
+          padding-bottom: 4px;
+        }
+        .history td:last-child {
+          padding-top: 12px;
+        }
+      }
+      @media (max-width: 650px) {
+        .top {
+          padding: 12px 16px;
+          gap: 12px;
+        }
+        .top nav {
+          margin: 0;
+          width: 100%;
+          gap: 4px;
+        }
+        .top nav a {
+          padding: 10px 8px;
+        }
+        .wrap {
+          padding: 24px 16px;
+        }
+        h1 {
+          font-size: 30px;
+        }
+        .hero {
+          margin-bottom: 20px;
+        }
+        .hero > .badge {
+          margin-top: 12px;
+        }
+        .status {
+          padding: 16px;
+          gap: 12px;
+          grid-template-columns: 1fr;
+        }
+        .serviceRail {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 16px;
+        }
+        .serviceRail span {
+          padding-left: 0;
+          border: 0;
+        }
+        .diagnostictools .subline {
+          flex-basis: 100%;
+        }
+        .modes {
+          gap: 12px;
+          margin-bottom: 20px;
+        }
+        .mode {
+          padding: 16px;
+        }
+        .modehead {
+          align-items: flex-start;
+        }
+        .modehead h2 {
+          flex: 1 1 170px;
+        }
+        .panelhead {
+          padding: 16px;
+        }
+        .charthead .tools {
+          gap: 8px;
+          width: 100%;
+        }
+        #chartLayout {
+          width: 100%;
+        }
+        .quoteline {
+          gap: 8px 16px;
+        }
+        .price {
+          font-size: 32px;
+        }
+        .chartbox {
+          height: 320px;
+          margin: 12px 12px 0;
+        }
+        .split.chart-wide .chartbox {
+          height: 420px;
+        }
+        .chartnote,
+        .tradebody {
+          padding: 16px;
+        }
+        .recordstate {
+          padding: 10px 16px;
+        }
+        .recordstate.danger {
+          padding-left: 13px;
+        }
+        .split.chart-wide #tradeDetail {
+          display: block;
+        }
+        .activity-heading {
+          margin-top: 24px;
+        }
+        .stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .stat {
+          padding: 16px;
+        }
+        .stat:last-child {
+          grid-column: 1/-1;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+        .stat:last-child strong {
+          margin: 0;
+        }
+        .stat strong {
+          font-size: 26px;
+        }
+        .history > .panelhead {
+          padding: 16px 16px 0;
+        }
+        .historytools {
+          margin: 16px -16px 0;
+          padding: 16px;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 12px 8px;
+          width: auto;
+        }
+        .historytools label {
+          grid-column: 1;
+          align-self: center;
+        }
+        #outcomeFilter {
+          grid-column: 2;
+          width: 100%;
+        }
+        #pauseHistory {
+          grid-column: 1/-1;
+          margin: 0;
+          width: 100%;
+        }
+        #refreshHistory,
+        #exportHistory {
+          width: 100%;
+          padding: 8px;
+        }
+        .historyrefreshnote {
+          padding: 12px 16px;
+        }
+        .history tbody tr {
+          padding: 16px;
+        }
+        .paging,
+        .historyempty {
+          padding: 16px;
+        }
+        .paging > span {
+          flex-basis: 100%;
+        }
+        footer {
+          margin-top: 24px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  
+<style id="workspace-polish-round27">
+/* Presentation only: same service fields, freshness rules and navigation actions. */
+.status{grid-template-columns:minmax(0,1fr);min-width:0}
+.connection-summary{min-width:0}
+.connection-heading{display:grid;grid-template-columns:minmax(0,1fr) fit-content(42%);align-items:start;gap:12px;margin:0 0 6px;min-width:0}
+.connection-heading h2{font:650 16px/1.5 system-ui,sans-serif;letter-spacing:0;margin:0;min-width:0;overflow-wrap:anywhere}
+.connection-heading .badge{max-width:100%;margin:0;white-space:normal;overflow-wrap:anywhere;align-self:start}
+.status .connectiondetail{margin-top:0}
+.status .serviceRail{min-width:0}
+@media(min-width:1200px){.status{grid-template-columns:minmax(0,1fr) minmax(460px,1.2fr);gap:24px}}
+@media(max-width:760px){
+ .top nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:8px;width:100%;min-width:0;margin-left:0}
+ .top nav a{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;min-height:44px;padding:10px 8px;font-size:14px;line-height:1.45;overflow-wrap:anywhere;border:1px solid transparent;border-radius:6px}
+ .top nav a:hover{background:var(--raised);border-color:var(--line);text-decoration:none}
+ .top nav .current{border-color:var(--control);background:var(--raised)}
+ .top nav a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+}
+@media(max-width:360px){.connection-heading{grid-template-columns:minmax(0,1fr);gap:8px}.connection-heading .badge{justify-self:start}.top nav{gap:6px}.top nav a{padding:10px 3px}}
+@media(forced-colors:active){.top nav .current{border-color:CanvasText}.top nav a:focus-visible{outline-color:Highlight}}
+</style>
+
+<style id="workspace-polish-round28">
+/* Presentation only: group existing filter/actions without changing history logic. */
+.historytools{display:grid;grid-template-columns:minmax(220px,1fr) auto;align-items:center;gap:12px 24px}
+.historyfilter{display:flex;align-items:center;gap:12px;min-width:0}
+.historyfilter label{margin:0;flex-shrink:0}
+.historyfilter select{min-width:160px;max-width:100%;width:auto}
+.historyactions{display:grid;grid-template-columns:repeat(3,auto);gap:8px;min-width:0}
+.historyactions button{min-width:0;margin:0;min-height:44px;line-height:1.5}
+.historyactions #pauseHistory{margin-left:0;width:auto}
+.historyhelp{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 20px;border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:14px;line-height:1.5}
+.historyhelp span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:980px){
+ .historytools{grid-template-columns:minmax(0,1fr);gap:16px}
+ .historyfilter #outcomeFilter{width:100%;max-width:340px}
+ .historyfilter label,.historyfilter #outcomeFilter{grid-column:auto}
+ .historyactions{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .historyactions #pauseHistory{grid-column:auto;width:100%}
+ .historyactions #refreshHistory,.historyactions #exportHistory{width:100%;padding:8px 12px}
+}
+@media(max-width:650px){
+ .historyfilter{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ .historyfilter #outcomeFilter{width:100%;max-width:none}
+ .historyactions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .historyactions #pauseHistory{grid-column:1/-1}
+ .historyactions button{font-size:14px}
+}
+@media(max-width:360px){
+ .historyactions{grid-template-columns:minmax(0,1fr)}
+ .historyactions #pauseHistory{grid-column:auto}
+}
+@media(forced-colors:active){.historyhelp{border-color:CanvasText}.historyactions button[aria-pressed="true"]{border:2px solid Highlight}}
+</style>
+<style id="merge-from-our-workspace-polish-round28">
+/* Paper review presentation: values, state and actions remain unchanged. */
+.tradebody .tradelevel{margin:8px 0;padding:12px 14px;border:1px solid #43566d;border-left:3px solid #8298b2;border-radius:8px;background:#192738;align-items:center}
+.tradebody .tradelevel:nth-child(3){border-left-color:#86bcff}
+.tradebody .tradelevel:nth-child(4){border-left-color:#ff9b9e}
+.tradebody .tradelevel:nth-child(5){border-left-color:#89ddb0}
+.tradebody .tradelevel span{color:#c3d0e0}
+.tradebody .tradelevel strong{line-height:1.4}
+.tradebody .note{margin-top:16px;border:1px solid #43566d;background:#1c2b3d}
+#historyRows .selected-row{background:#1b3046}
+#historyRows .selected-row td:first-child::after{content:"Selected for review";display:block;width:fit-content;max-width:100%;margin-top:6px;padding:2px 7px;border:1px solid #6e9ed0;border-radius:4px;color:#cee4ff;background:#213f5d;font-size:14px;line-height:1.5;font-weight:600}
+#historyRows .selected-row [data-trade]{background:#294b6d}
+#historyRows tr:not(.selected-row):hover{background:#1b2b3f}
+#historyRows [data-trade]:focus-visible{outline-offset:2px}
+@media(max-width:980px){
+ .history tbody tr{gap:4px 16px}
+ .history td{padding:6px 0}
+ .history td:first-child,.history td:nth-child(2){padding-bottom:4px}
+ .history td:last-child{padding-top:8px}
+ .history td small{line-height:1.45}
+}
+@media(max-width:650px){
+ .stats .stat:nth-child(odd):not(:last-child){border-right:1px solid var(--line)}
+ .stats .stat:nth-last-child(2){border-bottom:1px solid var(--line)}
+ .tradebody .tradelevel{padding:10px 12px}
+}
+@media(max-width:380px){
+ .historyfilter label{grid-column:1/-1}
+ .historyfilter #outcomeFilter{grid-column:1/-1}
+}
+@media(forced-colors:active){
+ #historyRows .selected-row td:first-child::after{border-color:Highlight;color:CanvasText;background:Canvas}
+ .tradebody .tradelevel{border-color:CanvasText}
+}
+
+/* Read-only latest-candle disclosure. No trading or feed behavior is changed. */
+.candle-summary{border-top:1px solid var(--line);padding:0 24px 16px}
+.candle-summary > summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;color:var(--blue);font-weight:650;list-style:none;margin-bottom:8px}
+.candle-summary > summary::-webkit-details-marker{display:none}
+.candle-summary > summary::before{content:"+";display:inline-block}
+.candle-summary[open] > summary::before{content:"−"}
+.candle-summary p{margin:0 0 12px;color:var(--muted);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.candle-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+.candle-values[hidden]{display:none}
+.candle-values + p{margin-top:12px}
+.candle-values div{background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+.candle-values dt{font-size:14px;color:var(--muted)}
+.candle-values dd{margin:4px 0 0;font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.candle-summary .candle-context{color:var(--text);white-space:pre-line}
+@media(max-width:650px){.candle-summary{padding:0 16px 16px}.candle-values{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(forced-colors:active){.candle-values div{border-color:CanvasText}}
+/* Chart spacing explanation is descriptive and never an execution input. */
+.chart-spacing{margin:0 24px 16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--raised);font-size:14px;line-height:1.5}
+.chart-spacing[hidden]{display:none}
+.chart-spacing p{margin:0;color:var(--text);overflow-wrap:anywhere}
+.chart-spacing[data-issues="true"]{border-color:#d1a15e}
+.chart-spacing[data-issues="true"] p{color:#ffca79}
+.chart-spacing button{margin-top:8px;min-height:44px}
+.chart-spacing button[hidden]{display:none}
+@media(max-width:650px){.chart-spacing{margin:0 16px 16px}}
+@media(forced-colors:active){.chart-spacing{border-color:CanvasText}}
+/* Marker inspection describes the existing plot, never a broker fill. */
+
+/* Scale review is explanatory only; it does not change chart or paper settings. */
+.scale-review{margin:0 24px 16px;padding:0 12px;border:1px solid var(--line);border-radius:8px}
+.scale-review[hidden]{display:none}
+.scale-review>summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--blue);font-weight:650;list-style:none}
+.scale-review>summary::-webkit-details-marker{display:none}
+.scale-review>summary::before{content:"+"}
+.scale-review[open]>summary::before{content:"−"}
+.scale-review[open]>summary{margin-bottom:8px}
+.scale-review p{font-size:14px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere;margin:0 0 12px}
+.scale-review .scale-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.scale-review .scale-card{min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--raised)}
+.scale-review .scale-card span,.scale-review .scale-card strong{display:block;overflow-wrap:anywhere}
+.scale-review .scale-card span{font-size:14px;color:var(--muted)}
+.scale-review .scale-card strong{font-size:15px;margin-top:4px;font-variant-numeric:tabular-nums}
+.scale-review #scaleNotice{color:var(--text)}
+.scale-review #scaleNotice[data-compressed="true"]{color:#ffca79}
+@media(max-width:650px){.scale-review{margin:0 16px 16px}.scale-review .scale-cards{grid-template-columns:1fr}}
+@media(forced-colors:active){.scale-review,.scale-review .scale-card{border-color:CanvasText}}
+
+.marker-review{margin:0 24px 16px;padding:0 12px;border:1px solid var(--line);border-radius:8px}
+.marker-review[hidden]{display:none}
+.marker-review>summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--blue);font-weight:650;list-style:none}
+.marker-review>summary::-webkit-details-marker{display:none}
+.marker-review>summary::before{content:"+"}
+.marker-review[open]>summary::before{content:"−"}
+.marker-review[open]>summary{margin-bottom:8px}
+.marker-review p{font-size:14px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere;margin:0 0 12px;white-space:pre-line}
+.marker-review #markerReviewStatus{color:var(--text)}
+.marker-review #markerReviewStatus[data-unverified="true"]{color:#ffca79}
+.marker-review .marker-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.marker-review .marker-card{min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--raised)}
+.marker-review h4{margin:0 0 8px;font-size:16px}
+.marker-review .marker-card p{margin:0;color:var(--text);font-variant-numeric:tabular-nums}
+@media(max-width:650px){.marker-review{margin:0 16px 16px}.marker-review .marker-cards{grid-template-columns:1fr}}
+@media(forced-colors:active){.marker-review,.marker-review .marker-card{border-color:CanvasText}}
+/* Recent rows are an alternative, read-only view of the chart data. */
+.recent-candles{border:1px solid var(--line);border-radius:8px;padding:0 12px;margin:16px 0}
+.recent-candles>summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--blue);font-weight:650;list-style:none}
+.recent-candles>summary::-webkit-details-marker{display:none}
+.recent-candles>summary::before{content:"+"}
+.recent-candles[open]>summary::before{content:"−"}
+.recent-candles[open]>summary{margin-bottom:8px}
+.recent-candles #recentCandleStatus{white-space:pre-line;color:var(--text)}
+.recent-candles #recentCandleStatus[data-unverified="true"]{border:1px solid #d1a15e;border-radius:8px;padding:10px 12px;color:#ffca79}
+.recent-candles .candle-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.recent-candles .candle-nav[hidden]{display:none}
+.recent-candles .candle-nav button{min-height:44px}
+.recent-candles .candle-plot-status{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.recent-candles ol{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.recent-candles ol:empty{display:none}
+.recent-candles li{min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--raised);padding:12px}
+.recent-candles li[data-endpoint]{border-color:var(--blue)}
+.recent-candles .interval-endpoint{display:block;color:var(--blue);font-size:14px;font-weight:650;margin-bottom:4px}
+.recent-candles time{display:block;color:var(--text);font-weight:650;font-size:14px;line-height:1.4;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.recent-candles dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.recent-candles dt{color:var(--muted);font-size:14px}
+.recent-candles dd{margin:2px 0 0;font-weight:650;font-size:14px;line-height:1.4;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+@media(max-width:1050px){.recent-candles ol{grid-template-columns:1fr}}
+@media(max-width:480px){.recent-candles dl{grid-template-columns:repeat(2,minmax(0,1fr))}.recent-candles .candle-nav button{flex:1 1 0;min-width:0;padding:8px 6px;font-size:14px;white-space:nowrap}}
+@media(forced-colors:active){.recent-candles,.recent-candles li{border-color:CanvasText}}
+/* Closed-candle context is a view-only calculation, never an execution input. */
+.candle-analysis{border-top:1px solid var(--line);margin:20px 0 0;padding-top:20px}
+.candle-analysis h3{font-size:18px;line-height:1.3;margin:0 0 8px}
+.candle-analysis .analysis-lead{margin:0 0 16px}
+.candle-analysis .history-quality{margin:0 0 16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;color:var(--text);white-space:pre-line}
+.candle-analysis .history-quality[data-gaps="true"],.candle-analysis .history-quality[data-unverified="true"]{border-color:#d1a15e;color:#ffca79}
+.candle-analysis .review-other-spacing{min-height:44px;margin:0 0 16px;max-width:100%;white-space:normal;text-align:left}
+.candle-analysis .review-other-spacing[hidden]{display:none}
+.candle-analysis h4{font-size:16px;line-height:1.4;margin:20px 0 8px;color:var(--text)}
+.candle-analysis-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.candle-analysis-grid.candle-structure{grid-template-columns:repeat(4,minmax(0,1fr))}
+.candle-analysis-grid .analysis-caution{color:#ffca79;white-space:pre-line}
+.candle-analysis-grid .analysis-caution[hidden]{display:none}
+.candle-analysis-grid>div{min-width:0;padding:12px;background:var(--raised);border:1px solid var(--line);border-radius:8px}
+.candle-analysis-grid dt{font-size:14px;line-height:1.4;color:var(--muted)}
+.candle-analysis-grid dd{margin:4px 0 0;font-weight:650;font-size:16px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.candle-analysis-grid small{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:var(--muted)}
+.range-details,.coverage-details,.atr-details,.analysis-method{margin-top:16px;border:1px solid var(--line);border-radius:8px;padding:0 12px}
+.range-details>summary,.coverage-details>summary,.atr-details>summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--blue);font-weight:650;list-style:none}
+.range-details>summary::-webkit-details-marker,.coverage-details>summary::-webkit-details-marker,.atr-details>summary::-webkit-details-marker{display:none}
+.range-details>summary::before,.coverage-details>summary::before,.atr-details>summary::before{content:"+"}
+.range-details[open]>summary::before,.coverage-details[open]>summary::before,.atr-details[open]>summary::before{content:"−"}
+.range-details[open]>summary,.coverage-details[open]>summary,.atr-details[open]>summary{margin-bottom:8px}
+.atr-details .atr-grid{margin:0 0 12px}
+.atr-details .atr-warning{white-space:pre-line}
+@media(max-width:650px){.atr-details .atr-grid>div:last-child{grid-column:1/-1}}
+.atr-details .atr-warning[data-issues="true"]{border:1px solid #d1a15e;border-radius:8px;padding:10px 12px;color:#ffca79;white-space:pre-line}
+.range-details .range-intro{margin:0 0 12px}
+.coverage-details .coverage-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 12px}
+.coverage-grid .coverage-time{font-size:14px;line-height:1.45}
+.coverage-details #coverageSpacing[data-issues="true"]{border:1px solid #d1a15e;border-radius:8px;padding:10px 12px;color:#ffca79}
+.scope-review{border:1px solid var(--line);border-radius:8px;margin:0 0 12px;padding:0 12px}
+.scope-review>summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--blue);font-weight:650;list-style:none}
+.scope-review>summary::-webkit-details-marker{display:none}
+.scope-review>summary::before{content:"+"}.scope-review[open]>summary::before{content:"−"}
+.scope-review[open]>summary{margin-bottom:8px}
+.scope-review #scopeStatus{white-space:pre-line}
+.scope-review .scope-grid{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.scope-review .scope-card{min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--raised)}
+.scope-review .scope-card h4{font-size:15px;line-height:1.4;margin:0 0 4px}
+.scope-review .scope-card p{font-size:14px;line-height:1.45;margin:0 0 8px;color:var(--muted)}
+.scope-review .scope-counts{margin:0;padding-top:8px;border-top:1px solid var(--line);font-size:14px}
+.scope-review .scope-counts>div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.scope-review .scope-counts dt{color:var(--muted)}.scope-review .scope-counts dd{margin:0;color:var(--text);font-weight:650;font-variant-numeric:tabular-nums}
+.scope-review .scope-card .scope-latest{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);white-space:pre-line;overflow-wrap:anywhere}
+.scope-review .scope-card button{margin-top:10px;min-height:44px;max-width:100%;white-space:normal}
+.scope-review .scope-card button[hidden]{display:none}
+@media(max-width:850px){.scope-review .scope-grid{grid-template-columns:1fr}}
+@media(forced-colors:active){.scope-review,.scope-review .scope-card{border-color:CanvasText}}
+
+.spacing-events{border:1px solid var(--line);border-radius:8px;margin:0 0 12px;padding:0 12px}
+.spacing-events[hidden]{display:none}
+.spacing-events summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--blue);font-weight:650;list-style:none}
+.spacing-events summary::-webkit-details-marker{display:none}
+.spacing-events summary::before{content:"+"}
+.spacing-events[open] summary::before{content:"−"}
+.spacing-events[open] summary{margin-bottom:8px}
+.spacing-events #spacingEventIntro,.spacing-events #otherSpacingIntro,.spacing-events #windowEventsIntro{white-space:pre-line}
+.spacing-events .spacing-filter{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 12px}
+.spacing-events .spacing-filter label{font-size:14px;color:var(--text);font-weight:650}
+.spacing-events .spacing-filter select{min-height:44px;width:auto;max-width:100%}
+@media(max-width:480px){.spacing-events .spacing-filter{display:grid;grid-template-columns:minmax(0,1fr)}.spacing-events .spacing-filter select{width:100%}}
+.spacing-events ol{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.spacing-events li{min-width:0;border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--raised);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.spacing-events li strong,.spacing-events li span{display:block}
+.spacing-events li strong{color:var(--text);font-variant-numeric:tabular-nums}
+.spacing-events li span{color:var(--muted);font-variant-numeric:tabular-nums}
+.spacing-events li .spacing-change{border-top:1px solid var(--line);padding-top:8px;margin-top:8px;color:var(--text)}
+.spacing-events li .spacing-price-other{margin-top:4px;color:var(--text)}
+.spacing-events li button{min-height:44px;margin-top:12px;max-width:100%;white-space:normal;text-align:left}
+.spacing-events .spacing-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.spacing-events .spacing-nav[hidden]{display:none}
+.spacing-events .spacing-nav button{min-height:44px}
+@media(max-width:480px){.spacing-events .spacing-nav button{flex:1 1 calc(50% - 8px);min-width:0;padding:8px 6px;font-size:14px;white-space:normal}}
+.spacing-events li button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:650px){.spacing-events ol{grid-template-columns:1fr}}
+.window-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 12px}
+.window-filters .spacing-filter{margin:0;display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.window-filters .spacing-filter select{width:100%;min-width:0}
+@media(max-width:850px){.window-filters{grid-template-columns:1fr}}
+@media(max-width:480px){.window-filters select{font-size:14px}}
+@media(forced-colors:active){.spacing-events,.spacing-events li{border-color:CanvasText}}
+@media(max-width:900px){.coverage-details .coverage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.range-details .range-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 12px}
+.range-details .dispersion-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 12px}
+@media(max-width:900px){.range-details .range-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.analysis-method summary{min-height:48px;margin:0;padding:12px 0;color:var(--blue);font-size:14px;cursor:pointer}
+.analysis-method[open] summary{margin-bottom:8px}
+.analysis-method p{margin:0 0 12px}
+@media(max-width:900px){.candle-analysis-grid.candle-structure{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.candle-analysis-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.candle-analysis-grid .momentum-card{grid-column:1/-1}}
+@media(forced-colors:active){.candle-analysis-grid>div,.range-details,.coverage-details,.atr-details,.analysis-method{border-color:CanvasText}}
+/* An always-available, read-only operating guide. */
+.operating-guide{margin:0 0 24px;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-width:0}
+.operating-guide summary{cursor:pointer;min-height:48px;padding:12px 18px;display:flex;align-items:center;gap:10px;color:var(--text);font-weight:650;list-style:none}
+.operating-guide summary::-webkit-details-marker{display:none}
+.operating-guide summary::before{content:"+";color:var(--blue);font-size:20px;line-height:1}
+.operating-guide[open] summary::before{content:"−"}
+.operating-guide .guide-subtitle{color:var(--muted);font-weight:400;font-size:14px;margin-left:auto}
+.operating-guide .guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 18px 18px}
+.operating-guide .guide-item{padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--raised);min-width:0}
+.operating-guide h3{margin:0 0 6px;font-size:15px}
+.operating-guide p{margin:0;color:var(--text);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.operating-guide a{display:inline-block;margin-top:10px;min-height:44px;padding:10px 0;font-size:14px;font-weight:650}
+@media(max-width:800px){.operating-guide .guide-grid{grid-template-columns:1fr}.operating-guide .guide-subtitle{display:none}}
+@media(forced-colors:active){.operating-guide,.operating-guide .guide-item{border-color:CanvasText}}
+
+/* Round 69: presentation-only operational hierarchy; no state or execution changes. */
+.status{box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+.mode{border-radius:10px}
+.mode.paper{border-left:3px solid var(--blue)}
+.mode.demo{border-left:3px solid #d6ac68}
+.mode .mode-kicker{margin:0 0 7px;color:var(--muted);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.mode .mode-footnote{display:block;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;line-height:1.5;color:#d1dce9}
+.mode .mode-footnote strong{color:var(--text)}
+.workspace-map{margin:0 0 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.workspace-map summary{cursor:pointer;min-height:48px;padding:12px 18px;display:flex;align-items:center;gap:10px;font-weight:650;list-style:none}
+.workspace-map summary::-webkit-details-marker{display:none}
+.workspace-map summary::before{content:"+";color:var(--blue);font-size:20px;line-height:1}
+.workspace-map[open] summary::before{content:"−"}
+.workspace-map .map-subtitle{margin-left:auto;color:var(--muted);font-size:14px;font-weight:400}
+.workspace-map .map-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;padding:0 18px 16px}
+.workspace-map .map-entry{min-width:0;border-top:1px solid var(--line);padding-top:8px}
+.workspace-map .map-entry a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:650}
+.workspace-map .map-entry p{margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--muted)}
+@media(max-width:650px){.workspace-map .map-grid{grid-template-columns:1fr}.workspace-map .map-subtitle{display:none}}
+@media(forced-colors:active){.workspace-map,.workspace-map .map-entry,.mode .mode-footnote{border-color:CanvasText}}
+</style>
+</head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="brandmark" aria-hidden="true">B</span>BTCUSD
+        <small>Trading workspace · 3.9.102</small>
+      </div>
+      <nav aria-label="Workspace">
+        <a class="current" href="/workspace" aria-current="page">Workspace</a
+        ><a href="#history">Paper history</a><a href="/terminal">Chart studio</a
+        ><a href="/">Advanced analysis</a><a href="/radar">Opportunity radar</a>
+      <a href="/backtest">Research</a>
+      </nav>
+    </header>
+    <a class="skip-link" href="#market">Skip to market chart</a>
+    <main class="wrap">
+      <section class="hero">
+        <div>
+          <div class="eyebrow">LOCAL SIMULATION / GUARDED DEMO</div>
+          <h1>Market workspace</h1>
+          <p>Fresh analysis when available. Retained charts when it is not.</p>
+        </div>
+        <span class="badge" id="version">Local workspace</span>
+      </section>
+      <section class="status" id="statusPanel" aria-live="polite">
+        <div class="connection-summary">
+          <div class="connection-heading"><h2 id="connectionTitle">Waiting for the app service</h2><span class="badge warn" id="freshness">No current data</span></div>
+          <p id="connectionDetail" class="connectiondetail">
+            No current connection has been verified. Previously saved charts
+            will load when available.
+          </p>
+          <p id="cacheStorage" class="danger" hidden></p>
+          <p id="network" class="danger">
+            App service unavailable. Last display retained; connection status
+            cannot be verified.
+          </p>
+        </div>
+
+        <div class="serviceRail" aria-label="Independent service health">
+          <span>App service<strong id="healthApp">Verifying</strong></span
+          ><span>MT5 transport<strong id="healthMT5">Verifying</strong></span
+          ><span>Analysis<strong id="healthAnalysis">Waiting</strong></span
+          ><span
+            >Saved history<strong id="healthHistory">Checking</strong></span
+          >
+        </div>
+      </section>
+      <section class="diagnostics" aria-label="Read-only connection details">
+        <div class="diagnostictools">
+          <button
+            id="toggleDiagnostics"
+            aria-expanded="false"
+            aria-controls="diagnosticPanel"
+          >
+            Connection details
+          </button>
+          <span class="subline">Read-only status · no broker actions</span>
+        </div>
+        <div id="diagnosticPanel" class="panel diagnosticpanel" hidden>
+          <div class="panelhead">
+            <div>
+              <h2>Connection &amp; data details</h2>
+              <p class="subline">
+                Use this snapshot when reporting a connection problem. Account
+                identifiers, credentials and raw logs are excluded.
+              </p>
+            </div>
+            <button id="copyDiagnostics">Copy status report</button>
+          </div>
+          <div class="diagnosticbody">
+            <label for="diagnosticReport"
+              >Current read-only status report</label
+            >
+            <textarea
+              id="diagnosticReport"
+              readonly
+              spellcheck="false"
+              aria-describedby="diagnosticHint"
+            ></textarea>
+            <p id="diagnosticHint" class="subline">
+              Updates while not selected. A verified history read is not a fresh
+              market quote; native Status/Stop and MT5 remain authoritative.
+            </p>
+            <p id="diagnosticCopyStatus" class="subline" role="status"></p>
+          </div>
+        </div>
+      </section>
+      <section class="modes" aria-label="Separate trading modes">
+        <article class="mode paper">
+          <p class="mode-kicker">Local simulation</p>
+          <div class="modehead">
+            <h2>Automatic paper trader</h2>
+            <span class="badge" id="paperService">Starting</span>
+          </div>
+          <p id="paperMessage">
+            Starts with the app. Uses qualified fresh signals, records simulated
+            entries and outcomes in local files. It never sends an MT5 order.
+          </p>
+          <small>1R model · spread included · no real money</small>
+        </article>
+        <article class="mode demo">
+          <p class="mode-kicker">Broker demo account</p>
+          <div class="modehead">
+            <h2>MT5 demo execution</h2>
+            <span class="badge" id="demoStatus">Not configured</span>
+          </div>
+          <p id="demoMessage">
+            Use the native MT5 Demo Trader menu to review risk and lots, start
+            or stop. This mode always starts disarmed.
+          </p>
+          <small class="mode-footnote"><strong>Stop new entries</strong> from the MT5 Demo Trader menu. Existing positions remain open in MT5. REAL accounts remain blocked.</small>
+        </article>
+      </section>
+      <details class="workspace-map" id="workspaceMap">
+        <summary>Where to go <span class="map-subtitle">A quick guide to the workspace</span></summary>
+        <div class="map-grid">
+          <div class="map-entry"><a href="#market">Market chart</a><p>View the current or retained chart and selected paper trade.</p></div>
+          <div class="map-entry"><a href="#history">Paper history</a><p>Review saved simulations; these are not broker fills.</p></div>
+          <div class="map-entry"><a href="/terminal">Chart studio</a><p>Inspect candles, indicators, drawings and local alerts.</p></div>
+          <div class="map-entry"><a href="/radar">Opportunity radar</a><p>Review staged setups; rankings are not win probabilities.</p></div>
+          <div class="map-entry"><a href="/">Advanced analysis</a><p>Explore detailed market analysis and context.</p></div>
+          <div class="map-entry"><a href="/backtest">Research</a><p>Explore historical analysis and its assumptions.</p></div>
+        </div>
+      </details>
+      <details class="operating-guide" id="operatingGuide">
+        <summary>Safety &amp; data guide <span class="guide-subtitle">Read-only · no trading controls</span></summary>
+        <div class="guide-grid">
+          <section class="guide-item">
+            <h3>1 · Check freshness</h3>
+            <p>Cached charts are view-only. Confirm the connection and the candle timestamp; a visible chart is not permission to trade.</p>
+            <a href="#market">Go to chart</a>
+          </section>
+          <section class="guide-item">
+            <h3>2 · Understand the modes</h3>
+            <p>Paper outcomes are sampled simulations, not broker fills. Demo orders need a reviewed account and a manually maintained news calendar.</p>
+            <a href="#history">Go to paper history</a>
+          </section>
+          <section class="guide-item">
+            <h3>3 · Know how to stop</h3>
+            <p>Use MT5 Demo Trader → STOP new entries. Stop does not close existing positions. Check orders and positions in MT5 independently.</p>
+          </section>
+        </div>
+      </details>
+      <div
+        class="split"
+        id="market"
+        tabindex="-1"
+        aria-label="Market chart and selected paper trade"
+      >
+        <section class="panel" aria-label="Market chart">
+          <div class="panelhead charthead">
+            <div class="quoteblock">
+              <div class="quoteline">
+                <h2 id="symbol">BTCUSD</h2>
+                <div class="price" id="price">—</div>
+              </div>
+              <div class="subline" id="quoteAge">No quote yet</div>
+            </div>
+            <div class="tools">
+              <label for="tf" class="label">Chart</label
+              ><select id="tf" aria-label="Chart timeframe">
+                <option>M1</option>
+                <option>M5</option>
+                <option selected>M15</option>
+                <option>M30</option>
+                <option>H1</option>
+                <option>H4</option>
+                <option>D1</option>
+                <option>W1</option></select
+              ><span class="badge" id="chartStatus">Closed candles</span>
+              <button
+                id="chartLayout"
+                aria-expanded="false"
+                aria-controls="market"
+                aria-describedby="chartLayoutHint"
+              >
+                Widen chart
+              </button>
+            </div>
+          </div>
+          <div class="chartbox">
+            <canvas
+              id="chart"
+              role="img"
+              aria-label="BTCUSD closed candlestick chart with optional paper entry, stop and target levels"
+              aria-describedby="chartSpacingText"
+            ></canvas>
+            <div class="empty" id="emptyChart">
+              <b>Your chart will appear here</b>
+              <p>
+                Waiting for a complete MT5 scan. No prices or results are
+                invented.
+              </p>
+            </div>
+          </div>
+          <span id="chartLayoutHint" class="sr"
+            >Changes the review layout only. Trading and auto-refresh are
+            unchanged. Escape restores the standard layout.</span
+          >
+          <div class="chartnote" id="chartNote">
+            Last completed candles only. Paper levels are simulated, not broker
+            orders.
+          </div>
+          <div class="chart-spacing" id="chartSpacing" hidden>
+            <p id="chartSpacingText"></p>
+            <button type="button" id="inspectChartIntervals" hidden>Inspect flagged intervals</button>
+          </div>
+          <details class="scale-review" id="scaleReview" hidden>
+            <summary id="scaleSummary">Inspect chart price scale</summary>
+            <p id="scaleNotice"></p>
+            <div class="scale-cards">
+              <div class="scale-card"><span>Displayed candle range</span><strong id="scaleCandleRange"></strong></div>
+              <div class="scale-card"><span>Chart scale with padding</span><strong id="scalePlotRange"></strong></div>
+            </div>
+            <p id="scaleInputs"></p>
+            <p>Ranges are approximate and rounded to two decimals. The scale includes a 10% margin on each side of the unpadded range; for a zero range, the margin uses a fallback of 0.1% of the price or 1 price unit, whichever is greater. Padding can extend below zero; that is not an observed price. An included paper level or marker can compress candles. Check workspace and record status separately. These are simulated records, not broker orders; the chart is reference data, not a trade signal.</p>
+          </details>
+          <details class="marker-review" id="markerReview" hidden>
+            <summary>Inspect paper marker placement</summary>
+            <p id="markerReviewStatus"></p>
+            <div class="marker-cards">
+              <section class="marker-card" aria-labelledby="markerEntryTitle"><h4 id="markerEntryTitle">Entry marker (E)</h4><p id="markerEntryInfo"></p></section>
+              <section class="marker-card" aria-labelledby="markerExitTitle"><h4 id="markerExitTitle">Exit marker (X)</h4><p id="markerExitInfo"></p></section>
+            </div>
+            <p>Event times are mapped to the nearest displayed candle timestamp; an exact tie chooses the earlier candle. Marker placement is approximate and does not establish a broker fill or an intrabar execution time. Paper levels and outcomes are simulations, not account profit.</p>
+          </details>
+          <details class="candle-summary" id="latestCandle">
+            <summary>Latest closed candle · price details</summary>
+            <p class="candle-context" id="latestCandleContext">Waiting for candle data.</p>
+            <dl class="candle-values" id="latestCandleValues" hidden>
+              <div><dt>Open</dt><dd id="latestOpen">—</dd></div>
+              <div><dt>High</dt><dd id="latestHigh">—</dd></div>
+              <div><dt>Low</dt><dd id="latestLow">—</dd></div>
+              <div><dt>Close</dt><dd id="latestClose">—</dd></div>
+            </dl>
+            <p id="latestCandleHelp">Values come from the last displayed closed candle, not the current quote. Candle timestamp is shown in UTC. This is reference data, not an execution signal.</p>
+            <details class="recent-candles" id="recentCandles">
+              <summary>Review loaded closed candles</summary>
+              <p id="recentCandleStatus" tabindex="-1" aria-live="polite">Waiting for candle data.</p>
+              <div class="candle-nav" id="candleNav" hidden>
+                <button type="button" id="newerCandles" aria-controls="recentCandleList">Newer candles</button>
+                <button type="button" id="olderCandles" aria-controls="recentCandleList">Older candles</button>
+              </div>
+              <ol id="recentCandleList" aria-label="Loaded closed candles, newest first"></ol>
+              <div class="candle-nav" id="candleNavBottom" hidden>
+                <button type="button" id="newerCandlesBottom" aria-controls="recentCandleList">Newer candles</button>
+                <button type="button" id="olderCandlesBottom" aria-controls="recentCandleList">Older candles</button>
+              </div>
+              <p>Open, high, low and close are loaded numeric values, not the current quote. Times are UTC. The chart shows up to 90 latest candles; reviewing older candles does not change the chart.</p>
+              <p>On older pages the first candle stays anchored across refreshes while available; its position may change as new candles arrive. Snapshot status does not establish freshness. Reference only—not a trade signal.</p>
+            </details>
+            <section class="candle-analysis" id="candleAnalysis" aria-labelledby="candleAnalysisTitle" hidden>
+              <h3 id="candleAnalysisTitle">Closed-candle context</h3>
+              <p class="analysis-lead">Computed from this timeframe’s loaded closed candles. Reference only—not a trade signal. Check the candle timestamp; snapshot status does not guarantee recent candles.</p>
+              <p class="history-quality" id="analysisHistoryNote" tabindex="-1">Checking candle spacing.</p>
+              <button type="button" class="review-other-spacing" id="reviewOtherSpacing" aria-controls="otherSpacing" hidden>Review other timing deviations</button>
+              <h4>Latest candle</h4>
+              <dl class="candle-analysis-grid candle-structure">
+                <div><dt>Full range</dt><dd id="analysisRange">—</dd><small>High minus low</small></div>
+                <div><dt>Real body</dt><dd id="analysisBody">—</dd><small id="analysisDirection">—</small></div>
+                <div><dt>Upper wick</dt><dd id="analysisUpper">—</dd><small>High to body</small></div>
+                <div><dt>Lower wick</dt><dd id="analysisLower">—</dd><small>Body to low</small></div>
+              </dl>
+              <h4>History-based context</h4>
+              <dl class="candle-analysis-grid candle-history">
+                <div><dt>20-close simple average</dt><dd id="analysisSma">—</dd><small id="analysisSmaNote">Waiting for candles</small></div>
+                <div><dt>14-bar mean true range</dt><dd id="analysisTr">—</dd><small id="analysisTrNote">Waiting for candles</small></div>
+                <div class="momentum-card"><dt>RSI 14 · Wilder smoothing</dt><dd id="analysisRsi">—</dd><small id="analysisRsiNote">Waiting for candles</small><small id="analysisRsiGap" class="analysis-caution" hidden></small></div>
+              </dl>
+              <details class="coverage-details" id="candleCoverage">
+                <summary>Candle history &amp; spacing</summary>
+                <p id="coverageIntro">Selected timeframe · reference only. Candle timestamps are shown in UTC. RSI uses all loaded closes; the chart shows up to 90 candles.</p>
+                <dl class="candle-analysis-grid coverage-grid">
+                  <div><dt>Loaded</dt><dd id="coverageLoaded">—</dd><small>Closed candles</small></div>
+                  <div><dt>On chart</dt><dd id="coverageCharted">—</dd><small>Up to 90 candles</small></div>
+                  <div><dt>First loaded</dt><dd class="coverage-time" id="coverageFirst">—</dd></div>
+                  <div><dt>Latest loaded</dt><dd class="coverage-time" id="coverageLast">—</dd></div>
+                </dl>
+                <p id="coverageSpacing">Waiting for candle data.</p>
+                <details class="scope-review" id="scopeReview">
+                  <summary>Compare indicator windows</summary>
+                  <p id="scopeStatus" aria-live="polite">Waiting for candle data.</p>
+                  <ol class="scope-grid" aria-label="Spacing counts by indicator window">
+                    <li class="scope-card"><h4>Latest 15 candles</h4><p>Simple mean true range</p><p id="scope15Size">Waiting for candles</p><dl class="scope-counts"><div><dt>Long</dt><dd id="scope15Long">—</dd></div><div><dt>Very short</dt><dd id="scope15Short">—</dd></div><div><dt>Other off-nominal</dt><dd id="scope15Other">—</dd></div></dl><p class="scope-latest" id="scope15Latest" aria-live="polite"></p><button type="button" id="scope15Review" aria-controls="recentCandles" hidden>Review adjacent candles</button></li>
+                    <li class="scope-card"><h4>Latest 20 candles</h4><p>20-candle metrics</p><p id="scope20Size">Waiting for candles</p><dl class="scope-counts"><div><dt>Long</dt><dd id="scope20Long">—</dd></div><div><dt>Very short</dt><dd id="scope20Short">—</dd></div><div><dt>Other off-nominal</dt><dd id="scope20Other">—</dd></div></dl><p class="scope-latest" id="scope20Latest" aria-live="polite"></p><button type="button" id="scope20Review" aria-controls="recentCandles" hidden>Review adjacent candles</button></li>
+                    <li class="scope-card"><h4>All loaded candles</h4><p>RSI and Wilder ATR</p><p id="scopeAllSize">Waiting for candles</p><dl class="scope-counts"><div><dt>Long</dt><dd id="scopeAllLong">—</dd></div><div><dt>Very short</dt><dd id="scopeAllShort">—</dd></div><div><dt>Other off-nominal</dt><dd id="scopeAllOther">—</dd></div></dl><p class="scope-latest" id="scopeAllLatest" aria-live="polite"></p><button type="button" id="scopeAllReview" aria-controls="recentCandles" hidden>Review adjacent candles</button></li>
+                  </ol>
+                  <details class="spacing-events" id="windowEvents">
+                    <summary>Browse deviations by window</summary>
+                    <div class="window-filters">
+                      <div class="spacing-filter"><label for="windowEventsFilter">Indicator window</label>
+                        <select id="windowEventsFilter" aria-controls="windowEventsList"><option value="15">Latest 15 candles</option><option value="20">Latest 20 candles</option><option value="all">All loaded</option></select>
+                      </div>
+                      <div class="spacing-filter"><label for="windowEventsType">Deviation type</label>
+                        <select id="windowEventsType" aria-controls="windowEventsList"><option value="all">All types</option><option value="Long">Long intervals</option><option value="Very short">Very short intervals</option><option value="Other off-nominal">Other off-nominal</option></select>
+                      </div>
+                    </div>
+                    <p id="windowEventsIntro" aria-live="polite">Waiting for candle data.</p>
+                    <div class="spacing-nav" id="windowEventsNav" role="group" aria-label="Window deviations navigation" hidden>
+                      <button type="button" id="windowFirst" aria-controls="windowEventsList">Newest</button><button type="button" id="windowNewer" aria-controls="windowEventsList">Newer</button><button type="button" id="windowOlder" aria-controls="windowEventsList">Older</button><button type="button" id="windowLast" aria-controls="windowEventsList">Oldest</button>
+                    </div>
+                    <ol id="windowEventsList" aria-label="Window deviations, newest first"></ol>
+                    <div class="spacing-nav" id="windowEventsNavBottom" role="group" aria-label="Window deviations navigation" hidden>
+                      <button type="button" id="windowFirstBottom" aria-controls="windowEventsList">Newest</button><button type="button" id="windowNewerBottom" aria-controls="windowEventsList">Newer</button><button type="button" id="windowOlderBottom" aria-controls="windowEventsList">Older</button><button type="button" id="windowLastBottom" aria-controls="windowEventsList">Oldest</button>
+                    </div>
+                    <p>Adjacent timestamps only; deviations do not establish missing candles or freshness.</p>
+                    <p id="windowEventsAnchorNote" hidden>Deviations are shown newest first. On older pages the first interval stays anchored while both endpoints remain adjacent and within the selected window; otherwise the list returns to newest.</p>
+                  </details>
+                  <p>Each count compares adjacent timestamps within that window. Review adjacent candles opens the newest deviation in that window in the loaded candle list; it does not fetch data or change the chart. Partial windows show only available candles; the 15- and 20-candle indicators still need their full windows. Window length alone does not guarantee an indicator is available.</p>
+                  <p>Long is over 1.5× nominal; very short is under 0.5×; other off-nominal differs from nominal within those bounds, including the boundaries. These counts are not missing-candle counts, a feed audit or a trade signal. Zero does not establish freshness or completeness.</p>
+                </details>
+                <details class="spacing-events" id="spacingEvents" hidden>
+                  <summary>Inspect flagged intervals</summary>
+                  <div class="spacing-filter">
+                    <label for="spacingFilter">Filter intervals</label>
+                    <select id="spacingFilter" aria-controls="spacingEventList">
+                      <option value="all">All types</option>
+                      <option value="Long">Long intervals</option>
+                      <option value="Very short">Very short intervals</option>
+                    </select>
+                  </div>
+                  <p id="spacingEventIntro" aria-live="polite"></p>
+                  <div class="spacing-nav" id="spacingNav" role="group" aria-label="Flagged interval navigation" hidden>
+                    <button type="button" id="firstIntervals" aria-controls="spacingEventList">Newest</button>
+                    <button type="button" id="newerIntervals" aria-controls="spacingEventList">Newer</button>
+                    <button type="button" id="olderIntervals" aria-controls="spacingEventList">Older</button>
+                    <button type="button" id="lastIntervals" aria-controls="spacingEventList">Oldest</button>
+                  </div>
+                  <ol id="spacingEventList" aria-label="Flagged candle intervals, newest first"></ol>
+                  <div class="spacing-nav" id="spacingNavBottom" role="group" aria-label="Flagged interval navigation" hidden>
+                    <button type="button" id="firstIntervalsBottom" aria-controls="spacingEventList">Newest</button>
+                    <button type="button" id="newerIntervalsBottom" aria-controls="spacingEventList">Newer</button>
+                    <button type="button" id="olderIntervalsBottom" aria-controls="spacingEventList">Older</button>
+                    <button type="button" id="lastIntervalsBottom" aria-controls="spacingEventList">Oldest</button>
+                  </div>
+                  <p>On older pages the first interval stays anchored while both adjacent candles remain flagged and loaded; its position may change as new data arrives.</p>
+                  <p>Difference is observed elapsed time minus the nominal timeframe, calculated from adjacent candle timestamps; it is not a missing-candle count. Close-to-close change compares the later close with the earlier close, rounded to two decimals. It includes the later candle and does not measure intrabar movement, prove a price gap or predict direction.</p>
+                  <p>Open vs previous close compares the later open with the earlier close. Later open-to-close compares the later close with its open. These percentages use different bases and do not simply add. OHLC values do not show tick-by-tick movement or establish an executable price gap.</p>
+                  <p>Use Review adjacent candles to inspect both endpoints in the loaded history; this does not change the chart or fetch data. Times are adjacent candle timestamps, not proof of missing candles. Intervals can reflect market closures or feed irregularities; this is not a feed audit or a trade signal.</p>
+                </details>
+                <details class="spacing-events" id="otherSpacing">
+                  <summary id="otherSpacingSummary">Other timing deviations</summary>
+                  <p id="otherSpacingIntro" aria-live="polite">Waiting for candle data.</p>
+                  <div class="spacing-nav" id="otherSpacingNav" role="group" aria-label="Other timing deviation navigation" hidden>
+                    <button type="button" id="otherFirst" aria-controls="otherSpacingList">Newest</button>
+                    <button type="button" id="otherNewer" aria-controls="otherSpacingList">Newer</button>
+                    <button type="button" id="otherOlder" aria-controls="otherSpacingList">Older</button>
+                    <button type="button" id="otherLast" aria-controls="otherSpacingList">Oldest</button>
+                  </div>
+                  <ol id="otherSpacingList" aria-label="Other timing deviations, newest first"></ol>
+                  <div class="spacing-nav" id="otherSpacingNavBottom" role="group" aria-label="Other timing deviation navigation" hidden>
+                    <button type="button" id="otherFirstBottom" aria-controls="otherSpacingList">Newest</button>
+                    <button type="button" id="otherNewerBottom" aria-controls="otherSpacingList">Newer</button>
+                    <button type="button" id="otherOlderBottom" aria-controls="otherSpacingList">Older</button>
+                    <button type="button" id="otherLastBottom" aria-controls="otherSpacingList">Oldest</button>
+                  </div>
+                  <p id="otherSpacingAnchorNote" hidden>On older pages the first interval stays anchored while its adjacent candles remain loaded and eligible; its position may change as new data arrives.</p>
+                  <p>These intervals differ from the nominal timeframe but are not in the long or very short categories. Exactly 0.5× and 1.5× are included here. Difference is elapsed time minus nominal, not a missing-candle count.</p>
+                  <p>Adjacent timestamps do not prove a feed defect or missing candles; session schedules and feed conventions may matter. The review uses loaded candles only, does not fetch data or change the chart, and is not a trade signal.</p>
+                </details>
+                <p>Long means over 1.5× the nominal timeframe; very short means under 0.5×. These are heuristics, not a feed audit. Normal market closures can produce long intervals. Other irregularities can still occur; spacing does not establish freshness or completeness.</p>
+              </details>
+              <details class="atr-details" id="atrDetails">
+                <summary>True range &amp; Wilder ATR 14</summary>
+                <p>Descriptive volatility context, not a trade signal. Both values use closed candles in the selected timeframe; gaps and history length can affect them.</p>
+                <p class="atr-warning" id="atrQuality">Waiting for candle data.</p>
+                <dl class="candle-analysis-grid atr-grid">
+                  <div><dt>Wilder ATR 14</dt><dd id="atrWilder">—</dd><small id="atrWilderNote">Waiting for candles</small></div>
+                  <div><dt>ATR / latest close</dt><dd id="atrPercent">—</dd><small id="atrPercentNote">Waiting for candles</small></div>
+                  <div><dt>14-bar mean true range</dt><dd id="atrSimple">—</dd><small id="atrSimpleNote">Waiting for candles</small></div>
+                </dl>
+                <p>True range is the largest of high − low, |high − previous close| and |low − previous close|. Wilder ATR starts with the mean of the first 14 true ranges, then updates as (previous ATR × 13 + current true range) / 14. It needs at least 15 loaded candles and uses the whole loaded history. Other platforms may use different seeds or more history.</p>
+                <p>ATR / latest close is the Wilder ATR divided by the latest closed price, expressed as a percentage. The simple mean uses only the latest 14 true ranges. Neither value predicts direction, guarantees risk or measures annualized volatility; cached data is view only.</p>
+              </details>
+              <details class="range-details" id="rangeDetails">
+                <summary>20-candle range &amp; movement</summary>
+                <p class="range-intro">Reference only · includes the latest closed candle. Irregular candle spacing can affect these values; this is not a breakout or trade signal.</p>
+                <dl class="candle-analysis-grid range-grid">
+                  <div><dt>Window high</dt><dd id="rangeWindowHigh">—</dd><small id="rangeWindowHighNote">Waiting for candles</small></div>
+                  <div><dt>Window low</dt><dd id="rangeWindowLow">—</dd><small id="rangeWindowLowNote">Waiting for candles</small></div>
+                  <div><dt>Close in range</dt><dd id="rangeClosePosition">—</dd><small id="rangeClosePositionNote">Waiting for candles</small></div>
+                  <div><dt>Close change</dt><dd id="rangeCloseChange">—</dd><small id="rangeCloseChangeNote">Waiting for candles</small></div>
+                  <div><dt>Close vs 20-close mean</dt><dd id="rangeVsMean">—</dd><small id="rangeVsMeanNote">Waiting for candles</small></div>
+                  <div><dt>Average absolute close move</dt><dd id="rangeMeanStep">—</dd><small id="rangeMeanStepNote">Waiting for candles</small></div>
+                </dl>
+                <h4>20-close dispersion</h4>
+                <dl class="candle-analysis-grid dispersion-grid">
+                  <div><dt>Close standard deviation</dt><dd id="dispersionSd">—</dd><small id="dispersionSdNote">Waiting for candles</small></div>
+                  <div><dt>Latest close z-score</dt><dd id="dispersionZ">—</dd><small id="dispersionZNote">Waiting for candles</small></div>
+                </dl>
+                <p>Population standard deviation describes the spread of the 20 closes around their mean, in price units; it divides by 20, not 19. Z-score is (latest close − mean) / standard deviation. Values are rounded to two decimals. A zero spread makes the z-score undefined. Neither measure assumes a normal distribution, forecasts price, or signals a trade.</p>
+                <p>Uses the latest 20 closed candles of the selected timeframe. Close position is measured from the window low (0%) to its high (100%). Close change compares the first and last closes: 19 candle-to-candle intervals, not a 20-period return.</p>
+                <p>Close vs mean is the percentage distance from the 20-close simple average. Average absolute close move is the mean of the absolute percentage changes over those 19 intervals; it is not annualized volatility or ATR.</p>
+              </details>
+              <details class="analysis-method">
+                <summary>How these values are calculated</summary>
+                <p>Price-unit values are rounded to two decimals; a nonzero value below 0.005 is shown as &lt;0.01. Percentages are rounded separately. Candle body and wicks describe the latest closed bar only.</p>
+                <p>The simple average is the mean of the last 20 closes. True range is the largest of high − low, |high − previous close| and |low − previous close|. The 14-bar value is a simple mean of the latest 14 true ranges and needs 15 candles. It is not Wilder-smoothed ATR and may differ from indicators elsewhere in the app.</p>
+                <p>RSI 14 uses the first 14 close-to-close changes in the loaded timeframe to seed average gain and loss, then Wilder smoothing for subsequent changes. It needs at least 15 closes. A flat sequence yields 50; no losses with gains yields 100; no gains with losses yields 0. The value uses all loaded closes, not only the last 14, and can differ from feed or other RSI calculations because of history length and initialization. RSI is a 0–100 description, not a standalone trading signal.</p>
+                <p>Spacing notes check adjacent timestamps within up to the latest 20 candles. RSI and Wilder ATR notes cover all loaded candles; the simple true-range mean uses only the latest 15 candles. Long and very short intervals are over 1.5× or under 0.5× nominal; other off-nominal intervals differ from nominal within those boundaries, including the boundaries. Sequence-based calculations are not adjusted for elapsed time. Deviations can reflect session schedules, feed conventions or data issues; they do not prove missing data or freshness. Warnings do not remove bars or invent replacements.</p>
+                <p>Insufficient candles stay unavailable. Cached or unverified values are for reference only. These descriptions do not forecast price, assess profitability or affect alerts, paper trading or MT5 execution.</p>
+              </details>
+            </section>
+          </details>
+        </section>
+        <aside class="panel">
+          <div class="panelhead">
+            <h2>Paper trade detail</h2>
+            <span class="badge" id="detailBadge">Local only</span>
+          </div>
+          <div class="recordstate" id="detailVerification" role="status">
+            Saved record · checking
+          </div>
+          <div class="tradebody" id="tradeDetail">
+            <p>
+              No paper trade recorded yet. Fresh qualified signals will be
+              simulated automatically.
+            </p>
+            <div class="note">
+              Paper entries need a valid final vote, two independent evidence
+              groups, and a fresh eligible confirmation. No signal is not a
+              connection failure.
+            </div>
+          </div>
+        </aside>
+      </div>
+      <div class="activity-heading">
+        <h2>Saved paper activity</h2>
+        <p>All saved outcomes · simulated trades only</p>
+      </div>
+      <section class="stats" aria-label="Paper record">
+        <div class="stat">
+          <small>Recorded trades</small><strong id="total">—</strong>
+        </div>
+        <div class="stat">
+          <small>Open simulations</small><strong id="open">—</strong>
+        </div>
+        <div class="stat">
+          <small>Passed / wins</small><strong id="wins">—</strong>
+        </div>
+        <div class="stat">
+          <small>Failed / losses</small><strong id="losses">—</strong>
+        </div>
+        <div class="stat">
+          <small>Inconclusive</small><strong id="unknown">—</strong>
+        </div>
+      </section>
+      <section class="panel history" id="history" tabindex="-1">
+        <div class="panelhead">
+          <div>
+            <h2>Paper history</h2>
+            <div class="subline">
+              Durable local record · wins, losses and unknown outcomes kept
+              separately
+            </div>
+            <div class="subline" id="historyStatus" role="status">
+              Waiting for saved records
+            </div>
+          </div>
+          <div class="tools historytools">
+            <div class="historyfilter">
+            <label for="outcomeFilter">Outcome</label>
+            <select id="outcomeFilter">
+              <option value="ALL">All outcomes</option>
+              <option value="OPEN">Open</option>
+              <option value="WIN">Wins</option>
+              <option value="LOSS">Losses</option>
+              <option value="INCONCLUSIVE">Inconclusive</option>
+            </select>
+            </div>
+            <div class="historyactions" role="group" aria-label="History view actions" aria-describedby="historyPauseHelp historyExportHelp">
+            <button id="pauseHistory" aria-pressed="false" aria-describedby="historyPauseHelp">
+              Pause auto-refresh
+            </button>
+            <button id="refreshHistory">Refresh history</button>
+            <button id="exportHistory" aria-describedby="historyExportHelp" disabled>Save page · JSON</button>
+            </div>
+            <div class="historyhelp">
+              <span id="historyPauseHelp">Pausing affects this view only.</span>
+              <span id="historyExportHelp">JSON saves the verified page, not a full backup.</span>
+            </div>
+          </div>
+        </div>
+        <div
+          id="historyRefreshNote"
+          class="historyrefreshnote"
+          role="status"
+          hidden
+        >
+          Auto-refresh paused. Manual refresh and filters still work. Paper
+          monitoring and MT5 execution are not paused.
+        </div>
+        <div
+          class="tablewrap"
+          tabindex="0"
+          role="region"
+          aria-label="Scrollable paper trade history"
+        >
+          <table>
+            <caption class="sr">
+              Simulated paper-trade record, newest first
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Trade / opened UTC</th>
+                <th scope="col">Side / setup</th>
+                <th scope="col">Entry</th>
+                <th scope="col">Stop / target</th>
+                <th scope="col">Outcome</th>
+                <th scope="col">Return</th>
+                <th scope="col">Inspect</th>
+              </tr>
+            </thead>
+            <tbody id="historyRows"></tbody>
+          </table>
+        </div>
+        <div id="historyEmpty" class="historyempty">
+          <h3>Waiting for history</h3>
+          <p>No history has been loaded yet.</p>
+        </div>
+        <div class="paging">
+          <span id="pageLabel"
+            >History is saved in
+            application/engine/data/paper-auto.sqlite3</span
+          >
+          <div class="tools">
+            <button id="previous" disabled>Previous</button
+            ><button id="next" disabled>Next</button>
+          </div>
+        </div>
+      </section>
+      <footer>
+        <p id="modelNote">
+          Simulation is sampled, not a tick-by-tick fill guarantee. A quote gap
+          over 30 seconds makes an open paper trade inconclusive on the next
+          valid quote. Unknown outcomes never count as wins or losses.
+        </p>
+        <p>
+          No fees, swaps or liquidity model. These are simulated R returns, not
+          account P&amp;L or profitability evidence. During stale data, charts
+          are reference-only and new entries are paused.
+        </p>
+      </footer>
+    </main>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id),
+        esc = (v) =>
+          String(v ?? "").replace(
+            /[&<>"']/g,
+            (c) =>
+              ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              })[c],
+          ),
+        num = (v) => typeof v === "number" && Number.isFinite(v),
+        fmt = (v) =>
+          num(v)
+            ? v.toLocaleString(undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })
+            : "—";
+      let display = null,
+        serverState = null,
+        receipt = 0,
+        historyData = null,
+        selected = null,
+        offset = 0,
+        busy = false,
+        historyBusy = false,
+        offline = true,
+        workspaceReadProblem = "read",
+        demoBusy = false,
+        demoReceipt = null,
+        historyReceipt = 0,
+        historyError = "";
+      let activeOutcome = "ALL";
+      let historyPaused = false,
+        historyRefreshEpoch = 0;
+      let renderedHistoryMarkup = null;
+      const pageSize = 20;
+      const matchedTotal = (data) => data.matched_total ?? data.total;
+      function historyVerified() {
+        return Boolean(
+          historyData &&
+          historyReceipt &&
+          !historyError &&
+          !historyBusy &&
+          performance.now() - historyReceipt <= 15000,
+        );
+      }
+      function exportHistoryPage() {
+        if (!historyVerified() || !historyData.trades.length) return;
+        // Explicit allowlist: do not export broker identity/context or raw events.
+        const keys = [
+          "id",
+          "symbol",
+          "side",
+          "timeframe",
+          "pattern",
+          "opened_utc",
+          "entry",
+          "sl",
+          "tp",
+          "status",
+          "last_quote_utc",
+          "current_price",
+          "closed_utc",
+          "exit_price",
+          "pnl_r",
+          "reason",
+        ];
+        const payload = {
+          format: "BTCUSD paper history page",
+          schema_version: 1,
+          app_version: "3.9.102-btc",
+          exported_utc: new Date().toISOString(),
+          scope:
+            "One displayed page, not a full database backup or broker record",
+          outcome: activeOutcome,
+          offset,
+          limit: pageSize,
+          matched_total: matchedTotal(historyData),
+          global_total: historyData.total,
+          global_counts: historyData.counts,
+          model:
+            "Quote-sampled simulation; not account P&L or profitability evidence",
+          trades: historyData.trades.map((t) =>
+            Object.fromEntries(
+              keys.filter((k) => k in t).map((k) => [k, t[k]]),
+            ),
+          ),
+        };
+        const url = URL.createObjectURL(
+          new Blob([JSON.stringify(payload, null, 2) + "\n"], {
+            type: "application/json",
+          }),
+        );
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "BTCUSD-paper-history-page.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      async function getJSON(url) {
+        const c = new AbortController(),
+          t = setTimeout(() => c.abort(), 7000);
+        try {
+          const r = await fetch(url, { cache: "no-store", signal: c.signal });
+          if (!r.ok) throw Error("HTTP " + r.status);
+          return await r.json();
+        } finally {
+          clearTimeout(t);
+        }
+      }
+      function isCurrent() {
+        if (
+          workspaceUnverified() ||
+          !serverState ||
+          serverState.display_only !== false
+        )
+          return false;
+        const gate = serverState.publication_gate,
+          elapsed = (performance.now() - receipt) / 1000,
+          age = (Date.now() - Date.parse(display?.quote_time_utc)) / 1000;
+        return (
+          gate?.ready === true &&
+          num(gate.age_seconds) &&
+          gate.age_seconds + elapsed <= 24 &&
+          num(age) &&
+          age >= -2 &&
+          age <= 30 &&
+          elapsed <= 24
+        );
+      }
+      const supportedFrames = [
+        "M1",
+        "M5",
+        "M15",
+        "M30",
+        "H1",
+        "H4",
+        "D1",
+        "W1",
+      ];
+      function explicitTime(value) {
+        return (
+          typeof value === "string" &&
+          /(?:Z|[+-]\d{2}:\d{2})$/i.test(value) &&
+          Number.isFinite(Date.parse(value))
+        );
+      }
+      function workspaceUnverified() {
+        return offline || performance.now() - receipt > 10000;
+      }
+      function recordVerification() {
+        const unverified =
+          Boolean(historyError) ||
+          !historyReceipt ||
+          performance.now() - historyReceipt > 15000;
+        $("detailVerification").textContent = !selected
+          ? "Saved record · no selection"
+          : unverified
+            ? "Saved record · unverified; retained for reference"
+            : "Saved record · read verified; not a live fill";
+        $("detailVerification").classList.toggle(
+          "danger",
+          unverified && Boolean(selected),
+        );
+      }
+      function validateTrade(t) {
+        if (
+          !t ||
+          !Number.isSafeInteger(t.id) ||
+          t.id < 1 ||
+          !["OPEN", "WIN", "LOSS", "INCONCLUSIVE"].includes(t.status) ||
+          !["BUY", "SELL"].includes(t.side)
+        )
+          throw Error("Invalid saved trade");
+        if (
+          !["symbol", "timeframe", "pattern", "reason", "opened_utc"].every(
+            (k) => typeof t[k] === "string",
+          ) ||
+          !t.symbol ||
+          !explicitTime(t.opened_utc) ||
+          !supportedFrames.includes(t.timeframe)
+        )
+          throw Error("Invalid trade metadata");
+        if (
+          !["entry", "sl", "tp"].every((k) => num(t[k]) && t[k] > 0) ||
+          !(t.side === "BUY"
+            ? t.sl < t.entry && t.entry < t.tp
+            : t.tp < t.entry && t.entry < t.sl)
+        )
+          throw Error("Invalid trade geometry");
+        if (
+          ["OPEN", "INCONCLUSIVE"].includes(t.status)
+            ? t.pnl_r != null
+            : !num(t.pnl_r) ||
+              (t.status === "WIN" ? t.pnl_r <= 0 : t.pnl_r >= 0)
+        )
+          throw Error("Invalid trade outcome/return");
+        if (
+          t.closed_utc != null &&
+          (!explicitTime(t.closed_utc) ||
+            Date.parse(t.closed_utc) < Date.parse(t.opened_utc))
+        )
+          throw Error("Invalid trade close time");
+      }
+      function validateHistory(data) {
+        if (
+          !data ||
+          !Array.isArray(data.trades) ||
+          !Number.isSafeInteger(data.total) ||
+          data.total < 0 ||
+          data.trades.length > pageSize
+        )
+          throw Error("Invalid paper history");
+        const counts = data.counts || {};
+        let sum = 0;
+        for (const [key, value] of Object.entries(counts)) {
+          if (
+            !["OPEN", "WIN", "LOSS", "INCONCLUSIVE"].includes(key) ||
+            !Number.isSafeInteger(value) ||
+            value < 0
+          )
+            throw Error("Invalid history totals");
+          sum += value;
+        }
+        if (sum !== data.total) throw Error("History totals disagree");
+        data.trades.forEach(validateTrade);
+        if (new Set(data.trades.map((t) => t.id)).size !== data.trades.length)
+          throw Error("Duplicate trade rows");
+        if (data.selected_trade != null) validateTrade(data.selected_trade);
+      }
+      function validateWorkspace(data) {
+        if (
+          !data ||
+          typeof data.connection?.transport_connected !== "boolean" ||
+          typeof data.display_only !== "boolean" ||
+          typeof data.paper?.running !== "boolean"
+        )
+          throw Error("Malformed workspace status");
+        const transport = data.connection;
+        if (
+          transport.transport_state != null &&
+          (!["CONNECTED", "DISCONNECTED", "UNKNOWN"].includes(
+            transport.transport_state,
+          ) ||
+            (transport.transport_state === "CONNECTED") !==
+              transport.transport_connected)
+        )
+          throw Error("Inconsistent transport observation");
+        const d = data.display;
+        if (d == null) {
+          if (data.display_only !== true) throw Error("Fresh display missing");
+          return;
+        }
+        if (
+          d.display_only !== true ||
+          typeof d.symbol !== "string" ||
+          !d.symbol ||
+          !num(d.price) ||
+          d.price <= 0 ||
+          !explicitTime(d.quote_time_utc) ||
+          !d.candles ||
+          Array.isArray(d.candles) ||
+          typeof d.candles !== "object"
+        )
+          throw Error("Malformed display cache");
+        for (const [tf, rows] of Object.entries(d.candles)) {
+          if (
+            !["M1", "M5", "M15", "M30", "H1", "H4", "D1", "W1"].includes(tf) ||
+            !Array.isArray(rows) ||
+            rows.length > 1000 ||
+            validRows(rows).length !== rows.length
+          )
+            throw Error("Malformed cached candles");
+        }
+        if (
+          data.display_only === false &&
+          (data.publication_gate?.ready !== true ||
+            !num(data.publication_gate.age_seconds))
+        )
+          throw Error("Invalid current publication");
+      }
+      function updateSelection() {
+        document
+          .querySelectorAll("#historyRows [data-trade]")
+          .forEach((button) => {
+            const active = String(selected?.id) === button.dataset.trade;
+            button.setAttribute("aria-pressed", String(active));
+            button.closest("tr").classList.toggle("selected-row", active);
+          });
+      }
+      function updateDiagnostics() {
+        if (
+          $("diagnosticPanel").hidden ||
+          document.activeElement === $("diagnosticReport")
+        )
+          return;
+        const age = (value) =>
+          value > 0
+            ? Math.max(0, Math.floor((performance.now() - value) / 1000)) + "s"
+            : "No successful read";
+        // Deliberate allowlist. Never serialize serverState, account, diag, raw
+        // errors, URLs, tokens, broker orders or filesystem paths into a report.
+        const fields = {
+          "BTCUSD workspace": "3.9.102-btc",
+          "Snapshot UTC": new Date().toISOString(),
+          "App service": $("healthApp").textContent,
+          "MT5 transport": $("healthMT5").textContent,
+          Analysis: $("healthAnalysis").textContent,
+          "Saved history": $("healthHistory").textContent,
+          "Workspace receipt age": age(receipt),
+          "History receipt age": age(historyReceipt),
+          "History auto-refresh": historyPaused
+            ? "Paused; manual reads available"
+            : "Active",
+          "Quote timestamp": explicitTime(display?.quote_time_utc)
+            ? display.quote_time_utc
+            : "Unavailable",
+          "Chart timeframe": $("tf").value,
+          "Paper worker": $("paperService").textContent,
+          "Native execution badge": $("demoStatus").textContent,
+          "Chart cache warning": $("cacheStorage").hidden
+            ? "No reported warning"
+            : "Warning reported; review on-screen message",
+          "History read fault": historyError
+            ? "Reported; previous records may be retained"
+            : "No reported fault",
+          "Trading boundary":
+            "Paper simulation / manually armed DEMO only; no broker action from this report",
+        };
+        const report = $("diagnosticReport");
+        report.value = Object.entries(fields)
+          .map(([key, value]) => key + ": " + value)
+          .join("\n");
+        // Fit wrapped status text without clipping the final safety line.
+        // Keep a bounded scrollable report for unusually long status labels.
+        report.style.height = "auto";
+        report.style.height = Math.min(1200, report.scrollHeight + 2) + "px";
+      }
+      async function copyDiagnostics() {
+        updateDiagnostics();
+        const report = $("diagnosticReport");
+        try {
+          if (!navigator.clipboard?.writeText)
+            throw Error("Clipboard unavailable");
+          await navigator.clipboard.writeText(report.value);
+          $("diagnosticCopyStatus").textContent =
+            "Status report copied. Review it before sharing.";
+        } catch {
+          report.focus();
+          report.select();
+          $("diagnosticCopyStatus").textContent =
+            "Automatic copy unavailable. Report selected: press Ctrl+C (or Command+C) to copy.";
+        }
+      }
+      // Avoid replacing unchanged live-region text on every one-second poll.
+      function setStableText(id, value) {
+        const node = $(id);
+        if (node.textContent !== value) node.textContent = value;
+      }
+      // Descriptive, read-only arithmetic. The feed and execution engine do not use it.
+      function workspaceRsi14(rows) {
+        const period = 14;
+        if (rows.length < period + 1) return null;
+        let gain = 0, loss = 0;
+        for (let i = 1; i <= period; i++) {
+          const change = rows[i].c - rows[i - 1].c;
+          gain += Math.max(0, change) / period;
+          loss += Math.max(0, -change) / period;
+        }
+        for (let i = period + 1; i < rows.length; i++) {
+          const change = rows[i].c - rows[i - 1].c;
+          gain = gain * ((period - 1) / period) + Math.max(0, change) / period;
+          loss = loss * ((period - 1) / period) + Math.max(0, -change) / period;
+        }
+        if (!num(gain) || !num(loss)) return null;
+        if (gain === 0 && loss === 0) return 50;
+        if (loss === 0) return 100;
+        if (gain === 0) return 0;
+        const result = 100 - 100 / (1 + gain / loss);
+        return num(result) ? Math.max(0, Math.min(100, result)) : null;
+      }
+      // Display-only Wilder ATR. Seed from the first 14 previous-close true
+      // ranges, then use every remaining loaded closed bar. Never used to trade.
+      function workspaceAtr14(rows) {
+        const period = 14;
+        if (rows.length < period + 1) return null;
+        let atr = 0, anyPositive = false;
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i], previous = rows[i - 1].c;
+          const tr = Math.max(r.h - r.l, Math.abs(r.h - previous), Math.abs(r.l - previous));
+          if (!num(tr) || tr < 0) return null;
+          if (i <= period) { atr += tr / period; anyPositive ||= tr > 0; }
+          else { atr = atr * (13 / 14) + tr / 14; anyPositive ||= tr > 0; }
+          if (!num(atr) || (atr === 0 && anyPositive)) return null;
+        }
+        return atr;
+      }
+      // Identical thresholds for charted bars and the wider loaded history.
+      // Default callers get only five recent events. History review can collect all
+      // (the validated snapshot is limited to 1,000 bars); no bars are invented.
+      const workspaceIntervalMs = frame => ({M1:60000,M5:300000,M15:900000,M30:1800000,H1:3600000,H4:14400000,D1:86400000,W1:604800000})[frame];
+      function workspaceSpacing(bars, frame, collectAll = false) {
+        const intervalMs = workspaceIntervalMs(frame);
+        let long = 0, short = 0;
+        const events = [];
+        if (intervalMs) for (let i = 1; i < bars.length; i++) {
+          const delta = Date.parse(bars[i].t) - Date.parse(bars[i - 1].t);
+          let kind = "";
+          if (delta > intervalMs * 1.5) { long++; kind = "Long"; }
+          if (delta < intervalMs * 0.5) { short++; kind = "Very short"; }
+          if (kind) {
+            events.push({kind, delta, from:bars[i - 1].t, to:bars[i].t});
+            if (!collectAll && events.length > 5) events.shift();
+          }
+        }
+        return {long, short, events:events.reverse(), supported:!!intervalMs};
+      }
+      // Separate from the extreme-spacing heuristic: detect the remaining
+      // non-nominal intervals, including the two exact threshold boundaries.
+      function workspaceOtherSpacing(bars, frame) {
+        const nominal = workspaceIntervalMs(frame), events = [];
+        if (nominal) for (let i = 1; i < bars.length; i++) {
+          const delta = Date.parse(bars[i].t) - Date.parse(bars[i - 1].t);
+          if (delta !== nominal && delta >= nominal * 0.5 && delta <= nominal * 1.5)
+            events.push({kind:"Other off-nominal", delta, from:bars[i - 1].t, to:bars[i].t});
+        }
+        return events.reverse();
+      }
+      function candleContext(rows, frame) {
+        const last = rows.at(-1);
+        if (!last) return null;
+        const mean = (values) => {
+          const value = values.reduce((sum, n) => sum + n / values.length, 0);
+          return num(value) ? value : null;
+        };
+        const range = last.h - last.l;
+        const body = Math.abs(last.c - last.o);
+        const upper = last.h - Math.max(last.o, last.c);
+        const lower = Math.min(last.o, last.c) - last.l;
+        const closes = rows.slice(-20).map((r) => r.c);
+        const sma = closes.length === 20 ? mean(closes) : null;
+        let tr = null;
+        if (rows.length >= 15) {
+          const recent = rows.slice(-15), ranges = [];
+          for (let i = 1; i < recent.length; i++) {
+            const r = recent[i], previous = recent[i - 1].c;
+            ranges.push(Math.max(r.h - r.l, Math.abs(r.h - previous), Math.abs(r.l - previous)));
+          }
+          tr = ranges.every(num) ? mean(ranges) : null;
+        }
+        const checked = rows.slice(-20);
+        const recentSpacing = workspaceSpacing(checked, frame), allSpacing = workspaceSpacing(rows, frame, true);
+        const gaps = recentSpacing.long, rsiGaps = allSpacing.long, rsi = workspaceRsi14(rows), atr = workspaceAtr14(rows);
+        const shortIntervals = recentSpacing.short, rsiShortIntervals = allSpacing.short;
+        // Other deviations are disjoint from the original extreme heuristic.
+        const recentOtherSpacing = workspaceOtherSpacing(checked, frame).length;
+        const loadedOtherSpacing = workspaceOtherSpacing(rows, frame).length;
+        // Include the latest closed candle in the window; no forward-looking bar.
+        let windowHigh = null, windowLow = null, closePosition = null, closeChange = null, closeVsMean = null, meanAbsStep = null;
+        let closeSd = null, closeZ = null;
+        if (checked.length === 20) {
+          windowHigh = Math.max(...checked.map(r => r.h));
+          windowLow = Math.min(...checked.map(r => r.l));
+          const span = windowHigh - windowLow;
+          if (num(span) && span > 0) {
+            const position = (last.c - windowLow) / span * 100;
+            if (num(position)) closePosition = Math.max(0, Math.min(100, position));
+          }
+          const change = (last.c / checked[0].c - 1) * 100;
+          if (num(change)) closeChange = change;
+          if (num(sma) && sma > 0) {
+            const distance = (last.c / sma - 1) * 100;
+            if (num(distance)) closeVsMean = distance;
+          }
+          const steps = [];
+          for (let i = 1; i < checked.length; i++)
+            steps.push(Math.abs(checked[i].c / checked[i - 1].c - 1) * 100);
+          if (steps.every(num)) meanAbsStep = mean(steps);
+          // Center on the first close and scale deviations before squaring to
+          // reduce cancellation and avoid overflow in squared price values.
+          const anchor = closes[0], offsets = closes.map(c => c - anchor);
+          const averageOffset = mean(offsets);
+          if (num(averageOffset)) {
+            const deviations = offsets.map(x => x - averageOffset);
+            const scale = Math.max(...deviations.map(Math.abs));
+            if (num(scale)) {
+              if (scale === 0) closeSd = 0;
+              else {
+                const squares = deviations.map(x => (x / scale) ** 2);
+                const candidate = scale * Math.sqrt(mean(squares));
+                if (num(candidate) && candidate > 0) closeSd = candidate;
+              }
+              if (num(closeSd) && closeSd > 0) {
+                const z = deviations.at(-1) / closeSd;
+                if (num(z)) closeZ = z;
+              }
+            }
+          }
+        }
+        return {range, body, upper, lower, sma, tr, rsi, atr, rsiGaps, gaps, shortIntervals, rsiShortIntervals, recentOtherSpacing, loadedOtherSpacing, spacingEvents:allSpacing.events, checked: checked.length,
+          windowHigh, windowLow, closePosition, closeChange, closeVsMean, meanAbsStep, closeSd, closeZ,
+          direction: last.c > last.o ? "Close above open" : last.c < last.o ? "Close below open" : "Open equals close"};
+      }
+      function analysisNumber(value) {
+        if (!num(value)) return "—";
+        if (value === 0) return "0.00";
+        if (Math.abs(value) < 0.005) return "<0.01";
+        return "≈" + fmt(value);
+      }
+      function rangePercent(value, signed = false) {
+        if (!num(value)) return "—";
+        if (value === 0) return "0.00%";
+        const sign = value < 0 ? "−" : signed ? "+" : "";
+        if (Math.abs(value) < 0.005) return sign + "<0.01%";
+        return sign + Math.abs(value).toFixed(2) + "%";
+      }
+      function signedScore(value) {
+        if (!num(value)) return "—";
+        if (value === 0) return "0.00";
+        const sign = value < 0 ? "−" : "+";
+        return sign + (Math.abs(value) < 0.005 ? "<0.01" : Math.abs(value).toFixed(2));
+      }
+      // Exact timestamp deltas; no inferred missing-candle count or repairs.
+      function spacingDuration(ms) {
+        const days = Math.floor(ms / 86400000); ms %= 86400000;
+        const hours = Math.floor(ms / 3600000); ms %= 3600000;
+        const minutes = Math.floor(ms / 60000); ms %= 60000;
+        const seconds = Math.floor(ms / 1000), millis = ms % 1000;
+        const parts = [];
+        if (days) parts.push(`${days}d`);
+        if (hours) parts.push(`${hours}h`);
+        if (minutes) parts.push(`${minutes}m`);
+        if (seconds || millis || !parts.length) parts.push(`${seconds}${millis ? "." + String(millis).padStart(3, "0") : ""}s`);
+        return parts.join(" ");
+      }
+      // Descriptive percentage between two prices, never an input to execution.
+      function spacingCloseChange(earlier, later) {
+        if (!num(earlier) || !num(later) || earlier <= 0 || later <= 0) return null;
+        const delta = later - earlier, result = delta / earlier * 100;
+        return num(result) && (delta === 0 || result !== 0) ? result : null;
+      }
+      // Older pages are anchored to both endpoint instants, not a changing index.
+      let spacingPageFrame = null, spacingPageAnchor = null, spacingPageNotice = "", spacingPageFilter = "all";
+      const spacingFilteredEvents = context => spacingPageFilter === "all" ? context.spacingEvents : context.spacingEvents.filter(e => e.kind === spacingPageFilter);
+      const sameInterval = (event, anchor) => Date.parse(event.from) === anchor.from && Date.parse(event.to) === anchor.to;
+      function updateSpacingEvents(context, frame, utc, current) {
+        const section = $("spacingEvents"), list = $("spacingEventList");
+        const focused = document.activeElement;
+        const listHadFocus = list.contains(focused), sectionHadFocus = section.contains(focused);
+        if (spacingPageFrame !== frame) {
+          spacingPageFrame = frame; spacingPageAnchor = null; spacingPageNotice = ""; spacingPageFilter = "all";
+          $("spacingFilter").value = "all";
+        }
+        const events = spacingFilteredEvents(context), total = events.length, totalFlags = context.spacingEvents.length;
+        let start = spacingPageAnchor ? events.findIndex(e => sameInterval(e, spacingPageAnchor)) : 0;
+        if (start < 0) {
+          spacingPageAnchor = null; start = 0;
+          spacingPageNotice = "Previously reviewed interval is no longer flagged or loaded; showing newest.";
+        }
+        const page = events.slice(start, start + 5);
+        section.hidden = totalFlags === 0;
+        for (const [nav, first, newer, older, last] of [[$("spacingNav"), $("firstIntervals"), $("newerIntervals"), $("olderIntervals"), $("lastIntervals")],
+          [$("spacingNavBottom"), $("firstIntervalsBottom"), $("newerIntervalsBottom"), $("olderIntervalsBottom"), $("lastIntervalsBottom")]]) {
+          nav.hidden = total <= 5;
+          first.disabled = newer.disabled = start === 0;
+          last.disabled = older.disabled = start + page.length >= total;
+          if ([first, newer, older, last].includes(focused) && (nav.hidden || focused.disabled) && !section.hidden) {
+            const target = !nav.hidden && !newer.disabled ? newer : !nav.hidden && !older.disabled ? older : $("spacingFilter");
+            target.focus({preventScroll:true});
+          }
+        }
+        const count = start === 0 ? `Showing ${page.length} of ${total}` : `Showing intervals ${start + 1}–${start + page.length} of ${total}`;
+        const category = spacingPageFilter === "all" ? "flagged" : spacingPageFilter === "Long" ? "long" : "very short";
+        const remainder = spacingPageFilter === "all" ? "" : ` ${totalFlags} total flagged interval${totalFlags === 1 ? "" : "s"} in loaded history.`;
+        setStableText("spacingEventIntro", `${current ? "Current analysis snapshot" : "Cached or unverified · view only"}\n${count} ${category} interval${total === 1 ? "" : "s"} in loaded ${frame} history · newest first.${remainder}${spacingPageNotice ? "\n" + spacingPageNotice : ""}`);
+        // Include all referenced prices: feed revisions can change OHLC values
+        // without changing either timestamp or the spacing classification.
+        const bars = new Map(validRows(display?.candles?.[frame]).map(row => [Date.parse(row.t), row]));
+        const signature = JSON.stringify([frame, page.map(event => {
+          const earlier = bars.get(Date.parse(event.from)), later = bars.get(Date.parse(event.to));
+          return [event, earlier?.c, later?.o, later?.c];
+        })]);
+        if (list.dataset.signature !== signature) {
+          list.dataset.signature = signature;
+          const items = page.map(event => {
+            const li = document.createElement("li"), title = document.createElement("strong");
+            title.textContent = `${event.kind} interval · ${spacingDuration(event.delta)}`;
+            li.appendChild(title);
+            for (const [label, time] of [["From", event.from], ["To", event.to]]) {
+              const span = document.createElement("span"); span.textContent = `${label}: ${utc(time)}`; li.appendChild(span);
+            }
+            const nominal = workspaceIntervalMs(frame), difference = event.delta - nominal;
+            const details = document.createElement("span");
+            details.textContent = `Nominal: ${spacingDuration(nominal)} · Difference: ${difference < 0 ? "−" : "+"}${spacingDuration(Math.abs(difference))}`;
+            li.appendChild(details);
+            const earlier = bars.get(Date.parse(event.from)), later = bars.get(Date.parse(event.to));
+            for (const [label, base, end, cls] of [
+              ["Close-to-close", earlier?.c, later?.c, "spacing-change"],
+              ["Open vs previous close", earlier?.c, later?.o, "spacing-price-other"],
+              ["Later open-to-close", later?.o, later?.c, "spacing-price-other"]
+            ]) {
+              const change = spacingCloseChange(base, end), movement = document.createElement("span");
+              movement.className = cls;
+              movement.textContent = `${label}: ${change === null ? "Unavailable" : rangePercent(change, true)}`;
+              li.appendChild(movement);
+            }
+            const button = document.createElement("button"); button.type = "button";
+            button.textContent = "Review adjacent candles";
+            button.setAttribute("aria-label", `Review adjacent candles for ${event.kind.toLowerCase()} interval from ${utc(event.from)} to ${utc(event.to)}`);
+            button.addEventListener("click", () => reviewSpacingEvent(event, frame));
+            li.appendChild(button); return li;
+          });
+          list.replaceChildren(...items);
+          if (listHadFocus && !section.hidden) section.querySelector("summary").focus({preventScroll:true});
+        }
+        if (sectionHadFocus && section.hidden) $("candleCoverage").querySelector("summary").focus({preventScroll:true});
+      }
+      function changeSpacingPage(direction) {
+        const frame = $("tf").value, rows = validRows(display?.candles?.[frame]);
+        const context = candleContext(rows, frame);
+        if (!context) return;
+        const events = spacingFilteredEvents(context);
+        if (!events.length) return;
+        let start = spacingPageAnchor ? events.findIndex(e => sameInterval(e, spacingPageAnchor)) : 0;
+        if (start < 0) start = 0;
+        const next = direction === "oldest" ? Math.floor(Math.max(0, events.length - 1) / 5) * 5
+          : direction === "newest" ? 0
+          : direction === "older" ? Math.min(start + 5, Math.max(0, events.length - 1)) : Math.max(0, start - 5);
+        spacingPageAnchor = next ? {from:Date.parse(events[next].from), to:Date.parse(events[next].to)} : null;
+        spacingPageNotice = "";
+        const utc = value => new Date(value).toISOString().replace("T", " ").replace("Z", " UTC");
+        updateSpacingEvents(context, frame, utc, isCurrent());
+      }
+      $("spacingFilter").onchange = () => {
+        spacingPageFilter = $("spacingFilter").value; spacingPageAnchor = null; spacingPageNotice = "";
+        const frame = $("tf").value, context = candleContext(validRows(display?.candles?.[frame]), frame);
+        if (!context) return;
+        const utc = value => new Date(value).toISOString().replace("T", " ").replace("Z", " UTC");
+        updateSpacingEvents(context, frame, utc, isCurrent());
+      };
+      for (const id of ["firstIntervals", "firstIntervalsBottom"]) $(id).onclick = () => changeSpacingPage("newest");
+      for (const id of ["lastIntervals", "lastIntervalsBottom"]) $(id).onclick = () => changeSpacingPage("oldest");
+      for (const id of ["newerIntervals", "newerIntervalsBottom"]) $(id).onclick = () => changeSpacingPage("newer");
+      for (const id of ["olderIntervals", "olderIntervalsBottom"]) $(id).onclick = () => changeSpacingPage("older");
+      // Anchor the first displayed pair, so older-page reviews survive arrivals.
+      let otherSpacingFrame = null, otherSpacingAnchor = null, otherSpacingNotice = "";
+      function updateOtherSpacing(rows, frame, current) {
+        const section = $("otherSpacing"), list = $("otherSpacingList"), focused = document.activeElement;
+        const listHadFocus = list.contains(focused);
+        if (otherSpacingFrame !== frame) { otherSpacingFrame = frame; otherSpacingAnchor = null; otherSpacingNotice = ""; }
+        const events = workspaceOtherSpacing(rows, frame), total = events.length;
+        let start = otherSpacingAnchor ? events.findIndex(e => sameInterval(e, otherSpacingAnchor)) : 0;
+        if (start < 0) { otherSpacingAnchor = null; start = 0; otherSpacingNotice = "Previously reviewed interval no longer qualifies or is not loaded; showing newest."; }
+        const page = events.slice(start, start + 5);
+        $("otherSpacingAnchorNote").hidden = total <= 5;
+        setStableText("otherSpacingSummary", rows.length < 2 ? "Other timing deviations" : `Other timing deviations\u00a0·\u00a0${total}`);
+        for (const [nav, first, newer, older, last] of [[$("otherSpacingNav"),$("otherFirst"),$("otherNewer"),$("otherOlder"),$("otherLast")],
+          [$("otherSpacingNavBottom"),$("otherFirstBottom"),$("otherNewerBottom"),$("otherOlderBottom"),$("otherLastBottom")]]) {
+          nav.hidden = total <= 5; first.disabled = newer.disabled = start === 0; last.disabled = older.disabled = start + page.length >= total;
+          if ([first,newer,older,last].includes(focused) && (nav.hidden || focused.disabled)) {
+            const target = !nav.hidden && !newer.disabled ? newer : !nav.hidden && !older.disabled ? older : section.querySelector("summary");
+            target.focus({preventScroll:true});
+          }
+        }
+        const faster = events.filter(e => e.delta < workspaceIntervalMs(frame)).length, slower = total - faster;
+        const count = start === 0 ? `Showing ${page.length} of ${total}` : `Showing intervals ${start + 1}–${start + page.length} of ${total}`;
+        setStableText("otherSpacingIntro", `${current ? "Current analysis snapshot" : "Cached or unverified · view only"}\n${rows.length < 2 ? "Too few loaded candles to compare spacing." : `${count} other off-nominal intervals in loaded ${frame} history · newest first. ${faster} shorter and ${slower} longer than nominal.`}${otherSpacingNotice ? "\n" + otherSpacingNotice : ""}`);
+        const signature = JSON.stringify([frame,page]);
+        if (list.dataset.signature !== signature) {
+          list.dataset.signature = signature;
+          const utc = value => new Date(value).toISOString().replace("T", " ").replace("Z", " UTC");
+          list.replaceChildren(...page.map(event => {
+            const li = document.createElement("li"), title = document.createElement("strong");
+            const nominal = workspaceIntervalMs(frame), diff = event.delta - nominal;
+            title.textContent = `${diff < 0 ? "Shorter" : "Longer"} than nominal · ${spacingDuration(event.delta)}`;
+            li.appendChild(title);
+            for (const [label,time] of [["From",event.from],["To",event.to]]) {
+              const span = document.createElement("span"); span.textContent = `${label}: ${utc(time)}`; li.appendChild(span);
+            }
+            const details = document.createElement("span"); details.textContent = `Nominal: ${spacingDuration(nominal)} · Difference: ${diff < 0 ? "−" : "+"}${spacingDuration(Math.abs(diff))}`; li.appendChild(details);
+            const button = document.createElement("button"); button.type = "button"; button.textContent = "Review adjacent candles";
+            button.setAttribute("aria-label", `Review adjacent candles for other off-nominal interval from ${utc(event.from)} to ${utc(event.to)}`);
+            button.addEventListener("click", () => reviewSpacingEvent(event, frame)); li.appendChild(button); return li;
+          }));
+          if (listHadFocus) section.querySelector("summary").focus({preventScroll:true});
+        }
+      }
+      function changeOtherSpacingPage(direction) {
+        const frame = $("tf").value, rows = validRows(display?.candles?.[frame]), events = workspaceOtherSpacing(rows, frame);
+        if (!events.length) return;
+        let start = otherSpacingAnchor ? events.findIndex(e => sameInterval(e, otherSpacingAnchor)) : 0;
+        if (start < 0) start = 0;
+        const next = direction === "oldest" ? Math.floor((events.length - 1) / 5) * 5 : direction === "newest" ? 0 : direction === "older" ? Math.min(start + 5, events.length - 1) : Math.max(0, start - 5);
+        otherSpacingAnchor = next ? {from:Date.parse(events[next].from), to:Date.parse(events[next].to)} : null;
+        otherSpacingNotice = ""; updateOtherSpacing(rows, frame, isCurrent());
+      }
+      for (const [id,direction] of [["otherFirst","newest"],["otherNewer","newer"],["otherOlder","older"],["otherLast","oldest"],
+        ["otherFirstBottom","newest"],["otherNewerBottom","newer"],["otherOlderBottom","older"],["otherLastBottom","oldest"]]) $(id).onclick = () => changeOtherSpacingPage(direction);
+      function reviewableInterval(pair, frame, mode) {
+        return mode === "other" ? workspaceOtherSpacing(pair, frame).length > 0 : workspaceSpacing(pair, frame).events.length > 0;
+      }
+      // A timestamp anchors older pages across new arrivals. Newest follows live data.
+      let candleReviewFrame = null, candleReviewAnchor = null, candleReviewReset = null;
+      let reviewedInterval = null, reviewIntervalNotice = "";
+      function reviewSpacingEvent(event, eventFrame) {
+        const frame = $("tf").value, rows = validRows(display?.candles?.[frame]);
+        const from = Date.parse(event.from), to = Date.parse(event.to);
+        const index = rows.findIndex(r => Date.parse(r.t) === to);
+        // Revalidate against the current loaded snapshot before navigating.
+        const pair = index > 0 ? rows.slice(index - 1, index + 1) : [];
+        const mode = event.kind === "Other off-nominal" ? "other" : "flagged";
+        const flagged = pair.length === 2 && Date.parse(pair[0].t) === from &&
+          (mode === "other" ? reviewableInterval(pair, frame, mode) : workspaceSpacing(pair, frame).events.some(e => e.kind === event.kind));
+        if (frame !== eventFrame || !flagged) {
+          reviewedInterval = null;
+          reviewIntervalNotice = mode === "other" ? "That other timing deviation is no longer available or eligible in the loaded snapshot." : "That interval is no longer available or flagged in the loaded snapshot.";
+        } else {
+          reviewedInterval = {frame, from, to, mode}; reviewIntervalNotice = "";
+          candleReviewAnchor = to; candleReviewReset = null;
+        }
+        $("latestCandle").open = true; $("recentCandles").open = true;
+        updateRecentCandles(rows, frame, isCurrent());
+        $("recentCandleStatus").focus();
+      }
+      function updateRecentCandles(rows, frame, current) {
+        const list = $("recentCandleList"), section = $("recentCandles");
+        if (candleReviewFrame !== frame) {
+          candleReviewFrame = frame; candleReviewAnchor = null; candleReviewReset = null;
+          reviewedInterval = null; reviewIntervalNotice = "";
+        }
+        if (reviewedInterval) {
+          const i = rows.findIndex(r => Date.parse(r.t) === reviewedInterval.to);
+          if (reviewedInterval.frame !== frame || i < 1 || Date.parse(rows[i - 1].t) !== reviewedInterval.from ||
+              !reviewableInterval(rows.slice(i - 1, i + 1), frame, reviewedInterval.mode)) {
+            const mode = reviewedInterval.mode; reviewedInterval = null;
+            reviewIntervalNotice = mode === "other" ? "Selected other timing deviation is no longer available or eligible in the loaded snapshot." : "Selected interval is no longer available or flagged in the loaded snapshot.";
+          }
+        }
+        const newest = rows.slice().reverse();
+        if (candleReviewReset !== null && newest.some(r => Date.parse(r.t) === candleReviewReset)) candleReviewReset = null;
+        let start = candleReviewAnchor === null ? 0 : newest.findIndex(r => Date.parse(r.t) === candleReviewAnchor);
+        if (start < 0 || !rows.length) {
+          candleReviewReset = rows.length > 0 ? candleReviewAnchor : null;
+          candleReviewAnchor = null; start = 0;
+        }
+        const page = newest.slice(start, start + 10);
+        const groups = [[$("candleNav"), $("newerCandles"), $("olderCandles")],
+          [$("candleNavBottom"), $("newerCandlesBottom"), $("olderCandlesBottom")]];
+        const focused = document.activeElement;
+        for (const [nav, newer, older] of groups) {
+          nav.hidden = rows.length <= 10;
+          newer.disabled = start === 0;
+          older.disabled = start + page.length >= rows.length;
+          // Keep focus in the same control group if a boundary disables a button.
+          if ((focused === newer || focused === older) && (nav.hidden || focused.disabled)) {
+            const target = !nav.hidden && !newer.disabled ? newer : !nav.hidden && !older.disabled ? older : section.querySelector("summary");
+            target.focus({preventScroll:true});
+          }
+        }
+        $("recentCandleStatus").dataset.unverified = String(rows.length > 0 && !current);
+        const count = start === 0 ? `Showing ${page.length} of ${rows.length}` : `Showing candles ${start + 1}–${start + page.length} of ${rows.length}`;
+        setStableText("recentCandleStatus", rows.length
+          ? `${frame} · ${current ? "Current analysis snapshot" : "Cached or unverified · view only"}\n${count} loaded closed candles · newest first. Snapshot status does not establish candle freshness.${candleReviewReset !== null ? "\nPreviously reviewed candle is no longer loaded; showing newest." : ""}${reviewedInterval ? "\nSelected interval endpoints are labeled below: newer (to), then older (from)." : reviewIntervalNotice ? "\n" + reviewIntervalNotice : ""}`
+          : `${frame} · no closed candles available in this snapshot.${reviewIntervalNotice ? "\n" + reviewIntervalNotice : ""}`);
+        const signature = JSON.stringify([reviewedInterval, page.map((r, i) => [r.t, r.o, r.h, r.l, r.c, start + i < 90])]);
+        if (list.dataset.signature === signature) return;
+        list.dataset.signature = signature;
+        const items = page.map((row, i) => {
+          const li = document.createElement("li"), time = document.createElement("time"), plot = document.createElement("span"), dl = document.createElement("dl");
+          time.dateTime = new Date(row.t).toISOString();
+          time.textContent = time.dateTime.replace("T", " ").replace("Z", " UTC");
+          plot.className = "candle-plot-status";
+          plot.textContent = start + i < 90 ? "In chart window" : "Outside chart window";
+          const stamp = Date.parse(row.t);
+          if (reviewedInterval && (stamp === reviewedInterval.to || stamp === reviewedInterval.from)) {
+            const label = document.createElement("span"); label.className = "interval-endpoint";
+            const endpoint = stamp === reviewedInterval.to ? "To · newer candle" : "From · older candle";
+            label.textContent = endpoint; li.dataset.endpoint = stamp === reviewedInterval.to ? "to" : "from";
+            li.appendChild(label);
+          }
+          li.append(time, plot);
+          for (const [name, key] of [["Open", "o"], ["High", "h"], ["Low", "l"], ["Close", "c"]]) {
+            const cell = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+            dt.textContent = name; dd.textContent = String(row[key]); cell.append(dt, dd); dl.appendChild(cell);
+          }
+          li.appendChild(dl); return li;
+        });
+        list.replaceChildren(...items);
+      }
+      function changeCandlePage(direction) {
+        const frame = $("tf").value, rows = validRows(display?.candles?.[frame]).slice().reverse();
+        let start = candleReviewAnchor === null ? 0 : rows.findIndex(r => Date.parse(r.t) === candleReviewAnchor);
+        if (start < 0) start = 0;
+        const next = direction === "older" ? Math.min(start + 10, Math.max(0, rows.length - 1)) : Math.max(0, start - 10);
+        candleReviewAnchor = next ? Date.parse(rows[next].t) : null;
+        candleReviewReset = null; reviewedInterval = null; reviewIntervalNotice = "";
+        updateRecentCandles(rows.slice().reverse(), frame, isCurrent());
+      }
+      for (const id of ["newerCandles", "newerCandlesBottom"]) $(id).onclick = () => changeCandlePage("newer");
+      for (const id of ["olderCandles", "olderCandlesBottom"]) $(id).onclick = () => changeCandlePage("older");
+      // Window-specific browse is read-only. Both timestamps anchor older pages;
+      // arriving candles can shift the selected finite window or evict an anchor.
+      let windowEventsFrame = null, windowEventsAnchor = null, windowEventsNotice = "";
+      function windowEventData(rows, frame) {
+        const selected = $("windowEventsFilter").value, limit = selected === "all" ? null : Number(selected);
+        const slice = limit === null ? rows : rows.slice(-limit);
+        const extreme = workspaceSpacing(slice, frame, true).events, other = workspaceOtherSpacing(slice, frame);
+        const allEvents = extreme.concat(other).sort((a,b) => Date.parse(b.to) - Date.parse(a.to));
+        const category = $("windowEventsType").value;
+        const events = category === "all" ? allEvents : allEvents.filter(e => e.kind === category);
+        return {selected,limit,slice,category,allCount:allEvents.length,events};
+      }
+      function updateWindowEvents(rows, frame, current) {
+        const section = $("windowEvents"), list = $("windowEventsList"), focused = document.activeElement;
+        const listHadFocus = list.contains(focused);
+        if (windowEventsFrame !== frame) { windowEventsFrame = frame; windowEventsAnchor = null; windowEventsNotice = ""; }
+        const {selected,limit,slice,category,allCount,events} = windowEventData(rows,frame), total = events.length;
+        let start = windowEventsAnchor ? events.findIndex(e => sameInterval(e,windowEventsAnchor)) : 0;
+        if (start < 0) { start = 0; windowEventsAnchor = null; windowEventsNotice = "Previously reviewed interval is no longer eligible in this window; showing newest."; }
+        const page = events.slice(start,start + 5);
+        $("windowEventsAnchorNote").hidden = total <= 5;
+        const name = selected === "all" ? "All loaded candles" : `Latest ${limit} candles`;
+        const categoryName = category === "Long" ? "long" : category === "Very short" ? "very short" : "other off-nominal";
+        const filtered = category !== "all";
+        const count = slice.length < 2 ? "Too few loaded candles to compare spacing." : !filtered
+          ? (total === 0 ? "No off-nominal intervals in this window." : `Showing ${start + 1}–${start + page.length} of ${total} deviations · newest first.`)
+          : `${total === 0 ? `No ${categoryName} intervals in this window.` : `Showing ${start + 1}–${start + page.length} of ${total} ${categoryName} interval${total === 1 ? "" : "s"} · newest first.`} ${allCount} total deviation${allCount === 1 ? "" : "s"} in this window.`;
+        const partial = limit !== null && slice.length < limit ? `Partial window · ${slice.length} of ${limit} candles.` : `${slice.length} loaded candle${slice.length === 1 ? "" : "s"} in this window.`;
+        setStableText("windowEventsIntro", `${frame} · ${current ? "Current analysis snapshot" : "Cached or unverified · view only"}\n${name} · ${partial}\n${count}${windowEventsNotice ? "\n" + windowEventsNotice : ""}`);
+        for (const [nav,first,newer,older,last] of [[ $("windowEventsNav"),$("windowFirst"),$("windowNewer"),$("windowOlder"),$("windowLast") ],
+          [ $("windowEventsNavBottom"),$("windowFirstBottom"),$("windowNewerBottom"),$("windowOlderBottom"),$("windowLastBottom") ]]) {
+          nav.hidden = total <= 5; first.disabled = newer.disabled = start === 0; older.disabled = last.disabled = start + page.length >= total;
+          if ([first,newer,older,last].includes(focused) && (nav.hidden || focused.disabled)) {
+            const target = !nav.hidden && !newer.disabled ? newer : !nav.hidden && !older.disabled ? older : $("windowEventsFilter");
+            target.focus({preventScroll:true});
+          }
+        }
+        const signature = JSON.stringify([frame,page]);
+        if (list.dataset.signature !== signature) {
+          list.dataset.signature = signature;
+          const utc = value => new Date(value).toISOString().replace("T", " ").replace("Z", " UTC");
+          list.replaceChildren(...page.map(event => {
+            const li = document.createElement("li"), title = document.createElement("strong");
+            const nominal = workspaceIntervalMs(frame), diff = event.delta - nominal;
+            const kind = event.kind === "Other off-nominal" ? "Other off-nominal" : `${event.kind} interval`;
+            title.textContent = `${kind} · ${spacingDuration(event.delta)}`; li.appendChild(title);
+            for (const [label,time] of [["From",event.from],["To",event.to]]) {
+              const span = document.createElement("span"); span.textContent = `${label}: ${utc(time)}`; li.appendChild(span);
+            }
+            const details = document.createElement("span"); details.textContent = `Nominal: ${spacingDuration(nominal)} · Difference: ${diff < 0 ? "−" : "+"}${spacingDuration(Math.abs(diff))}`; li.appendChild(details);
+            const button = document.createElement("button"); button.type = "button"; button.textContent = "Review adjacent candles";
+            button.setAttribute("aria-label", `Review adjacent candles for ${kind.toLowerCase()} from ${utc(event.from)} to ${utc(event.to)}`);
+            button.addEventListener("click", () => reviewSpacingEvent(event,frame)); li.appendChild(button); return li;
+          }));
+          if (listHadFocus) section.querySelector("summary").focus({preventScroll:true});
+        }
+      }
+      function changeWindowEventsPage(direction) {
+        const frame = $("tf").value, rows = validRows(display?.candles?.[frame]), events = windowEventData(rows,frame).events;
+        if (!events.length) return;
+        let start = windowEventsAnchor ? events.findIndex(e => sameInterval(e,windowEventsAnchor)) : 0;
+        if (start < 0) start = 0;
+        const next = direction === "oldest" ? Math.floor((events.length - 1) / 5) * 5 : direction === "newest" ? 0 : direction === "older" ? Math.min(start + 5,events.length - 1) : Math.max(0,start - 5);
+        windowEventsAnchor = next ? {from:Date.parse(events[next].from),to:Date.parse(events[next].to)} : null;
+        windowEventsNotice = ""; updateWindowEvents(rows,frame,isCurrent());
+      }
+      for (const id of ["windowEventsFilter", "windowEventsType"]) $(id).onchange = () => {
+        windowEventsAnchor = null; windowEventsNotice = "";
+        const frame = $("tf").value; updateWindowEvents(validRows(display?.candles?.[frame]),frame,isCurrent());
+      };
+      for (const [id,direction] of [["windowFirst","newest"],["windowNewer","newer"],["windowOlder","older"],["windowLast","oldest"],
+        ["windowFirstBottom","newest"],["windowNewerBottom","newer"],["windowOlderBottom","older"],["windowLastBottom","oldest"]]) $(id).onclick = () => changeWindowEventsPage(direction);
+      // Descriptive scope comparison; uses the same categories as the
+      // existing disclosures and never changes chart or execution state.
+      function updateWindowCoverage(rows, frame, current) {
+        setStableText("scopeStatus", `${frame} · ${current ? "Current analysis snapshot" : "Cached or unverified · view only"}\n${rows.length < 2 ? "Too few loaded candles to compare spacing." : "Adjacent timestamp intervals · reference only."}`);
+        for (const [key, limit] of [["15",15],["20",20],["All",null]]) {
+          const slice = limit === null ? rows : rows.slice(-limit), n = slice.length, count = Math.max(0,n - 1);
+          const partial = limit !== null && n < limit ? `Partial · ${n} of ${limit} candles` : `${n} candle${n === 1 ? "" : "s"}`;
+          setStableText(`scope${key}Size`, `${partial} · ${count} interval${count === 1 ? "" : "s"}`);
+          const extreme = workspaceSpacing(slice,frame,true), other = workspaceOtherSpacing(slice,frame);
+          for (const [suffix,value] of [["Long",extreme.long],["Short",extreme.short],["Other",other.length]])
+            setStableText(`scope${key}${suffix}`, count ? String(value) : "—");
+          // Both lists are newest-first; select by the later endpoint, not by severity.
+          const a = extreme.events[0], b = other[0];
+          const event = !a ? b : !b || Date.parse(a.to) > Date.parse(b.to) ? a : b;
+          const button = $(`scope${key}Review`), signature = event ? JSON.stringify([frame,event.kind,event.from,event.to]) : "";
+          // A focused action must not silently retarget when the snapshot changes.
+          if (document.activeElement === button && button.dataset.signature !== signature)
+            $("scopeReview").querySelector("summary").focus({preventScroll:true});
+          button.dataset.signature = signature; button.hidden = !event;
+          if (event) {
+            const utc = value => new Date(value).toISOString().replace("T", " ").replace("Z", " UTC");
+            const name = event.kind === "Other off-nominal" ? "Other off-nominal" : `${event.kind} interval`;
+            setStableText(`scope${key}Latest`, `Newest deviation · ${name} · ${spacingDuration(event.delta)}\nFrom: ${utc(event.from)}\nTo: ${utc(event.to)}`);
+            button.setAttribute("aria-label", `Review adjacent candles for newest deviation in ${key === "All" ? "all loaded candles" : `latest ${key} candles`}, from ${utc(event.from)} to ${utc(event.to)}`);
+            button.onclick = () => reviewSpacingEvent(event,frame);
+          } else {
+            setStableText(`scope${key}Latest`, count ? "No off-nominal intervals in this window." : "Not enough candles to compare spacing.");
+            button.onclick = null;
+          }
+        }
+        updateWindowEvents(rows,frame,current);
+      }
+      function updateLatestCandle() {
+        const frame = $("tf").value;
+        const rows = validRows(display?.candles?.[frame]);
+        const last = rows.at(-1);
+        updateRecentCandles(rows, frame, isCurrent());
+        $("latestCandleValues").hidden = !last;
+        setStableText("latestCandleContext", last
+          ? `${frame} · ${isCurrent() ? "Current analysis snapshot" : "Cached or unverified · view only"}\nCandle timestamp: ${new Date(last.t).toISOString().replace("T", " ").replace("Z", " UTC")}`
+          : `${frame} · no closed candle available in this snapshot.`);
+        for (const [id, key] of [["latestOpen", "o"], ["latestHigh", "h"], ["latestLow", "l"], ["latestClose", "c"]])
+          setStableText(id, last ? String(last[key]) : "—");
+        const context = candleContext(rows, frame);
+        if (!context && $("candleAnalysis").contains(document.activeElement)) $("latestCandle").querySelector("summary").focus({preventScroll:true});
+        $("candleAnalysis").hidden = !context;
+        if (context) {
+          const quality = $("analysisHistoryNote");
+          quality.dataset.gaps = String(context.gaps > 0 || context.shortIntervals > 0 || context.recentOtherSpacing > 0);
+          const current = isCurrent();
+          quality.dataset.unverified = String(!current);
+          const spacing = context.checked < 2
+            ? "Too few candles to check spacing."
+            : context.gaps
+              ? `${context.gaps} long interval${context.gaps === 1 ? "" : "s"} in the last ${context.checked} candles · history metrics may be affected.`
+              : `No long intervals found in the last ${context.checked} candles · this does not establish data freshness.`;
+          const shortWarning = context.shortIntervals
+            ? `\n${context.shortIntervals} very short interval${context.shortIntervals === 1 ? "" : "s"} ${context.gaps ? "also found." : `in the last ${context.checked} candles · history metrics may be affected.`}`
+            : "";
+          const recentOtherWarning = context.recentOtherSpacing
+            ? `\n${context.recentOtherSpacing} other off-nominal interval${context.recentOtherSpacing === 1 ? "" : "s"} in the last ${context.checked} candles · history interpretation may be affected.` : "";
+          setStableText("analysisHistoryNote", `${current ? "Current analysis snapshot" : "Cached or unverified · view only"}\n${spacing}${shortWarning}${recentOtherWarning}`);
+          const reviewButton = $("reviewOtherSpacing");
+          if (!context.loadedOtherSpacing && document.activeElement === reviewButton) quality.focus({preventScroll:true});
+          reviewButton.hidden = !context.loadedOtherSpacing;
+          const utc = (value) => new Date(value).toISOString().replace("T", " ").replace("Z", " UTC");
+          setStableText("coverageIntro", `${frame} · reference only. Candle timestamps are shown in UTC. RSI uses all loaded closes; the chart shows up to 90 candles.`);
+          setStableText("coverageLoaded", String(rows.length));
+          setStableText("coverageCharted", String(Math.min(rows.length, 90)));
+          setStableText("coverageFirst", utc(rows[0].t));
+          setStableText("coverageLast", utc(last.t));
+          $("coverageSpacing").dataset.issues = String(context.rsiGaps > 0 || context.rsiShortIntervals > 0 || context.loadedOtherSpacing > 0);
+          setStableText("coverageSpacing", rows.length < 2
+            ? "Too few loaded candles to check spacing."
+            : `${rows.length - 1} intervals across loaded history: ${context.rsiGaps} long, ${context.rsiShortIntervals} very short. Other off-nominal: ${context.loadedOtherSpacing}. Spacing alone does not establish freshness.`);
+          updateSpacingEvents(context, frame, utc, current);
+          updateOtherSpacing(rows, frame, current);
+          updateWindowCoverage(rows, frame, current);
+          for (const [id, key] of [["analysisRange", "range"], ["analysisBody", "body"], ["analysisUpper", "upper"], ["analysisLower", "lower"], ["analysisSma", "sma"], ["analysisTr", "tr"]])
+            setStableText(id, analysisNumber(context[key]));
+          const needed = `Need 20 candles · ${rows.length} available`;
+          setStableText("rangeWindowHigh", analysisNumber(context.windowHigh));
+          setStableText("rangeWindowLow", analysisNumber(context.windowLow));
+          setStableText("rangeClosePosition", rangePercent(context.closePosition));
+          setStableText("rangeCloseChange", rangePercent(context.closeChange, true));
+          setStableText("rangeVsMean", rangePercent(context.closeVsMean, true));
+          setStableText("rangeMeanStep", rangePercent(context.meanAbsStep));
+          setStableText("dispersionSd", analysisNumber(context.closeSd));
+          setStableText("dispersionZ", signedScore(context.closeZ));
+          setStableText("dispersionSdNote", rows.length < 20 ? needed : context.closeSd === null ? "Calculation unavailable" : "Population SD · price units");
+          setStableText("dispersionZNote", rows.length < 20 ? needed : context.closeSd === 0 ? "Undefined · zero spread" : context.closeZ === null ? "Calculation unavailable" : "Standard deviations from mean");
+          setStableText("rangeWindowHighNote", rows.length < 20 ? needed : "Highest high · 20 candles");
+          setStableText("rangeWindowLowNote", rows.length < 20 ? needed : "Lowest low · 20 candles");
+          setStableText("rangeClosePositionNote", rows.length < 20 ? needed : context.windowHigh === context.windowLow ? "Undefined · window has zero range" : context.closePosition === null ? "Calculation unavailable" : "Low 0% · high 100%");
+          setStableText("rangeCloseChangeNote", rows.length < 20 ? needed : context.closeChange === null ? "Calculation unavailable" : "First to last close · 19 intervals");
+          setStableText("rangeVsMeanNote", rows.length < 20 ? needed : context.closeVsMean === null ? "Calculation unavailable" : "Relative to 20-close average");
+          setStableText("rangeMeanStepNote", rows.length < 20 ? needed : context.meanAbsStep === null ? "Calculation unavailable" : "Mean of 19 absolute % moves");
+          setStableText("analysisDirection", context.direction);
+          setStableText("analysisSmaNote", rows.length < 20 ? `Need 20 candles · ${rows.length} available` : context.sma === null ? "Calculation unavailable" : "Last 20 closes");
+          setStableText("analysisTrNote", rows.length < 15 ? `Need 15 candles · ${rows.length} available` : context.tr === null ? "Calculation unavailable" : "Simple mean · not Wilder ATR");
+          const rawAtrPct = context.atr === null ? null : context.atr / last.c * 100;
+          const atrPct = !num(rawAtrPct) || (context.atr > 0 && rawAtrPct === 0) ? null : rawAtrPct;
+          setStableText("atrWilder", analysisNumber(context.atr));
+          setStableText("atrPercent", rangePercent(atrPct));
+          setStableText("atrSimple", analysisNumber(context.tr));
+          const atrNeed = `Need 15 candles · ${rows.length} available`;
+          setStableText("atrWilderNote", rows.length < 15 ? atrNeed : context.atr === null ? "Calculation unavailable" : `Wilder smoothing · ${rows.length} loaded candles`);
+          setStableText("atrPercentNote", rows.length < 15 ? atrNeed : !num(atrPct) ? "Calculation unavailable" : "Of latest closed price");
+          setStableText("atrSimpleNote", rows.length < 15 ? atrNeed : context.tr === null ? "Calculation unavailable" : "Simple mean · latest 14 true ranges");
+          const atrIssues = context.rsiGaps || context.rsiShortIntervals;
+          $("atrQuality").dataset.issues = String(!!atrIssues || !!context.loadedOtherSpacing || !current);
+          const atrOtherWarning = context.loadedOtherSpacing ? `\n${context.loadedOtherSpacing} other off-nominal interval${context.loadedOtherSpacing === 1 ? "" : "s"} in loaded history · interpretation may be affected.` : "";
+          setStableText("atrQuality", `${current ? "Current analysis snapshot" : "Cached or unverified · view only"}\n${rows.length < 2 ? "Too few loaded candles to check spacing." : atrIssues ? `${context.rsiGaps} long and ${context.rsiShortIntervals} very short intervals in loaded history · values may be affected.` : "No long or very short intervals in loaded history · this does not establish data freshness."}${atrOtherWarning}`);
+          setStableText("analysisRsi", context.rsi === null ? "—" : context.rsi.toFixed(2));
+          setStableText("analysisRsiNote", rows.length < 15 ? `Need 15 closes · ${rows.length} available` : context.rsi === null ? "Calculation unavailable" : `0–100 scale · ${rows.length} loaded closes`);
+          const rsiSpacing = [
+            context.rsiGaps ? `${context.rsiGaps} long` : "",
+            context.rsiShortIntervals ? `${context.rsiShortIntervals} very short` : ""
+          ].filter(Boolean).join(" and ");
+          const rsiFlagWarning = rsiSpacing ? `${rsiSpacing} interval${context.rsiGaps + context.rsiShortIntervals === 1 ? "" : "s"} in RSI history · value may be affected.` : "";
+          const rsiOtherWarning = context.loadedOtherSpacing ? `${context.loadedOtherSpacing} other off-nominal interval${context.loadedOtherSpacing === 1 ? "" : "s"} in RSI history · interpretation may be affected.` : "";
+          $("analysisRsiGap").hidden = context.rsi === null || (!rsiFlagWarning && !rsiOtherWarning);
+          setStableText("analysisRsiGap", [rsiFlagWarning, rsiOtherWarning].filter(Boolean).join("\n"));
+        }
+      }
+      $("reviewOtherSpacing").onclick = () => {
+        // Read-only navigation; retain current timeframe and review loaded data.
+        const frame = $("tf").value, rows = validRows(display?.candles?.[frame]);
+        if (!workspaceOtherSpacing(rows, frame).length) return;
+        $("latestCandle").open = true; $("candleCoverage").open = true; $("otherSpacing").open = true;
+        otherSpacingAnchor = null; otherSpacingNotice = ""; updateOtherSpacing(rows, frame, isCurrent());
+        const target = $("otherSpacingSummary"); target.focus({preventScroll:true});
+        target.scrollIntoView({block:"nearest", behavior:"auto"});
+      };
+      function connection() {
+        $("exportHistory").disabled =
+          !historyVerified() || !historyData.trades.length;
+        const unverified = workspaceUnverified(),
+          live = isCurrent(),
+          c = serverState?.connection || {},
+          phase = c.phase || "STARTING";
+        $("network").classList.toggle("show", unverified);
+        setStableText("network", workspaceReadProblem === "rejected"
+          ? "Current workspace and paper-worker status cannot be verified."
+          : "App service unavailable or response could not be read. Last display retained; connection status cannot be verified.");
+        $("statusPanel").classList.toggle("live", live);
+        $("freshness").className = "badge " + (live ? "good" : "warn");
+        setStableText("freshness", live
+          ? "Fresh analysis"
+          : display
+            ? "Cached · view only"
+            : "Waiting for data");
+        setStableText("connectionTitle", unverified
+          ? workspaceReadProblem === "rejected" ? "Workspace response rejected" : "App service unavailable"
+          : c.transport_state === "UNKNOWN"
+            ? "MT5 connection unverified"
+            : live
+              ? "MT5 connected · analysis current"
+              : c.transport_connected
+                ? phase === "BUILDING"
+                  ? "MT5 connected · refreshing analysis"
+                  : "MT5 connected · analysis delayed"
+                : "MT5 reconnecting in background");
+        setStableText("connectionDetail", unverified
+          ? workspaceReadProblem === "rejected"
+            ? display
+              ? "The latest workspace response failed validation. The last chart remains view only; retrying in the background."
+              : "The latest workspace response failed validation. No verified chart is available; retrying in the background."
+            : display
+              ? "Last chart and trade record remain visible. Retrying the app service in background."
+              : "No saved chart loaded yet. Retrying the app service in background."
+          : live
+            ? serverState?.paper?.running
+              ? "Paper monitoring is active. Broker trading still requires separate demo setup."
+              : "Fresh analysis is available. Check the paper service status below."
+            : (c.error ||
+                (phase === "READY"
+                  ? "Last publication expired; waiting for the next completed scan"
+                  : c.label) ||
+                "Waiting for a complete scan") +
+              (c.retry ? ` · Retry ${c.retry}` : "") +
+              ". Cached prices are not entry permission.");
+        const stamp = Date.parse(display?.quote_time_utc),
+          age = (Date.now() - stamp) / 1000;
+        $("quoteAge").textContent = Number.isFinite(age)
+          ? `${live ? "Latest sampled quote" : "Last verified quote"} · ${new Date(
+              stamp,
+            )
+              .toISOString()
+              .replace("T", " ")
+              .replace(
+                /\.\d{3}Z$/,
+                " UTC",
+              )} · ${Math.max(0, Math.floor(age))}s ago`
+          : "No verified quote yet";
+        const frame = $("tf").value,
+          hasBars = validRows(display?.candles?.[frame]).length > 0;
+        $("chartStatus").textContent = !hasBars
+          ? `No ${frame} candles`
+          : live
+            ? "Closed candles"
+            : "Cached candles";
+        if (!unverified && serverState?.paper) {
+          const service = serverState.paper;
+          $("paperService").textContent =
+            service.running === true
+              ? live
+                ? "Running"
+                : "Waiting for data"
+              : "Paused";
+        }
+        if (unverified) {
+          $("paperService").textContent = "Status unavailable";
+          $("paperMessage").textContent =
+            "The app service cannot be reached or verified. Paper worker status is unknown; saved history is not erased.";
+        }
+        setStableText("healthApp", unverified ? "Unverified" : "Responding");
+        setStableText("healthMT5", unverified
+          ? "Unverified"
+          : c.transport_state === "UNKNOWN"
+            ? "Unverified"
+            : c.transport_connected === true
+              ? "Connected"
+              : "Recovering");
+        setStableText("healthAnalysis", live
+          ? "Current"
+          : display
+            ? "View only"
+            : "Waiting");
+        setStableText("healthHistory", historyError ||
+          (historyReceipt && performance.now() - historyReceipt > 15000)
+            ? "Retained / check"
+            : historyReceipt
+              ? "Read verified"
+              : "Checking");
+        recordVerification();
+        if (demoReceipt !== null && performance.now() - demoReceipt > 10000) {
+          $("demoStatus").textContent = "Status unavailable";
+          $("demoStatus").className = "badge warn";
+          $("demoMessage").textContent =
+            "Native execution status has expired. Use the native Status or Stop action to verify it.";
+        }
+        updateLatestCandle();
+        updateMarkerReview(validRows(display?.candles?.[frame]).slice(-90), chartOverlay(frame));
+        updateDiagnostics();
+      }
+      async function loadWorkspace() {
+        if (busy) return;
+        busy = true;
+        const started = performance.now();
+        let validating = false;
+        try {
+          const data = await getJSON("/api/workspace");
+          validating = true;
+          validateWorkspace(data);
+          validating = false;
+          // Validate the full candidate before changing any previously good display.
+          serverState = data;
+          receipt = started;
+          offline = false;
+          workspaceReadProblem = "";
+          const cacheError = data.storage?.display_cache_error || "";
+          $("cacheStorage").hidden = !cacheError;
+          setStableText("cacheStorage", cacheError
+            ? "Chart cache storage: " + cacheError
+            : "");
+          if (data.display) {
+            display = data.display;
+            $("price").textContent = "$" + fmt(display.price);
+            $("symbol").textContent = display.symbol;
+            draw();
+          }
+          $("version").textContent = "v" + (data.version || "3.9.102");
+          const paper = data.paper;
+          $("paperService").textContent =
+            paper.running === true
+              ? isCurrent()
+                ? "Running"
+                : "Waiting for data"
+              : "Paused";
+          $("paperService").className = "badge " + (paper.error ? "warn" : "");
+          $("paperMessage").textContent = paper.error
+            ? "Paper simulation paused: " + paper.error
+            : paper.message || "Starts with app; no MT5 order is sent.";
+        } catch (e) {
+          offline = true;
+          // No raw server/error text is surfaced; retain the previous validated view.
+          workspaceReadProblem = validating ? "rejected" : "read";
+        } finally {
+          busy = false;
+          connection();
+        }
+      }
+      async function loadDemo() {
+        if (demoBusy) return;
+        demoBusy = true;
+        const started = performance.now();
+        try {
+          const s = await getJSON("/desktop/execution-status");
+          if (
+            !s ||
+            typeof s.armed !== "boolean" ||
+            (s.reason != null && typeof s.reason !== "string")
+          )
+            throw Error("Invalid native status");
+          demoReceipt = started;
+          $("demoStatus").textContent =
+            s.armed === true ? "DEMO armed" : "Disarmed";
+          $("demoStatus").className =
+            "badge " + (s.armed === true ? "warn" : "");
+          $("demoMessage").textContent =
+            s.reason ||
+            "Use the native MT5 Demo Trader menu to configure risk and lots.";
+        } catch (e) {
+          demoReceipt = null;
+          $("demoStatus").textContent = "Status unavailable";
+          $("demoStatus").className = "badge warn";
+          $("demoMessage").textContent =
+            "Broker execution status cannot be verified. Use the native Stop action if needed.";
+        } finally {
+          demoBusy = false;
+        }
+      }
+      async function loadHistory(
+        nextOffset = offset,
+        nextOutcome = activeOutcome,
+        automatic = false,
+      ) {
+        if (
+          (automatic && historyPaused) ||
+          historyBusy ||
+          !Number.isInteger(nextOffset) ||
+          nextOffset < 0
+        )
+          return;
+        historyBusy = true;
+        const started = performance.now(),
+          requestEpoch = historyRefreshEpoch;
+        const requestedOffset = nextOffset,
+          requestedSelected =
+            nextOutcome === activeOutcome ? selected?.id : null;
+        [
+          "previous",
+          "next",
+          "refreshHistory",
+          "outcomeFilter",
+          "exportHistory",
+        ].forEach((id) => ($(id).disabled = true));
+        $("historyRows").setAttribute("aria-busy", "true");
+        try {
+          const data = await getJSON(
+            `/api/paper/history?limit=${pageSize}&offset=${requestedOffset}${nextOutcome !== "ALL" ? "&outcome=" + encodeURIComponent(nextOutcome) : ""}${requestedSelected ? "&selected_id=" + encodeURIComponent(requestedSelected) : ""}`,
+          );
+          // A paused/resumed automatic read must not replace the review snapshot.
+          if (
+            automatic &&
+            (historyPaused || requestEpoch !== historyRefreshEpoch)
+          )
+            return;
+          validateHistory(data);
+          if (
+            nextOutcome !== "ALL" &&
+            (data.outcome !== nextOutcome ||
+              !Number.isSafeInteger(data.matched_total) ||
+              data.matched_total < 0 ||
+              data.matched_total !== (data.counts[nextOutcome] || 0) ||
+              data.trades.some((t) => t.status !== nextOutcome))
+          )
+            throw Error("History filter response disagrees");
+          if (
+            data.matched_total != null &&
+            (data.matched_total < data.trades.length ||
+              data.matched_total > data.total ||
+              (nextOutcome === "ALL" && data.matched_total !== data.total) ||
+              !Number.isSafeInteger(data.matched_total))
+          )
+            throw Error("Invalid filtered history total");
+          // Build the candidate markup before committing stats, cursor or historyData.
+          const markup = data.trades
+            .map(
+              (t) =>
+                `<tr><td data-label="Trade / opened UTC"><strong>#${esc(t.id)} · ${esc(t.symbol)}</strong><small>${esc(t.opened_utc.replace("T", " ").slice(0, 19))}</small></td><td data-label="Side / setup"><strong>${esc(t.side)} · ${esc(t.timeframe)}</strong><small>${esc(t.pattern)}</small></td><td data-label="Entry">${fmt(t.entry)}</td><td data-label="Stop / target">${fmt(t.sl)} / ${fmt(t.tp)}</td><td data-label="Outcome"><span class="outcome ${t.status}">${esc(t.status)}</span></td><td data-label="Return">${num(t.pnl_r) ? (t.pnl_r > 0 ? "+" : "") + t.pnl_r.toFixed(2) + "R" : "—"}</td><td data-label="Inspect"><button data-trade="${t.id}" aria-pressed="false" aria-label="Inspect paper trade ${t.id}">View</button></td></tr>`,
+            )
+            .join("");
+          if (nextOutcome !== activeOutcome) selected = null;
+          activeOutcome = nextOutcome;
+          $("outcomeFilter").value = activeOutcome;
+          offset = requestedOffset;
+          historyData = data;
+          // Age from request start: network/DB wait is not fresh verification.
+          historyReceipt = started;
+          historyError = "";
+          $("historyStatus").textContent =
+            "Updated " +
+            new Date().toISOString().slice(11, 19) +
+            " UTC · saved simulation records";
+          $("historyStatus").className = "subline";
+          const c = data.counts || {};
+          [
+            ["total", data.total],
+            ["open", c.OPEN || 0],
+            ["wins", c.WIN || 0],
+            ["losses", c.LOSS || 0],
+            ["unknown", c.INCONCLUSIVE || 0],
+          ].forEach(([id, v]) => ($(id).textContent = v));
+          // Preserve the focused button on unchanged polls. When rows do
+          // change, restore the same trade's control, never a different trade.
+          const focusedTrade = $("historyRows").contains(document.activeElement)
+            ? document.activeElement?.dataset.trade
+            : null;
+          if (markup !== renderedHistoryMarkup) {
+            $("historyRows").innerHTML = markup;
+            renderedHistoryMarkup = markup;
+            if (focusedTrade) {
+              const same = Array.from(
+                $("historyRows").querySelectorAll("[data-trade]"),
+              ).find((button) => button.dataset.trade === focusedTrade);
+              (same || $("history")).focus({ preventScroll: true });
+            }
+          }
+          $("historyEmpty").style.display = data.trades.length
+            ? "none"
+            : "block";
+          $("historyEmpty").innerHTML =
+            activeOutcome === "ALL"
+              ? "<h3>No paper trades on this page</h3><p>The simulator waits for a fresh qualified signal. Empty history is not a connection error.</p>"
+              : "<h3>No matching trades on this page</h3><p>Choose All outcomes to review other saved records. The counters above always show all outcomes.</p>";
+          $("pageLabel").textContent =
+            matchedTotal(data) && data.trades.length
+              ? `Trades ${offset + 1}–${Math.min(offset + pageSize, matchedTotal(data))} of ${matchedTotal(data)}${activeOutcome !== "ALL" ? " matching " + activeOutcome : ""} · all records retained locally`
+              : matchedTotal(data)
+                ? "No records on this page · use Previous to return"
+                : "Local history · application/engine/data/paper-auto.sqlite3";
+          if (selected)
+            selected =
+              data.trades.find((t) => t.id === selected.id) ||
+              (data.selected_trade?.id === selected.id
+                ? data.selected_trade
+                : null);
+          if (!selected)
+            selected =
+              data.trades.find((t) => t.status === "OPEN") ||
+              data.trades[0] ||
+              null;
+          detail();
+          draw();
+        } catch (e) {
+          if (
+            automatic &&
+            (historyPaused || requestEpoch !== historyRefreshEpoch)
+          )
+            return;
+          historyError = e.message;
+          $("historyStatus").textContent =
+            "History unavailable · last successful records retained, current outcomes unverified";
+          $("historyStatus").className = "subline danger";
+          $("pageLabel").textContent =
+            "History unavailable · previous rows retained. " + e.message;
+          if (!historyData)
+            $("historyEmpty").innerHTML =
+              "<h3>History could not be read</h3><p>Local storage or the app service is unavailable. No empty or successful record is assumed.</p>";
+        } finally {
+          historyBusy = false;
+          $("historyRows").setAttribute("aria-busy", "false");
+          $("previous").disabled = offset === 0 || !historyData;
+          $("next").disabled =
+            !historyData || offset + pageSize >= matchedTotal(historyData);
+          $("refreshHistory").disabled = false;
+          $("outcomeFilter").disabled = false;
+          $("outcomeFilter").value = activeOutcome;
+          connection();
+        }
+      }
+      function detail() {
+        updateSelection();
+        recordVerification();
+        $("detailBadge").textContent = selected
+          ? "#" + selected.id + " · " + selected.status
+          : "Local only";
+        if (!selected) {
+          $("tradeDetail").innerHTML =
+            "<p>No saved trade selected on this page.</p>";
+          return;
+        }
+        const t = selected;
+        $("tradeDetail").innerHTML =
+          `<div class="eyebrow">${esc(t.side)} / ${esc(t.timeframe)} / ${esc(t.symbol)}</div><h3 style="margin-top:8px">${esc(t.pattern)}</h3><div class="tradelevel"><span>Paper entry</span><strong>${fmt(t.entry)}</strong></div><div class="tradelevel"><span>Stop loss</span><strong style="color:var(--red)">${fmt(t.sl)}</strong></div><div class="tradelevel"><span>Take profit</span><strong style="color:var(--green)">${fmt(t.tp)}</strong></div><div class="tradelevel"><span>Simulated return</span><strong>${num(t.pnl_r) ? t.pnl_r.toFixed(2) + "R" : t.status === "INCONCLUSIVE" ? "Inconclusive · no R" : "Open · awaiting outcome"}</strong></div><div class="note">${esc(t.reason)}<br>Opened ${esc(t.opened_utc)}${t.closed_utc ? "<br>Closed " + esc(t.closed_utc) : ""}</div>`;
+      }
+      function validRows(rows) {
+        if (!Array.isArray(rows)) return [];
+        let prior = -Infinity;
+        for (const r of rows) {
+          if (!r || typeof r !== "object") return [];
+          const t = Date.parse(r.t);
+          if (
+            !Number.isFinite(t) ||
+            t <= prior ||
+            !["o", "h", "l", "c"].every((k) => num(r[k]) && r[k] > 0) ||
+            r.l > Math.min(r.o, r.c) ||
+            r.h < Math.max(r.o, r.c)
+          )
+            return [];
+          prior = t;
+        }
+        return rows;
+      }
+      function updateChartSpacing(rows, frame) {
+        const panel = $("chartSpacing"), button = $("inspectChartIntervals");
+        panel.hidden = rows.length === 0;
+        const spacing = workspaceSpacing(rows, frame), flagged = spacing.long + spacing.short;
+        panel.dataset.issues = String(flagged > 0);
+        button.hidden = !flagged;
+        const qualifier = !spacing.supported ? "Spacing cannot be checked for this timeframe."
+          : rows.length < 2 ? "Fewer than two displayed candles; spacing cannot be checked."
+          : flagged ? `${spacing.long} long and ${spacing.short} very short intervals among ${rows.length - 1} displayed intervals. Normal market closures can cause long intervals; spacing does not establish freshness.`
+          : `No flagged intervals among ${rows.length - 1} displayed intervals; spacing does not establish data freshness.`;
+        setStableText("chartSpacingText", `Candles are evenly spaced, not proportional to elapsed time. ${qualifier}`);
+      }
+      // Identical selection is used for both the canvas and its textual audit.
+      function chartOverlay(frame) {
+        return selected && display && selected.symbol === display.symbol && selected.timeframe === frame ? selected : null;
+      }
+      function paperMarker(rows, overlay, timeKey, priceKey) {
+        const stamp = Date.parse(overlay?.[timeKey]);
+        if (!Number.isFinite(stamp)) return {state:"time"};
+        if (!num(overlay?.[priceKey])) return {state:"price", stamp};
+        if (!rows.length || stamp < Date.parse(rows[0].t) || stamp > Date.parse(rows.at(-1).t)) return {state:"outside", stamp};
+        let idx = 0;
+        for (let i = 1; i < rows.length; i++) {
+          if (Math.abs(Date.parse(rows[i].t) - stamp) < Math.abs(Date.parse(rows[idx].t) - stamp)) idx = i;
+        }
+        return {state:"plotted", stamp, idx, candle:Date.parse(rows[idx].t)};
+      }
+      function updateMarkerReview(rows, overlay) {
+        const section = $("markerReview");
+        section.hidden = !overlay || rows.length === 0;
+        if (section.hidden) return;
+        const historyOk = !historyError && !!historyReceipt && performance.now() - historyReceipt <= 15000;
+        const current = isCurrent();
+        $("markerReviewStatus").dataset.unverified = String(!historyOk || !current);
+        setStableText("markerReviewStatus", `Paper #${overlay.id} · ${current ? "Current analysis snapshot" : "Cached or unverified chart · view only"}\n${historyOk ? "Saved record read verified" : "Saved record unverified · retained for reference"}`);
+        const utc = (t) => new Date(t).toISOString().replace("T", " ").replace("Z", " UTC");
+        const describe = (event) => {
+          if (event.state === "time") return "Not plotted · event time unavailable.";
+          const time = `Event: ${utc(event.stamp)}`;
+          if (event.state === "price") return `${time}\nNot plotted · marker price unavailable.`;
+          if (event.state === "outside") return `${time}\nNot plotted · event time is outside displayed candle timestamps.`;
+          const delta = event.candle - event.stamp;
+          const relation = delta === 0 ? "Exact timestamp match" : `${spacingDuration(Math.abs(delta))} ${delta < 0 ? "before" : "after"} event`;
+          return `${time}\nMarker candle: ${utc(event.candle)}\n${relation}`;
+        };
+        setStableText("markerEntryInfo", describe(paperMarker(rows, overlay, "opened_utc", "entry")));
+        setStableText("markerExitInfo", describe(paperMarker(rows, overlay, "closed_utc", "exit_price")));
+      }
+      function draw() {
+        const cv = $("chart"),
+          box = cv.getBoundingClientRect(),
+          w = box.width,
+          h = box.height,
+          dpr = devicePixelRatio || 1;
+        cv.width = w * dpr;
+        cv.height = h * dpr;
+        const ctx = cv.getContext("2d");
+        ctx.scale(dpr, dpr);
+        const tf = $("tf").value,
+          rows = validRows(display?.candles?.[tf]).slice(-90);
+        updateLatestCandle();
+        updateChartSpacing(rows, tf);
+        const overlay = chartOverlay(tf);
+        updateMarkerReview(rows, overlay);
+        $("emptyChart").style.display = rows.length ? "none" : "grid";
+        $("scaleReview").hidden = !rows.length;
+        if (!rows.length) {
+          $("emptyChart").querySelector("b").textContent = display
+            ? `No ${tf} candles in this snapshot`
+            : "Your chart will appear here";
+          $("emptyChart").querySelector("p").textContent = display
+            ? "Try another timeframe. Retained charts are reference data, not entry permission."
+            : "Waiting for a complete MT5 scan. No prices or results are invented.";
+          $("chartStatus").textContent = `No ${tf} candles`;
+          $("chartNote").textContent =
+            `${tf} · no completed candles available. Waiting for this timeframe; no data is invented.`;
+          return;
+        }
+        const candleLow = Math.min(...rows.map((r) => r.l)),
+          candleHigh = Math.max(...rows.map((r) => r.h));
+        let lo = candleLow, hi = candleHigh;
+        const exitMarker = overlay && paperMarker(rows, overlay, "closed_utc", "exit_price");
+        if (overlay) {
+          // Exit is included only when its marker is actually eligible to be plotted.
+          const levels = [overlay.entry, overlay.sl, overlay.tp];
+          if (exitMarker.state === "plotted") levels.push(overlay.exit_price);
+          lo = Math.min(lo, ...levels);
+          hi = Math.max(hi, ...levels);
+        }
+        const range = hi - lo || Math.max(hi * 0.001, 1);
+        lo -= range * 0.1;
+        hi += range * 0.1;
+        const compression = candleHigh - candleLow < (hi - lo) * 0.1;
+        $("scaleNotice").dataset.compressed = String(compression);
+        setStableText("scaleSummary", compression ? "Candles compressed · inspect price scale" : "Inspect chart price scale");
+        setStableText("scaleNotice", compression
+          ? "Candles occupy less than 10% of the padded price scale; their movement can look flat."
+          : "The scale includes the displayed candles and a margin. Spacing and scale do not establish data freshness.");
+        setStableText("scaleCandleRange", `≈${fmt(candleLow)} to ≈${fmt(candleHigh)}`);
+        setStableText("scalePlotRange", `≈${fmt(lo)} to ≈${fmt(hi)}`);
+        setStableText("scaleInputs", overlay
+          ? `Includes paper #${overlay.id} entry, stop and target${exitMarker.state === "plotted" ? ", plus the plotted exit marker price" : "; no exit marker price is included"}. Only the displayed ${rows.length} candles are used.`
+          : `No matching paper record is overlaid. Only the displayed ${rows.length} candles are used.`);
+        ctx.font = "14px system-ui";
+        const axisValue = (v) =>
+          Math.abs(v) >= 10000
+            ? new Intl.NumberFormat("en-US", {
+                notation: "compact",
+                maximumFractionDigits: 2,
+              }).format(v)
+            : fmt(v);
+        const label = (r) =>
+          new Date(r.t).toISOString().slice(5, 16).replace("T", " ");
+        const firstTime = label(rows[0]),
+          lastTime = label(rows.at(-1)) + " UTC";
+        const right = w > 500 ? 100 : 82,
+          left = 8,
+          top = 20,
+          plot = w - right - left,
+          stackedTimes =
+            ctx.measureText(firstTime).width +
+              ctx.measureText(lastTime).width +
+              16 >
+            plot,
+          bottom = h - (stackedTimes ? 56 : 35),
+          step = plot / rows.length,
+          y = (v) => top + ((hi - v) / (hi - lo)) * (bottom - top);
+        ctx.font = "14px system-ui";
+        ctx.strokeStyle = "#3c4d62";
+        ctx.fillStyle = "#b0bed0";
+        for (let i = 0; i <= 4; i++) {
+          const val = lo + ((hi - lo) * i) / 4,
+            yy = y(val);
+          ctx.beginPath();
+          ctx.moveTo(left, yy);
+          ctx.lineTo(w - right, yy);
+          ctx.stroke();
+          ctx.fillText(axisValue(val), w - right + 8, yy + 5);
+        }
+        rows.forEach((r, i) => {
+          const x = left + (i + 0.5) * step;
+          ctx.strokeStyle = ctx.fillStyle = r.c >= r.o ? "#89ddb0" : "#ff9b9e";
+          ctx.beginPath();
+          ctx.moveTo(x, y(r.h));
+          ctx.lineTo(x, y(r.l));
+          ctx.stroke();
+          ctx.fillRect(
+            x - Math.max(1, step * 0.3),
+            Math.min(y(r.o), y(r.c)),
+            Math.max(2, step * 0.6),
+            Math.max(1, Math.abs(y(r.o) - y(r.c))),
+          );
+        });
+        ctx.fillStyle = "#b0bed0";
+        ctx.fillText(firstTime, left, stackedTimes ? h - 28 : h - 8);
+        ctx.textAlign = "right";
+        ctx.fillText(lastTime, w - right, h - 8);
+        ctx.textAlign = "left";
+        if (overlay) {
+          [
+            ["entry", "ENTRY", "#86bcff"],
+            ["sl", "SL", "#ff9b9e"],
+            ["tp", "TP", "#89ddb0"],
+          ].forEach(([key, label, color]) => {
+            const yy = y(overlay[key]);
+            ctx.strokeStyle = ctx.fillStyle = color;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.moveTo(left, yy);
+            ctx.lineTo(w - right, yy);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            const levelLabel = label + " #" + overlay.id;
+            // The full record ID remains in the saved detail and chart note.
+            ctx.fillText(
+              ctx.measureText(levelLabel).width <= plot - 16
+                ? levelLabel
+                : label,
+              left + 8,
+              Math.max(16, yy - 6),
+            );
+          });
+          const points = [
+            ["opened_utc", "entry", "E", "#86bcff"],
+            ["closed_utc", "exit_price", "X", "#ffd085"],
+          ];
+          for (const [date, key, text, color] of points) {
+            const mapped = paperMarker(rows, overlay, date, key);
+            if (mapped.state !== "plotted") continue;
+            const xx = left + (mapped.idx + 0.5) * step,
+              yy = y(overlay[key]);
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(xx, yy, 5, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.fillText(
+              text,
+              Math.min(xx + 8, w - right - ctx.measureText(text).width - 2),
+              yy + 5,
+            );
+          }
+        }
+        $("chartNote").textContent =
+          `${tf} · ${rows.length} closed candles · ${overlay ? "Paper #" + overlay.id + " entry / stop / target shown. Markers use nearest displayed bar; levels are not broker orders." : "Select a paper trade on this timeframe to see its levels."}`;
+      }
+      function setChartWide(wide) {
+        $("market").classList.toggle("chart-wide", wide);
+        $("chartLayout").setAttribute("aria-expanded", String(wide));
+        $("chartLayout").textContent = wide ? "Restore layout" : "Widen chart";
+        draw();
+      }
+      $("chartLayout").onclick = () =>
+        setChartWide(!$("market").classList.contains("chart-wide"));
+      $("inspectChartIntervals").onclick = () => {
+        // These disclosures show loaded-history events, newest first; chart
+        // flags are scoped to displayed bars. No data or execution state changes.
+        $("latestCandle").open = true;
+        $("candleCoverage").open = true;
+        $("spacingEvents").open = true;
+        spacingPageAnchor = null; spacingPageNotice = ""; spacingPageFilter = "all"; $("spacingFilter").value = "all";
+        updateLatestCandle();
+        const target = $("spacingEvents").querySelector("summary");
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:"nearest", behavior:"auto"});
+      };
+      document.addEventListener("keydown", (event) => {
+        if (
+          event.key === "Escape" &&
+          $("market").classList.contains("chart-wide")
+        ) {
+          setChartWide(false);
+          $("chartLayout").focus({ preventScroll: true });
+        }
+      });
+      $("toggleDiagnostics").onclick = () => {
+        const panel = $("diagnosticPanel");
+        panel.hidden = !panel.hidden;
+        $("toggleDiagnostics").setAttribute(
+          "aria-expanded",
+          String(!panel.hidden),
+        );
+        if (!panel.hidden) updateDiagnostics();
+      };
+      $("copyDiagnostics").onclick = copyDiagnostics;
+      window.addEventListener("resize", updateDiagnostics);
+      $("tf").addEventListener("change", () => {
+        draw();
+        updateDiagnostics();
+      });
+      $("historyRows").addEventListener("click", (e) => {
+        const button = e.target.closest("[data-trade]");
+        if (!button) return;
+        selected = historyData.trades.find(
+          (t) => String(t.id) === button.dataset.trade,
+        );
+        if (selected) {
+          $("tf").value = selected.timeframe;
+          detail();
+          draw();
+          $("chart").scrollIntoView({
+            block: "center",
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? "auto"
+              : "smooth",
+          });
+        }
+      });
+      $("outcomeFilter").onchange = () =>
+        loadHistory(0, $("outcomeFilter").value);
+      $("exportHistory").onclick = exportHistoryPage;
+      $("refreshHistory").onclick = () => loadHistory();
+      function pollHistory() {
+        if (!historyPaused) return loadHistory(offset, activeOutcome, true);
+      }
+      $("pauseHistory").onclick = () => {
+        historyPaused = !historyPaused;
+        historyRefreshEpoch++;
+        $("pauseHistory").setAttribute("aria-pressed", String(historyPaused));
+        $("pauseHistory").textContent = historyPaused
+          ? "Resume auto-refresh"
+          : "Pause auto-refresh";
+        $("historyRefreshNote").hidden = !historyPaused;
+        if (historyPaused)
+          $("pauseHistory").setAttribute(
+            "aria-describedby",
+            "historyRefreshNote",
+          );
+        else $("pauseHistory").removeAttribute("aria-describedby");
+        updateDiagnostics();
+        if (!historyPaused) pollHistory();
+      };
+      $("previous").onclick = () => loadHistory(Math.max(0, offset - pageSize));
+      $("next").onclick = () => loadHistory(offset + pageSize);
+      new ResizeObserver(draw).observe($("chart"));
+      loadWorkspace();
+      loadHistory();
+      loadDemo();
+      setInterval(loadWorkspace, 3000);
+      setInterval(pollHistory, 5000);
+      setInterval(loadDemo, 5000);
+      setInterval(connection, 1000);
+    </script>
+  </body>
+</html>

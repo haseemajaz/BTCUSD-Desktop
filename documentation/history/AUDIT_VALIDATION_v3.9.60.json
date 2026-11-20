@@ -1,0 +1,27 @@
+{
+  "version": "3.9.60-btc",
+  "baseline_tests": 1878,
+  "new_test_methods": 33,
+  "original_methods": 33,
+  "original_assertion_failures": 28,
+  "original_errors": 3,
+  "source_tests": 1911,
+  "fresh_tests": 1911,
+  "skips": 0,
+  "manifest_entries": 404,
+  "stress": {
+    "seed": 3960,
+    "direct_backtester_comparisons": 100,
+    "supported_control_conversions": 100,
+    "full_runner_report_comparisons": 20,
+    "atomic_publications_verified": 40,
+    "source_frames_preserved": 100,
+    "mismatches": 0,
+    "native_mt5": false,
+    "detector": "synthetic confirmed pattern, not detector-harness certification"
+  },
+  "native_windows_mt5_verified": false,
+  "all_database_resource_warnings_resolved": false,
+  "default_risk_changed": false,
+  "numeric_string_support_retained": true
+}

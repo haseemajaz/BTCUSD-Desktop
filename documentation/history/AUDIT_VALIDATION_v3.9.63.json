@@ -1,0 +1,29 @@
+{
+  "version": "3.9.63-btc",
+  "baseline_tests": 1947,
+  "new_test_methods": 26,
+  "original_subtest_assertion_failures": 31,
+  "original_missing_note_errors": 2,
+  "source_tests": 1973,
+  "fresh_tests": 1973,
+  "skips": 0,
+  "source_resource_warnings": 0,
+  "fresh_resource_warnings": 0,
+  "manifest_entries": 416,
+  "stress": {
+    "platform": "linux",
+    "spawned_processes": 4,
+    "serialized_updates": 100,
+    "unique_update_ids": 100,
+    "body_error_recoveries": 20,
+    "verified_audit_entries": 100,
+    "stable_lock_inode": true,
+    "final_reacquisition": true,
+    "remaining_temporary_files": 0,
+    "native_windows": false
+  },
+  "native_windows_mt5_verified": false,
+  "windows_lock_backend_mocked": true,
+  "lock_exit_failure_guarantees_rollback": false,
+  "universal_cleanup_certification": false
+}

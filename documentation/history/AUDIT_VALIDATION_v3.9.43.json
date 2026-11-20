@@ -1,0 +1,86 @@
+{
+  "release": "3.9.43-btc",
+  "environment": {
+    "platform": "Linux",
+    "python": "3.13.14",
+    "packages": {
+      "flask": "3.1.3",
+      "flask-cors": "6.0.5",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6"
+    }
+  },
+  "baseline": {
+    "release": "3.9.42-btc",
+    "manifest_entries": 332,
+    "tests_passed": 1333,
+    "skipped": 0,
+    "archive_sha256": "73cdcb6a9a5015f3f6e422baa7553fb67dcc77cec057738d26b068fb8a0da072"
+  },
+  "initial_probe": {
+    "methods": 13,
+    "raw_failures": 11,
+    "raw_errors": 0,
+    "distinct_bug_count": null
+  },
+  "additional_race_probe": {
+    "controlled_owned_tick_disconnect_failure": true
+  },
+  "updated_suite": {
+    "tests_passed": 1367,
+    "new_methods": 34,
+    "skipped": 0
+  },
+  "execution_stress": {
+    "seed": 3919,
+    "histories": 300,
+    "paired_side_runs": 600,
+    "matched_trade_pairs": 1413,
+    "invariant_failures": 0,
+    "scope": "synthetic executable-surface parity, not detector parity or profitability"
+  },
+  "sizing_stress": {
+    "seed": 3918,
+    "cases": 2000,
+    "accepted": 1501,
+    "rejected": 499,
+    "invariant_failures": 0
+  },
+  "integration": {
+    "fake_native_mt5_module": true,
+    "cleanup_failure_injection": true,
+    "both_subclass_release_orders": true,
+    "concurrent_cooperating_owners": 4,
+    "native_read_disconnect_barriers": [
+      "tick",
+      "history",
+      "account",
+      "spec"
+    ],
+    "native_mt5": false
+  },
+  "syntax": {
+    "python_compilation": true,
+    "frontend_bundles": 5,
+    "execution_token_scan": true
+  },
+  "fresh_extraction": {
+    "tests_passed": 1367,
+    "skipped": 0,
+    "compilation": true,
+    "manifest_entries": 336
+  },
+  "limitations": [
+    "Local lease release does not prove native teardown after shutdown failure",
+    "Registry per cooperating module/process; no direct native/external process/account-switch coordination",
+    "Serialized reads may add contention; no fairness/load/hung-call cancellation proof",
+    "Only generic BTCUSD alias discovery; explicit missing contract remains unavailable",
+    "Cleanup exception notes need not appear in short HTTP/health messages",
+    "Transport/selection not current quote or trade approval",
+    "No actual Windows/MT5 or native broker missing-interval regression",
+    "No new strategy, thresholds, migration, auto repair, execution, detector harness or DOCX",
+    "Existing Node tests may skip without Node",
+    "Existing ResourceWarnings not leak certification",
+    "No bug-free/profitability certification; costs/fills/holdout/demo still needed"
+  ]
+}
