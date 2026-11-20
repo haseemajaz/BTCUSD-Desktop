@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pandas as pd
 
 from event_backtester import (
-    BacktestConfig, EventBacktester, EventTrade, block_bootstrap_equity,
+    BacktestConfig, EventBacktester, block_bootstrap_equity,
     summarize,
 )
 

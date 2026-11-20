@@ -1,6 +1,5 @@
 """Synthetic calendar validation and demo boundary tests; no broker calls."""
 from datetime import timedelta
-from pathlib import Path
 import unittest
 from auto_trader import Blocked
 import test_desktop_v3988 as fixtures

@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 import server
 from live_safety import evidence_freshness
 from analysis_export import render_text, export_latest_to_desktop

@@ -288,7 +288,6 @@ class PaperRiskAuditTests(unittest.TestCase):
                             timestamp=self.now, entry=100, stop_loss=99, take_profit=102)
         plan = SimpleNamespace(approved=True, entry=100, stop_loss=99,
                                take_profit=102, risk_pct=.5, lots=.1, risk_amount=1)
-        import sqlite3
         guard = PortfolioRiskGuard(self.ledger)
         with self.assertRaises(ValueError):
             guard.admit_paper_trade('not-recorded', 'BTCUSD', p, plan)

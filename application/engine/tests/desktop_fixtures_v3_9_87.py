@@ -2,7 +2,7 @@ from pathlib import Path
 from datetime import datetime,timezone,timedelta
 import sys,copy
 ROOT=Path(__file__).resolve().parents[1];sys.path[:0]=[str(ROOT),str(ROOT/'tests')]
-from headless_gui_v3_9_85 import dashboard,inputs,observe
+from headless_gui_v3_9_85 import dashboard,inputs,observe  # noqa: F401  (re-exported for test modules)
 from patterns import Pattern,Direction,PatternType
 from signal_lifecycle import qualify_live_pattern,TIMEFRAME_SECONDS
 NOW=datetime(2026,10,15,12,tzinfo=timezone.utc)

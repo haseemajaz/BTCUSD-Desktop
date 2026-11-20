@@ -1,5 +1,5 @@
 """Fault-injected atomic publication ownership and error precedence."""
-import unittest,tempfile,os,errno,json,math,io
+import unittest,tempfile,os,errno,json,math
 from pathlib import Path
 from contextlib import ExitStack
 from unittest.mock import patch

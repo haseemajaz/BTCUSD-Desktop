@@ -6,7 +6,6 @@ import hashlib
 import fnmatch
 import stat
 from contextlib import closing
-import json
 import re
 import sqlite3
 from pathlib import Path

@@ -1,5 +1,5 @@
 """Offline fault injection. All prices/accounts are synthetic; no native orders."""
-import copy,unittest,sqlite3,tempfile
+import unittest,sqlite3,tempfile
 from contextlib import contextmanager
 from datetime import datetime,timedelta
 from pathlib import Path

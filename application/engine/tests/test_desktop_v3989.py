@@ -1,12 +1,11 @@
 """v89 safety regressions; fake broker only, never native financial execution."""
-from test_desktop_v3988 import DemoExecutionTests as _Fixture, FakeBroker, FakeSource, NS, UTC, APP
-from auto_trader import AutoTrader, Limits, Journal, Blocked
+from test_desktop_v3988 import DemoExecutionTests as _Fixture, NS, APP
+from auto_trader import Limits, Journal, Blocked
 from desktop_app import SetupAPI, SetupControl, expose_setup
 from desktop_host import DesktopHost, safe_token_equal
-from pathlib import Path
 from datetime import timedelta
 from unittest.mock import patch
-import unittest, threading, tempfile, subprocess, sys, os, json
+import unittest, threading, tempfile, subprocess, sys
 
 # Reuse fixture functions, not inherited old test methods/counts.
 class SendBoundaryTests(unittest.TestCase):

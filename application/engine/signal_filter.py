@@ -25,9 +25,7 @@ from datetime import datetime, timezone, timedelta
 from runtime_utils import aware_utc, finite_number, finite_float
 from signal_lifecycle import TIMEFRAME_SECONDS
 from strategy_voter import GROUPS, evidence_records
-from collections import defaultdict
-from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, Optional, Tuple
 
 UTC = timezone.utc
 PKT = timezone(timedelta(hours=5), "PKT")
@@ -601,7 +599,6 @@ def compute_mtf_confluence(scan_results: dict, htf_bias: dict) -> dict:
     Multiple indicators derived from the same prices count once per evidence
     group, preventing detector quantity from manufacturing conviction.
     """
-    from patterns import Direction
 
     bull_count = 0; bear_count = 0
     tf_votes   = {}
@@ -646,20 +643,20 @@ def format_signal_report(pattern, htf_bias: dict, regime: dict,
     kz_str = f"✅ {kz_name}" if kz_active else "⚠️ Outside KZ"
 
     lines = [
-        f"╔═══════════════════════════════════════════",
+        "╔═══════════════════════════════════════════",
         f"║ {stars} Grade {grade}  |  {pattern.timeframe}  |  {pattern.signal}",
         f"║ {pattern.name}",
-        f"╠═══════════════════════════════════════════",
+        "╠═══════════════════════════════════════════",
         f"║ Confidence : {pattern.confidence:.0f}%",
         f"║ Entry      : {pattern.entry:.2f}",
         f"║ Stop Loss  : {pattern.stop_loss:.2f}  (Risk: {abs(pattern.entry-pattern.stop_loss):.2f})",
         f"║ Take Profit: {pattern.take_profit:.2f}  (R:R {pattern.rr})",
-        f"╠═══════════════════════════════════════════",
+        "╠═══════════════════════════════════════════",
         f"║ HTF Bias   : {htf_bias['bias']} (strength {htf_bias['strength']}/10)",
         f"║ Regime     : {regime['name']}  (ATR={regime['atr']:.1f})",
         f"║ Session    : {kz_str}",
-        f"╠═══════════════════════════════════════════",
+        "╠═══════════════════════════════════════════",
         f"║ {pattern.notes[:120]}",
-        f"╚═══════════════════════════════════════════",
+        "╚═══════════════════════════════════════════",
     ]
     return "\n".join(lines)

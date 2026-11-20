@@ -9,7 +9,6 @@ from unittest.mock import patch,Mock
 from test_desktop_v3988 import DemoExecutionTests as _Fixture
 from test_mt5_feed_safety import FakeMT5,load_feed
 from paper_book import PaperBook
-import live_safety
 
 class PaperTests(unittest.TestCase):
     setUp=_Fixture.setUp

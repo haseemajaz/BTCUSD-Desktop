@@ -7,14 +7,12 @@ never replaces the broker feed used for sizing or trade geometry.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass
 from datetime import datetime, timezone, timedelta
-from pathlib import Path
 from threading import Event, Lock, Thread
 from concurrent.futures import ThreadPoolExecutor
-from typing import Callable, Any
+from typing import Callable
 import json
-import copy
 import logging
 from decimal import Decimal, localcontext
 import math
@@ -434,8 +432,23 @@ class PublicDataHub:
                        for p in self.providers}
         self._lock = Lock(); self._stop = Event(); self._thread = None
         self._lifecycle_lock = Lock()
+        self._executor = None
         self._last_history_write = None
         self._load_cache()
+
+    def _pool(self):
+        """One hub-owned executor, reused across refresh cycles (Round 75).
+
+        Previously every refresh created and destroyed a ThreadPoolExecutor.
+        The pool is created lazily under the lifecycle lock and shut down by
+        stop(); a later start()/refresh_once() simply creates a fresh one.
+        """
+        with self._lifecycle_lock:
+            if self._executor is None:
+                self._executor = ThreadPoolExecutor(
+                    max_workers=max(1, min(7, len(self.providers))),
+                    thread_name_prefix="btc-feed")
+            return self._executor
 
     def start(self):
         with self._lifecycle_lock:
@@ -452,14 +465,15 @@ class PublicDataHub:
             self._stop.set()
             if self._thread and self._thread.is_alive():
                 self._thread.join(timeout=2)
+            if self._executor is not None:
+                self._executor.shutdown(wait=False)
+                self._executor = None
 
     def refresh_once(self):
         """Poll every provider concurrently and always return a status snapshot."""
         if not self.enabled:
             return self.snapshot()
-        with ThreadPoolExecutor(max_workers=max(1, min(7, len(self.providers))),
-                                thread_name_prefix="btc-feed-check") as pool:
-            list(pool.map(self._poll_one, self.providers))
+        list(self._pool().map(self._poll_one, self.providers))
         self._persist_cache()
         self._write_history_if_due()
         return self.snapshot()
@@ -478,9 +492,7 @@ class PublicDataHub:
                             due.append(p)
                 if not due:
                     self._stop.wait(0.5); continue
-                with ThreadPoolExecutor(max_workers=max(1, min(7, len(due))),
-                                        thread_name_prefix="btc-feed") as pool:
-                    list(pool.map(self._poll_one, due))
+                list(self._pool().map(self._poll_one, due))
                 self._persist_cache()
                 self._write_history_if_due()
             except Exception:

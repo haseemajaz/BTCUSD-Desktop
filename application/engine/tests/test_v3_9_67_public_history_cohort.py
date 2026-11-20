@@ -5,7 +5,6 @@ import unittest
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
 from unittest.mock import patch
-import public_data as public
 from public_data import PublicDataHub,Provider,FeedState
 NOW=datetime(2026,10,8,12,tzinfo=timezone.utc)
 TARGET=NOW-timedelta(hours=24)

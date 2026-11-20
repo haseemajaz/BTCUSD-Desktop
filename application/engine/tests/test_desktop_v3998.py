@@ -2,7 +2,6 @@
 import unittest
 from unittest.mock import patch
 from test_desktop_v3992 import PaperTests as _Fixture
-from paper_book import PaperBook
 
 class RecordIdentityTests(unittest.TestCase):
     setUp=_Fixture.setUp

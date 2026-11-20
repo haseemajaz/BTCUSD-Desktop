@@ -8,7 +8,6 @@ from runtime_utils import finite_number, finite_float
 from detectors import run_detectors
 from signal_filter import SignalFilter
 from signal_lifecycle import partition_entry_candidates
-import math
 
 
 def timeframe_delta(timeframe: str) -> timedelta:

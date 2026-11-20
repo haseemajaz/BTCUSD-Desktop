@@ -17,7 +17,7 @@ from numbers import Real
 from runtime_utils import atomic_json_write, finite_number, finite_float
 from data_manager import TIMEFRAME_MINUTES, assert_usable, inspect_quality, normalize_ohlc
 
-from patterns import scan_all, Direction, PatternType
+from patterns import scan_all, Direction
 
 try:
     from mt5_feed import MT5Feed
@@ -798,7 +798,7 @@ def run_backtest(timeframes=None, bars=500, min_confidence=68.0,
     regime_data = {}
 
     print(f"\n{'='*56}")
-    print(f"  BTCUSD Backtest Engine")
+    print("  BTCUSD Backtest Engine")
     print(f"  Timeframes : {tfs}")
     print(f"  History    : {bars} bars per TF")
     print(f"  Min Conf   : {min_confidence}%")
@@ -850,7 +850,7 @@ def run_backtest(timeframes=None, bars=500, min_confidence=68.0,
 
     # Print summary
     print(f"\n{'='*56}")
-    print(f"  BACKTEST RESULTS SUMMARY")
+    print("  BACKTEST RESULTS SUMMARY")
     print(f"{'='*56}")
     print(f"  Total trades  : {results['total_trades']}")
     print(f"  Win rate      : {results['win_rate']}%")
@@ -860,7 +860,7 @@ def run_backtest(timeframes=None, bars=500, min_confidence=68.0,
     print(f"  Profit factor : {results['profit_factor']}")
     print(f"  Expectancy    : {results['expectancy']:+.3f}R per trade")
     print(f"  Max drawdown  : {results['max_drawdown_r']:.2f}R")
-    print(f"\n  Top strategies by win rate:")
+    print("\n  Top strategies by win rate:")
     for sname, s in list(results["by_strategy"].items())[:5]:
         print(f"    {sname:<30} {s['win_rate']}% WR  {s['total_r']:+.1f}R  ({s['total']} trades)")
 

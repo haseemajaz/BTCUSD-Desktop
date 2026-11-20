@@ -1,7 +1,6 @@
 """Read-only Windows/MT5 history diagnostics. No trade or state mutation."""
 import argparse
 import json
-from pathlib import Path
 from runtime_utils import atomic_json_write
 from live_history import collect_live_histories, history_signal_gate
 from data_manager import TIMEFRAME_MINUTES

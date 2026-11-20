@@ -17,7 +17,7 @@ import argparse
 from datetime import datetime, timezone, timedelta
 
 from mt5_feed import MT5Feed
-from patterns import scan_all, Direction, PatternType, build_market_context
+from patterns import scan_all, build_market_context
 from alerts import AlertDeduplicator, fire_alert
 from gui_dashboard import GUIDashboard
 from signal_filter import SignalFilter, compute_mtf_confluence, format_signal_report

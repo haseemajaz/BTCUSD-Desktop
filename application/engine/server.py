@@ -12,8 +12,8 @@ _server_stop = threading.Event()
 import time
 import json
 import sys
-import traceback
 import copy
+import ipaddress
 import os
 import math
 from datetime import datetime, timezone, timedelta
@@ -46,7 +46,9 @@ except ImportError:
     MT5_AVAILABLE = False
 
 try:
-    from backtest import run_backtest, detect_regime, confluence_score, RESULTS_FILE
+    # Availability probe: the names are re-imported locally where used; this
+    # import exists to prove the backtest module exposes them (Round 75).
+    from backtest import run_backtest, detect_regime, confluence_score, RESULTS_FILE  # noqa: F401
     BACKTEST_AVAILABLE = True
 except ImportError:
     BACKTEST_AVAILABLE = False
@@ -75,7 +77,7 @@ try:
         init_db, save_setup, save_all_signal, setup_already_fired,
         resolve_pending_via_ticks, save_tick,
         get_backtest_analytics, get_db_stats,
-        export_to_json, auto_export_json
+        export_to_json
     )
     DB_AVAILABLE = True
     init_db()
@@ -210,7 +212,7 @@ def _paper_loop(stop_event=None):
 
 @app.route("/workspace")
 def workspace_page():
-    return Response((BASE_DIR/"workspace.html").read_text(encoding="utf-8"),mimetype="text/html")
+    return Response(_read_text_cached(BASE_DIR/"workspace.html"),mimetype="text/html")
 
 
 @app.route("/api/paper/history")
@@ -311,12 +313,29 @@ SCAN_INTERVAL = 8
 
 
 # ── Response integrity and browser safety headers ────────────
+def _remote_is_loopback(remote_addr):
+    """True only for a syntactically valid loopback remote address."""
+    try:
+        return ipaddress.ip_address(remote_addr or "").is_loopback
+    except ValueError:
+        return False
+
+
 @app.before_request
 def protect_mutating_api():
     """Make preflight side-effect free and protect every mutating API."""
     if request.method == "OPTIONS" and request.path.startswith("/api/"):
         return app.make_default_options_response()
     if request.method not in {"POST", "PUT", "PATCH", "DELETE"}:
+        # Round 75: API reads were previously open to any client that could
+        # reach a non-loopback bind. Loopback readers (the desktop app and a
+        # local browser) are unaffected; remote readers must present the API
+        # token, and fail closed when no token is configured.
+        if request.method in {"GET", "HEAD"} and request.path.startswith("/api/") \
+                and not _remote_is_loopback(request.remote_addr):
+            supplied = request.headers.get("X-BTCUSD-API-Token", "")
+            if not api_token or not valid_api_token(api_token, supplied):
+                return jsonify({"error": "Valid API token required for remote access"}), 401
         return None
     if not request.path.startswith("/api/"):
         return None
@@ -340,16 +359,47 @@ def harden_response(response):
     response.headers["Permissions-Policy"] = (
         "camera=(), microphone=(), geolocation=(), payment=()"
     )
+    if response.mimetype == "text/html":
+        # Round 75: CSP in report-only mode first — it records violations
+        # without breaking the inline-heavy pages; enforcement is a later
+        # step once the reports have been reviewed.
+        response.headers["Content-Security-Policy-Report-Only"] = (
+            "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+            "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+            "connect-src 'self'; font-src 'self' data:; object-src 'none'; "
+            "base-uri 'self'; frame-ancestors 'self'"
+        )
     if request.path.startswith("/api/") or request.path == "/publication-guard.js":
         response.headers["Cache-Control"] = "no-store, max-age=0"
     return response
+
+
+# ── Static text cache (Round 75) ─────────────────────────────
+# Pages and vendor scripts were re-read from disk on every request (up to
+# ~230 KB per hit). Cache the decoded text keyed by (mtime_ns, size); any
+# edit invalidates naturally on the next stat.
+_page_cache = {}
+_page_cache_lock = threading.Lock()
+
+
+def _read_text_cached(path):
+    stat = path.stat()  # raises OSError exactly like read_text did
+    stamp = (stat.st_mtime_ns, stat.st_size)
+    with _page_cache_lock:
+        hit = _page_cache.get(path)
+        if hit is not None and hit[0] == stamp:
+            return hit[1]
+    text = path.read_text(encoding="utf-8")
+    with _page_cache_lock:
+        _page_cache[path] = (stamp, text)
+    return text
 
 
 @app.route("/publication-guard.js")
 def publication_guard_script():
     """Serve the fixed browser publication contract, never arbitrary paths."""
     try:
-        return Response((BASE_DIR / "publication_guard.js").read_text(encoding="utf-8"),
+        return Response(_read_text_cached(BASE_DIR / "publication_guard.js"),
                         mimetype="application/javascript")
     except OSError:
         return Response("/* Publication guard unavailable: interfaces fail closed. */", status=503,
@@ -360,7 +410,7 @@ def publication_guard_script():
 def local_research_chart_script():
     """Serve only the pinned local research-chart dependency."""
     try:
-        return Response((BASE_DIR / "vendor" / "chart-4.4.1.umd.js").read_text(encoding="utf-8"),
+        return Response(_read_text_cached(BASE_DIR / "vendor" / "chart-4.4.1.umd.js"),
                         mimetype="application/javascript")
     except OSError:
         return Response("/* Local chart library unavailable. */", status=503,
@@ -371,16 +421,14 @@ def local_research_chart_script():
 @app.route("/")
 def index():
     try:
-        with open(BASE_DIR / "dashboard.html", "r", encoding="utf-8") as f:
-            return f.read()
+        return _read_text_cached(BASE_DIR / "dashboard.html")
     except FileNotFoundError:
         return "<h2>dashboard.html not found in this folder</h2>", 404
 
 @app.route("/backtest")
 def backtest_page():
     try:
-        with open(BASE_DIR / "backtest.html", "r", encoding="utf-8") as f:
-            return f.read()
+        return _read_text_cached(BASE_DIR / "backtest.html")
     except FileNotFoundError:
         return "<h2>backtest.html not found</h2>", 404
 
@@ -388,8 +436,7 @@ def backtest_page():
 @app.route("/radar")
 def radar_page():
     try:
-        with open(BASE_DIR / "radar.html", "r", encoding="utf-8") as handle:
-            return handle.read()
+        return _read_text_cached(BASE_DIR / "radar.html")
     except FileNotFoundError:
         return "<h2>radar.html not found</h2>", 404
 
@@ -398,8 +445,7 @@ def radar_page():
 @app.route("/btcusd-terminal")
 def btcusd_terminal_page():
     try:
-        with open(BASE_DIR / "market_terminal.html","r",encoding="utf-8") as handle:
-            return handle.read()
+        return _read_text_cached(BASE_DIR / "market_terminal.html")
     except FileNotFoundError:
         return "<h2>market_terminal.html not found</h2>",404
 

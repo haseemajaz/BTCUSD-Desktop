@@ -5,10 +5,8 @@ Only state transitions are emitted as events, preventing duplicate alerts.
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from pathlib import Path
-from runtime_utils import resolve_project_path, atomic_json_write, strict_json_read, aware_utc, finite_number
+from runtime_utils import atomic_json_write, strict_json_read, aware_utc, finite_number
 import hashlib
-import json
 import math
 from signal_lifecycle import TIMEFRAME_SECONDS
 

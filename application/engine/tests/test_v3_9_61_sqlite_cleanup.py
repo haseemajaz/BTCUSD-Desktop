@@ -1,5 +1,5 @@
 """Preserve primary SQLite failures; cleanup is best effort, never success."""
-import unittest,sqlite3,tempfile,io
+import unittest,tempfile,io
 from pathlib import Path
 from contextlib import redirect_stdout
 from unittest.mock import Mock,patch

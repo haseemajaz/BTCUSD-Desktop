@@ -5,7 +5,7 @@ Runs in its own thread alongside the scanner loop.
 """
 
 import tkinter as tk
-from tkinter import ttk, font, messagebox
+from tkinter import ttk, messagebox
 import threading
 import copy
 import logging

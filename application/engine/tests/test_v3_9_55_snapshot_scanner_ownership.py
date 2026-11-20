@@ -1,7 +1,6 @@
 """Snapshot publication preflight and partial scanner construction ownership."""
 import ast
 import io
-import json
 import sqlite3
 import sys
 import tempfile

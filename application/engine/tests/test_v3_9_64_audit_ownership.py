@@ -1,5 +1,5 @@
 """Audit IO failures, incomplete appends and path-lock owner lifetimes."""
-import unittest,tempfile,gc,weakref,os,json
+import unittest,tempfile,gc,weakref
 from pathlib import Path
 from contextlib import ExitStack
 from unittest.mock import patch

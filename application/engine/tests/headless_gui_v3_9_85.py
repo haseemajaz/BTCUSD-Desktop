@@ -1,8 +1,7 @@
 """Execute packaged GUI code with only Tk imports replaced by widget doubles."""
-import ast,sys,copy,threading,time
+import ast,sys
 from pathlib import Path
 from types import SimpleNamespace as NS
-from datetime import datetime,timezone
 
 class Widget:
     def __init__(self,parent=None,**kwargs):

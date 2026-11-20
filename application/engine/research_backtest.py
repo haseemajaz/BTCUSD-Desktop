@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
-import pandas as pd
 
 from detectors import run_detectors
 from event_backtester import BacktestConfig, EventBacktester, summarize

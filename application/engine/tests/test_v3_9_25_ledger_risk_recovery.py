@@ -1,5 +1,4 @@
 """Regression probes for persisted paper outcomes and risk recovery."""
-import copy
 import json
 import math
 import tempfile

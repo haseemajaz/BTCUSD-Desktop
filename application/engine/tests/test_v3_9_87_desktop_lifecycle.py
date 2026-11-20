@@ -3,7 +3,7 @@ import copy,unittest
 from pathlib import Path
 from datetime import timedelta
 from unittest.mock import patch
-from desktop_fixtures_v3_9_87 import fresh_data,dashboard_at,NOW,observe,build,UIWidget
+from desktop_fixtures_v3_9_87 import fresh_data,dashboard_at,NOW,observe,build
 from desktop_eligibility import filter_display_signals
 from signal_lifecycle import TIMEFRAME_SECONDS
 ROOT=Path(__file__).resolve().parents[1]

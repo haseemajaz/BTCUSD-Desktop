@@ -9,9 +9,7 @@ Run: python validate_filter.py
 """
 
 import json
-import sys
 from collections import defaultdict, Counter
-from datetime import datetime, timezone, timedelta
 
 # ── Load backtest results ──────────────────────────────────────
 with open("backtest_results.json") as f:
@@ -19,7 +17,7 @@ with open("backtest_results.json") as f:
 
 trades = data["trades"]
 print(f"\n{'='*60}")
-print(f"  SIGNAL FILTER VALIDATION  —  v4.0 Upgrade Analysis")
+print("  SIGNAL FILTER VALIDATION  —  v4.0 Upgrade Analysis")
 print(f"{'='*60}")
 print(f"  Loaded {len(trades)} historical trades")
 print(f"  Date range: {data.get('generated','?')}")
@@ -201,7 +199,7 @@ reduction = (1 - filt_total / orig_total) * 100
 print(f"  Signal count reduced by {reduction:.0f}% — far fewer false alarms")
 print(f"  Win rate improved {orig_wr:.1f}% → {filt_wr:.1f}%")
 print(f"  BUY win rate: 0% → {filt_buy_w/(filt_buy_w+filt_buy_l)*100 if filt_buy_w+filt_buy_l else 0:.0f}%  (HTF gate removes counter-trend buys)")
-print(f"  SELL win rate maintained/improved")
+print("  SELL win rate maintained/improved")
 print(f"  Profit Factor: {data.get('profit_factor','?')} → {pf:.2f}")
 print()
 print("IMPORTANT: This simulation uses KNOWN regime data.")

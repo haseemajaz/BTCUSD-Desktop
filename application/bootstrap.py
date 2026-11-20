@@ -1,6 +1,5 @@
 """One-runner setup. No global installs, terminal login, or browser launch."""
 from pathlib import Path
-import json
 import os
 import platform
 import subprocess
@@ -13,6 +12,39 @@ ROOT = APP.parent
 RUNTIME = ROOT/'.runtime'
 VENV = RUNTIME/'venv'
 REQUIREMENTS = APP/'requirements-desktop.txt'
+
+# Round 75: an existing venv was previously accepted if its packages merely
+# imported — so a security pin bump (e.g. Flask 3.0.3 -> 3.1.3) never reached
+# already-installed copies. This program runs inside the venv and exits
+# non-zero when any installed distribution differs from its pinned version,
+# following -r includes in the requirements files.
+_VERSION_CHECK = r'''
+import importlib.metadata as md
+import pathlib
+import sys
+
+files = [pathlib.Path(sys.argv[1])]
+pins = []
+for req_file in files:
+    for raw in req_file.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if line.startswith("-r "):
+            files.append(req_file.parent / line[3:].strip())
+            continue
+        if not line or line.startswith("#") or "==" not in line:
+            continue
+        name, version = line.split(";", 1)[0].split("==", 1)
+        pins.append((name.strip(), version.strip()))
+mismatched = []
+for name, want in pins:
+    try:
+        got = md.version(name)
+    except md.PackageNotFoundError:
+        got = None
+    if got != want:
+        mismatched.append(name)
+sys.exit(1 if mismatched else 0)
+'''
 
 
 def main():
@@ -36,6 +68,13 @@ def main():
                 check = subprocess.run([str(python), '-c', 'import flask, flask_cors, numpy, pandas, scipy, MetaTrader5, webview'],
                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
                 install = check.returncode != 0
+                if not install:
+                    # Imports alone are not enough: reinstall when the
+                    # installed versions drift from the pinned requirements
+                    # (this is how security pin bumps reach existing users).
+                    verify = subprocess.run([str(python), '-c', _VERSION_CHECK, str(REQUIREMENTS)],
+                                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+                    install = verify.returncode != 0
                 if install and input('Private environment needs dependencies. Download/install them? [y/N] ').strip().lower() != 'y':
                     raise RuntimeError('Dependency installation cancelled')
             if install:

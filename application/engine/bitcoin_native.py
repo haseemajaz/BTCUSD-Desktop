@@ -7,10 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-import csv
-import math
 from context_csv import context_max_age, latest_context_row, optional_number, normalize_context_record
-import numpy as np
 import pandas as pd
 
 from patterns import PatternType, Direction, _atr, _make, _ts

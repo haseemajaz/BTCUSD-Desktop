@@ -7,7 +7,7 @@ allows only fresh, closed-candle confirmation events to become actionable.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta
 import copy
 import math
 from typing import Any

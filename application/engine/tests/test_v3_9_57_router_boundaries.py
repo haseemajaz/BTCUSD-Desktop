@@ -2,7 +2,6 @@
 import json
 import unittest
 from types import SimpleNamespace as NS,MappingProxyType
-from unittest.mock import Mock
 from regime_router import RegimeRouter
 from patterns import PatternType
 

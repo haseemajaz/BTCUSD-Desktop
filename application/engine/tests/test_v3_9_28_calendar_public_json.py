@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from news_gate import NewsGate, NewsEvent
 from runtime_utils import strict_json_loads, strict_json_read, atomic_json_write
-from public_data import PublicDataHub, Provider, FeedState, _book_imbalance, _num
+from public_data import PublicDataHub, Provider, _book_imbalance, _num
 
 NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
 

@@ -1,10 +1,10 @@
 """Actual packaged GUI methods; Tk imports replaced, no native UI or broker."""
-import copy,unittest,logging
+import copy,unittest
 from pathlib import Path
 from datetime import datetime,timezone,timedelta
 from types import SimpleNamespace as NS
 from unittest.mock import patch
-from headless_gui_v3_9_85 import dashboard,inputs,observe,Widget
+from headless_gui_v3_9_85 import dashboard,inputs,observe
 ROOT=Path(__file__).resolve().parents[1]
 NOW=datetime(2026,10,15,12,tzinfo=timezone.utc)
 

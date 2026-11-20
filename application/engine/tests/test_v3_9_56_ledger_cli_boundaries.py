@@ -1,6 +1,5 @@
 """Ledger inspection CLI ownership, bounded queries and strict output."""
 import io
-import json
 import math
 import sqlite3
 import sys

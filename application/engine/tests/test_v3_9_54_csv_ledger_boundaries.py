@@ -1,6 +1,4 @@
 """Historical wire fidelity and failed-ledger ownership regressions."""
-import csv
-import io
 import json
 import hashlib
 import sqlite3
@@ -8,8 +6,6 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch,Mock
-import pandas as pd
-import numpy as np
 from data_manager import _parse_ohlc_csv,read_ohlc_csv,write_snapshot,load_snapshot,inspect_quality,assert_usable
 from trade_ledger import TradeLedger
 from event_backtester import EventBacktester

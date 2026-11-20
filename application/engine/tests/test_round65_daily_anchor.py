@@ -1,5 +1,5 @@
 """Synthetic journal-loss and changed-anchor tests. No broker/terminal I/O."""
-import sqlite3, unittest
+import unittest
 from unittest.mock import patch
 from auto_trader import Journal, Blocked
 import test_desktop_v3988 as fixtures

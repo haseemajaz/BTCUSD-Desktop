@@ -6,7 +6,7 @@ import subprocess
 import sys
 import threading
 import unittest
-from contextlib import ExitStack,redirect_stdout,closing
+from contextlib import ExitStack,redirect_stdout
 from datetime import datetime,timezone
 from pathlib import Path
 from types import SimpleNamespace as NS
@@ -112,7 +112,6 @@ class ExistingWorkerBoundaryTests(unittest.TestCase):
 
 from web_workers import WebWorkers,error_text
 import os
-import signal
 import time
 
 class WorkerOwnershipTests(unittest.TestCase):

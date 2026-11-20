@@ -1,6 +1,5 @@
 """Private loopback service owned by the native window; no browser launch."""
 from contextlib import contextmanager
-from datetime import datetime, timezone
 import copy
 import secrets
 import threading

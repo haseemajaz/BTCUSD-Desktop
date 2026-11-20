@@ -3,7 +3,6 @@ import unittest
 import math
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import patch
 
 import numpy as np

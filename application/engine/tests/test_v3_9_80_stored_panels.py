@@ -1,5 +1,5 @@
 """Execute stored-panel JavaScript validation with Node; no broker/user data."""
-import json,re,shutil,subprocess,unittest
+import re,shutil,subprocess,unittest
 from pathlib import Path
 
 @unittest.skipUnless(shutil.which('node'),'Node required')

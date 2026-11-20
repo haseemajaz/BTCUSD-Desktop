@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import replace
-import math
 from event_backtester import EventBacktester, summarize, _required_columns, validate_backtest_config
 from runtime_utils import finite_number, finite_float
 from calibration import BinnedCalibrator

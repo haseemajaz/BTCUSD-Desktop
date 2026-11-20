@@ -1,5 +1,5 @@
 """Depth failures must remain validation errors without creating output."""
-import json,tempfile,unittest,copy
+import tempfile,unittest,copy
 from pathlib import Path
 from unittest.mock import patch
 import server

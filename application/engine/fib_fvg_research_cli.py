@@ -1,8 +1,6 @@
 """Run point-in-time FVG research on a broker-exported OHLCV CSV."""
 import argparse
-from pathlib import Path
 import json
-import pandas as pd
 
 from fib_fvg_research import backtest_fvg_timeframe
 from data_manager import read_ohlc_csv

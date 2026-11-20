@@ -1,6 +1,6 @@
 # BTCUSD Desktop v3.9.102 + merged visuals — start here
 
-**Current package: Round 74 Foundations + One Look, based on Round 73.** Read `COMPLETE_PACKAGE_ROUND74.md` for the current changes and validation (foundations: git, single version source, pinned dependencies; visual: shared design tokens, dashboard parity — no trading-logic changes, engine still v3.9.102-btc); `COMPLETE_PACKAGE_ROUND68.md` explains the session-bound news calendar. Prior notes describe earlier baselines.
+**Current package: Round 75 Steps 0–1, on the landed Round 74 (Foundations + One Look), based on Round 73.** Read `COMPLETE_PACKAGE_ROUND75.md` for the current changes and validation (security pin bump + bootstrap version check, lint/CI hardening, page caching, CSP report-only, standalone read auth — no trading-logic changes, engine still v3.9.102-btc); `COMPLETE_PACKAGE_ROUND74.md` covers the foundations and visual round beneath it; `COMPLETE_PACKAGE_ROUND68.md` explains the session-bound news calendar. Prior notes describe earlier baselines.
 
 This is the **complete application package**, combining the supplied Visual Round 37 branch with complementary presentation improvements from the separate Round 30 branch. No patch copying is required. Read `COMPLETE_PACKAGE_MERGED.md` for merge provenance, safe upgrade instructions and current validation limits. Earlier package notes describe their own branches, not the current merge. The backend builds on v3.9.102-btc; this is not a reconstructed v3.9.103 desktop release.
 

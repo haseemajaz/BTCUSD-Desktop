@@ -6,7 +6,6 @@ from datetime import datetime, timezone
 from runtime_utils import atomic_json_write
 import math
 
-import numpy as np
 import pandas as pd
 
 

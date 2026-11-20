@@ -7,7 +7,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace as NS
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 from live_safety import validate_live_quote
 from test_mt5_feed_safety import FakeMT5, load_feed
 from test_v3_9_23_persistence_publication import pattern, plan, packet, NOW

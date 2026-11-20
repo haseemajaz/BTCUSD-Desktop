@@ -1187,8 +1187,8 @@ def detect_killzones(df, tf):
                     results.append(mk(
                         f"NY KZ — Potential London Reversal ({urgency})",
                         Direction.NEUTRAL, 68,
-                        f"Price moving against London direction. Possible NY reversal setup. "
-                        f"Wait for strong confirmation candle before entry. High R:R if confirmed.",
+                        "Price moving against London direction. Possible NY reversal setup. "
+                        "Wait for strong confirmation candle before entry. High R:R if confirmed.",
                         sl_m=1.5, tp_m=3.5
                     ))
         except Exception:

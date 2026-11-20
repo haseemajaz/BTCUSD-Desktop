@@ -2,7 +2,7 @@
 from pathlib import Path
 from contextlib import closing
 from unittest.mock import patch
-import hashlib,io,json,sqlite3,tempfile,unittest
+import hashlib,io,sqlite3,tempfile,unittest
 import integrity_check as ic
 
 def symlink(test, link, target, **kwargs):

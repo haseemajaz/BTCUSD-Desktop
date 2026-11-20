@@ -8,7 +8,6 @@ fixed bins and beta-binomial smoothing.
 from __future__ import annotations
 
 from dataclasses import dataclass, asdict
-import json
 import math
 from pathlib import Path
 from runtime_utils import atomic_json_write, finite_number, strict_json_read
