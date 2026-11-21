@@ -3,6 +3,7 @@ from contextlib import contextmanager
 import copy
 import secrets
 import threading
+import time
 import urllib.request
 
 from live_safety import publication_readiness
@@ -66,6 +67,12 @@ class DesktopHost:
         self.bootstrap_code = secrets.token_urlsafe(32)
         self.session_secret = secrets.token_urlsafe(32)
         self._bootstrap_used = False
+        # Round 77: the single-use check-and-set runs under a lock (the
+        # server is threaded) and the code expires — Round 76 left it
+        # valid for the whole process lifetime.
+        self._bootstrap_lock = threading.Lock()
+        self._bootstrap_created = time.monotonic()
+        self.BOOTSTRAP_TTL_SECONDS = 900
         self.http = None
         self.thread = None
         self.started = False
@@ -78,9 +85,13 @@ class DesktopHost:
             return jsonify(self.status())
         @app.get('/desktop/bootstrap/<token>')
         def bootstrap(token):
-            if self._bootstrap_used or not safe_token_equal(token, self.bootstrap_code):
-                return 'Forbidden', 403
-            self._bootstrap_used = True
+            with self._bootstrap_lock:
+                expired = (time.monotonic() - self._bootstrap_created
+                           > self.BOOTSTRAP_TTL_SECONDS)
+                if self._bootstrap_used or expired \
+                        or not safe_token_equal(token, self.bootstrap_code):
+                    return 'Forbidden', 403
+                self._bootstrap_used = True
             response = make_response(redirect('/workspace'))
             response.set_cookie('btcusd_desktop', self.session_secret, httponly=True, samesite='Strict', path='/')
             response.headers['Cache-Control'] = 'no-store'

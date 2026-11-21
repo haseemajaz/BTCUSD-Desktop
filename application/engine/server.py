@@ -15,6 +15,7 @@ import sys
 import copy
 import ipaddress
 import os
+import secrets
 import math
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -133,6 +134,25 @@ cors_origin = os.environ.get("BTCUSD_CORS_ORIGIN", "").strip()
 api_token = os.environ.get("BTCUSD_API_TOKEN", "")
 if CORS_AVAILABLE and cors_origin:
     CORS(app, origins=[cors_origin])
+
+# Round 77: the standalone __main__ entry sets a per-process local
+# mutation token. Mutations that arrive WITHOUT a browser Origin
+# (curl, scripts, other local processes) must present it; browser
+# flows (Origin present) and desktop mode (DesktopHost's cookie gate)
+# are unaffected. It stays None under the test client and in desktop
+# mode — DesktopHost uses its own make_server, never this entry.
+_local_mutation_token = None
+
+# Round 77: CSP violation reports finally have somewhere to go.
+_CSP_REPORTS = {"count": 0, "last": []}
+
+
+def _public_error(exc) -> str:
+    """Error text for API responses without absolute filesystem paths."""
+    msg = str(exc)
+    for base in (str(DATA_DIR), str(BASE_DIR)):
+        msg = msg.replace(base, "<app>")
+    return msg
 
 # ── Live scanner state ────────────────────────────────────────
 state = {
@@ -364,12 +384,21 @@ def protect_mutating_api():
     """Make preflight side-effect free and protect every mutating API."""
     if request.method == "OPTIONS" and request.path.startswith("/api/"):
         return app.make_default_options_response()
+    # Round 77: DNS-rebinding guard — an /api/ request whose Host is not
+    # loopback is only legitimate as a token-authenticated remote call.
+    if request.path.startswith("/api/"):
+        host_name = (request.host or "").split(":")[0].strip().strip("[]").lower()
+        if host_name and host_name not in {"127.0.0.1", "localhost", "::1"}:
+            supplied = request.headers.get("X-BTCUSD-API-Token", "")
+            if not api_token or not valid_api_token(api_token, supplied):
+                return jsonify({"error": "Host not allowed"}), 403
     if request.method not in {"POST", "PUT", "PATCH", "DELETE"}:
         # Round 75: API reads were previously open to any client that could
         # reach a non-loopback bind. Loopback readers (the desktop app and a
         # local browser) are unaffected; remote readers must present the API
         # token, and fail closed when no token is configured.
-        if request.method in {"GET", "HEAD"} and request.path.startswith("/api/") \
+        # Round 77: the gate covers pages/assets too, not only /api/.
+        if request.method in {"GET", "HEAD"} \
                 and not _remote_is_loopback(request.remote_addr):
             supplied = request.headers.get("X-BTCUSD-API-Token", "")
             if not api_token or not valid_api_token(api_token, supplied):
@@ -382,11 +411,45 @@ def protect_mutating_api():
         if not valid_api_token(api_token, supplied):
             return jsonify({"error": "Valid API token required"}), 401
     origin = request.headers.get("Origin") or ""
+    # Round 77: in standalone mode (serve() ran, no configured token), a
+    # mutation with NO Origin is a local process, not a browser — it
+    # must present the per-process local token printed at startup.
+    if not origin and _local_mutation_token is not None:
+        supplied = request.headers.get("X-BTCUSD-API-Token", "")
+        if not valid_api_token(_local_mutation_token, supplied):
+            return jsonify({"error": "Local mutation token required "
+                                     "(see the server startup log)"}), 401
     if not safe_mutation_origin(origin, request.host_url, cors_origin):
         return jsonify({"error": "Cross-origin mutation rejected"}), 403
     if _server_stop.is_set():
         return jsonify({"error": "Web server stopping or stopped"}), 503
     return None
+
+
+@app.post("/csp-report")
+def csp_report():
+    """Collect CSP violation reports (Round 77).
+
+    Round 75 shipped the report-only policy with no reporting endpoint,
+    so 'enforce once reports are reviewed' had no data source. Reports
+    are counted and the last few directive/URI pairs kept for the
+    system-status payload; nothing else is stored.
+    """
+    try:
+        payload = request.get_json(force=False, silent=True)
+        reports = payload if isinstance(payload, list) else [payload]
+        for item in reports:
+            if not isinstance(item, dict):
+                continue
+            body = item.get("csp-report") if isinstance(item.get("csp-report"), dict) else item
+            _CSP_REPORTS["count"] += 1
+            _CSP_REPORTS["last"] = (_CSP_REPORTS["last"] + [{
+                "directive": str(body.get("violated-directive", ""))[:80],
+                "blocked": str(body.get("blocked-uri", ""))[:120],
+            }])[-5:]
+    except Exception:
+        pass  # a malformed report must never error the app
+    return "", 204
 
 
 @app.after_request
@@ -405,7 +468,7 @@ def harden_response(response):
             "default-src 'self'; script-src 'self' 'unsafe-inline'; "
             "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
             "connect-src 'self'; font-src 'self' data:; object-src 'none'; "
-            "base-uri 'self'; frame-ancestors 'self'"
+            "base-uri 'self'; frame-ancestors 'self'; report-uri /csp-report"
         )
     if request.path.startswith("/api/") or request.path == "/publication-guard.js":
         response.headers["Cache-Control"] = "no-store, max-age=0"
@@ -691,7 +754,7 @@ def api_intelligence():
     except FileNotFoundError:
         return jsonify({"ready": False, "message": "Start scanner.py and wait for one cycle"}), 200
     except (OSError, ValueError) as exc:
-        return jsonify({"ready": False, "error": str(exc)}), 200
+        return jsonify({"ready": False, "error": _public_error(exc)}), 200
 
 
 @app.route("/api/radar")
@@ -702,7 +765,7 @@ def api_radar():
         return jsonify({"ready": False, "candidates": [],
                         "message": "Start the scanner and wait for one cycle"}), 200
     except (OSError, ValueError) as exc:
-        return jsonify({"ready": False, "candidates": [], "error": str(exc)}), 200
+        return jsonify({"ready": False, "candidates": [], "error": _public_error(exc)}), 200
 
 
 @app.route("/api/candle-matrix")
@@ -713,7 +776,7 @@ def api_candle_matrix():
         return jsonify({"ready": False, "frames": {},
                         "message": "Start the scanner and wait for one cycle"}), 200
     except (OSError, ValueError) as exc:
-        return jsonify({"ready": False, "frames": {}, "error": str(exc)}), 200
+        return jsonify({"ready": False, "frames": {}, "error": _public_error(exc)}), 200
 
 
 @app.route("/api/fib-fvg")
@@ -724,7 +787,7 @@ def api_fib_fvg():
         return jsonify({"ready": False, "timeframes": {},
                         "message": "Start the scanner and wait for one cycle"}), 200
     except (OSError, ValueError) as exc:
-        return jsonify({"ready": False, "timeframes": {}, "error": str(exc)}), 200
+        return jsonify({"ready": False, "timeframes": {}, "error": _public_error(exc)}), 200
 
 
 @app.route("/api/fib-fvg/events")
@@ -732,7 +795,7 @@ def api_fib_fvg_events():
     try:
         return jsonify(_history_annotated_packet(DATA_DIR / "latest_fib_fvg_events.json"))
     except (FileNotFoundError,OSError,ValueError) as exc:
-        return jsonify({"ready":False,"events":[],"error":str(exc)}),200
+        return jsonify({"ready":False,"events":[],"error":_public_error(exc)}),200
 
 
 @app.route("/api/fib-fvg/research")
@@ -740,7 +803,7 @@ def api_fib_fvg_research():
     try:
         return jsonify(_history_annotated_packet(DATA_DIR / "latest_fib_fvg_research.json"))
     except (FileNotFoundError,OSError,ValueError) as exc:
-        return jsonify({"ready":False,"timeframes":{},"error":str(exc)}),200
+        return jsonify({"ready":False,"timeframes":{},"error":_public_error(exc)}),200
 
 
 @app.route("/api/smc-price-action")
@@ -748,7 +811,7 @@ def api_smc_price_action():
     try:
         return jsonify(_history_annotated_packet(DATA_DIR / "latest_smc_price_action.json"))
     except (FileNotFoundError,OSError,ValueError) as exc:
-        return jsonify({"ready":False,"timeframes":{},"error":str(exc)}),200
+        return jsonify({"ready":False,"timeframes":{},"error":_public_error(exc)}),200
 
 
 @app.route("/api/ma-rsi")
@@ -756,7 +819,7 @@ def api_ma_rsi():
     try:
         return jsonify(_history_annotated_packet(DATA_DIR / "latest_ma_rsi.json"))
     except (FileNotFoundError,OSError,ValueError) as exc:
-        return jsonify({"ready":False,"timeframes":{},"error":str(exc)}),200
+        return jsonify({"ready":False,"timeframes":{},"error":_public_error(exc)}),200
 
 
 @app.route("/api/terminal/candles")
@@ -806,9 +869,9 @@ def api_export_ai_analysis():
         path=export_latest_to_desktop(snapshot=snapshot)
         return jsonify({"ok": True, "path": str(path), "filename": path.name})
     except ValueError as exc:
-        return jsonify({"ok": False, "error": str(exc)}), 422
+        return jsonify({"ok": False, "error": _public_error(exc)}), 422
     except OSError as exc:
-        return jsonify({"ok": False, "error": str(exc)}), 503
+        return jsonify({"ok": False, "error": _public_error(exc)}), 503
 
 @app.route("/api/system/status")
 def api_system_status():
@@ -853,6 +916,7 @@ def api_system_status():
         "build": BUILD_LABEL,
         "config": _effective_config(),
         "swallowed_exceptions": dict(_SWALLOWED_EXCEPTIONS),
+        "csp_reports": {"count": _CSP_REPORTS["count"], "last": list(_CSP_REPORTS["last"])},
         "mode": "RESEARCH / SHADOW",
         "execution_enabled": False,
         "health": health,
@@ -934,7 +998,7 @@ def api_bt_results():
     except RecursionError:
         return jsonify({"error": "Backtest results exceed supported nesting", "ready": False}), 503
     except (OSError, ValueError, TypeError) as exc:
-        return jsonify({"error": str(exc), "ready": False}), 503
+        return jsonify({"error": _public_error(exc), "ready": False}), 503
 
 @app.route("/api/backtest/run", methods=["POST", "OPTIONS"])
 def api_bt_run():
@@ -1215,7 +1279,7 @@ def api_confluence():
                         "publication_gate":publication,
                         "skipped_malformed_signals":len(skipped)})
     except Exception as e:
-        return jsonify({"ready":False,"error":str(e)}),503
+        return jsonify({"ready":False,"error":_public_error(e)}),503
 
 
 # ── Regime API ────────────────────────────────────────────────
@@ -1250,7 +1314,7 @@ def api_regime():
                             "error":"Publication changed or became unavailable during regime calculation"})
         return jsonify({**regimes,"ready":bool(regimes),"publication_gate":publication})
     except (ValueError,TypeError,KeyError) as exc:
-        return jsonify({"ready":False,"error":str(exc)}),503
+        return jsonify({"ready":False,"error":_public_error(exc)}),503
 
 
 
@@ -1371,7 +1435,7 @@ def api_db_export():
         result = export_to_json()
         return jsonify({"ok": True, "exported": result})
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return jsonify({"error": _public_error(e)}), 500
 
 @app.route("/api/db/clear", methods=["POST"])
 def api_db_clear():
@@ -1386,7 +1450,7 @@ def api_db_clear():
         from database import backup_and_clear
         return jsonify(backup_and_clear())
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return jsonify({"error": _public_error(e)}), 500
 
 @app.route("/api/db/signals")
 def api_db_signals():
@@ -1972,5 +2036,17 @@ if __name__ == "__main__":
     log.info("")
     log.info("  Press Ctrl+C to stop.")
     log.info("")
+    if not api_token:
+        # Round 77: standalone runs get a per-process local mutation
+        # token (see protect_mutating_api). Generated here, at the real
+        # entry point only — serve() itself stays side-effect-free so
+        # tests that exercise it don't leak the gate into other tests.
+        # The token is printed once so the operator can script against
+        # the API; it dies with the process and never applies to
+        # browser or desktop flows.
+        _local_mutation_token = secrets.token_urlsafe(32)
+        log.info("  Local mutation token for Origin-less API calls "
+                 f"(X-BTCUSD-API-Token): {_local_mutation_token}")
+        log.info("")
 
     serve(bind_host,bind_port)

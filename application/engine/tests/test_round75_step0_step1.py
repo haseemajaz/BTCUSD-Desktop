@@ -112,10 +112,13 @@ class Step1ServerTests(unittest.TestCase):
             self.assertNotEqual(loopback.status_code, 401)
 
     def test_remote_page_read_is_not_blocked(self):
-        # Only /api/* reads are gated; pages stay reachable.
+        # Round 75 contract (superseded by Round 77 Bundle 2): only
+        # /api/* reads were gated and pages stayed reachable. Round 77
+        # closed that inconsistency (audit A18) — remote page reads now
+        # fail closed exactly like API reads.
         with self.server.app.test_client() as client:
             page = client.get("/", environ_base={"REMOTE_ADDR": "192.168.1.50"})
-        self.assertEqual(page.status_code, 200)
+        self.assertEqual(page.status_code, 401)
 
 
 class Step1PublicDataTests(unittest.TestCase):

@@ -89,3 +89,29 @@ def create_support_bundle(dest, *, engine_dir, runtime_dir, logs_dir) -> dict:
                 zf.writestr(f"logs/{name}", scrub_log_text(text))
                 logs_included.append(name)
     return {"diagnostics": diagnostics, "logs_included": logs_included}
+
+
+def main(argv=None) -> int:
+    """CLI (Round 77): python -m support_bundle DEST.zip"""
+    import argparse
+
+    engine_dir = Path(__file__).resolve().parent
+    root = engine_dir.parents[1]
+    parser = argparse.ArgumentParser(
+        description="Write a redacted BTCUSD support bundle (no databases, "
+                    "no credentials; log identifiers scrubbed).")
+    parser.add_argument("dest")
+    parser.add_argument("--logs-dir", default=str(root / ".runtime" / "logs"),
+                        help="directory holding session/desktop logs "
+                             "(default: .runtime/logs, where the desktop "
+                             "shell writes them)")
+    args = parser.parse_args(argv)
+    summary = create_support_bundle(
+        args.dest, engine_dir=engine_dir, runtime_dir=root / ".runtime",
+        logs_dir=args.logs_dir)
+    print(f"Wrote {args.dest}: logs included: {summary['logs_included']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

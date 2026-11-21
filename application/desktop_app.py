@@ -269,6 +269,43 @@ def run(*, instance_owned=False):
             except FileExistsError:
                 pass  # Never overwrite a reviewed calendar.
             os.startfile(str(path))
+        def _bundle_dest(prefix):
+            import time
+            folder = Path.home()/'Desktop'
+            if not folder.is_dir():
+                folder = Path.home()
+            return folder/f"{prefix}-{time.strftime('%Y%m%d-%H%M%S')}.zip"
+        def backup_state():
+            # Round 77: Round 76's verified state bundle was library-only;
+            # this menu action is its user-reachable path (a CLI exists
+            # too: python -m state_bundle). Restore is import-only into
+            # empty state — see START_HERE's upgrade procedure.
+            try:
+                import state_bundle
+                dest = _bundle_dest('BTCUSD-state-backup')
+                manifest = state_bundle.export_bundle(
+                    dest, data_dir=ENGINE/'data', runtime_dir=runtime)
+                main.create_confirmation_dialog(
+                    'State backup written',
+                    f"{dest}\n\n{len(manifest['entries'])} state artifacts, "
+                    "hash-verified.\nTreat this file as sensitive as the MT5 "
+                    "account itself — it contains every database.")
+            except Exception as exc:
+                main.create_confirmation_dialog('State backup failed', str(exc)[:400])
+        def save_support_bundle():
+            try:
+                import support_bundle
+                dest = _bundle_dest('BTCUSD-support-bundle')
+                summary = support_bundle.create_support_bundle(
+                    dest, engine_dir=ENGINE, runtime_dir=runtime,
+                    logs_dir=runtime/'logs')
+                main.create_confirmation_dialog(
+                    'Support bundle written',
+                    f"{dest}\n\nVersions, integrity results and scrubbed "
+                    f"logs ({', '.join(summary['logs_included'])}). "
+                    "No databases or credentials are included.")
+            except Exception as exc:
+                main.create_confirmation_dialog('Support bundle failed', str(exc)[:400])
         def on_closing():
             nonlocal closing
             control.revoke(closing=True)
@@ -285,7 +322,9 @@ def run(*, instance_owned=False):
             host.start()
             menus = [Menu('MT5 Demo Trader', [MenuAction('Configure / start DEMO…',configure),
                      MenuAction('STOP new entries',stop), MenuAction('Status',show_status),
-                     MenuSeparator(), MenuAction('Review news calendar',calendar)])]
+                     MenuSeparator(), MenuAction('Review news calendar',calendar)]),
+                     Menu('Backup && Support', [MenuAction('Back up state…',backup_state),
+                     MenuAction('Save support bundle…',save_support_bundle)])]
             main = webview.create_window(WINDOW_TITLE, host.url,
                                          width=1440,height=950,min_size=(680,480))
             main.events.closing += on_closing

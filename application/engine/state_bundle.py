@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sqlite3
 import tempfile
 import zipfile
@@ -233,6 +234,63 @@ def import_bundle(path, *, data_dir, runtime_dir) -> dict:
     with zipfile.ZipFile(path) as zf:
         for name, target in targets.items():
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(zf.read(name))
+            # Round 77: O_EXCL closes the check-then-write race — a file
+            # created after the conflict scan is never silently
+            # truncated. A failure mid-import reports what was written;
+            # there is still no rollback, so restore into empty state.
+            fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+            try:
+                with os.fdopen(fd, "wb") as fh:
+                    fh.write(zf.read(name))
+            except OSError as exc:
+                raise OSError(
+                    f"Import stopped at {name} ({exc}); already imported: "
+                    f"{imported}. State may be mixed-generation — complete "
+                    "the restore manually or clear the listed files and retry."
+                ) from exc
             imported.append(name)
     return {"imported": imported}
+
+
+def _default_dirs():
+    engine_dir = Path(__file__).resolve().parent
+    root = engine_dir.parents[1]
+    return engine_dir / "data", root / ".runtime"
+
+
+def main(argv=None) -> int:
+    """CLI (Round 77): python -m state_bundle export|verify|import ..."""
+    import argparse
+
+    data_default, runtime_default = _default_dirs()
+    parser = argparse.ArgumentParser(
+        description="Verified BTCUSD state bundles. Treat the bundle file "
+                    "as sensitive as the MT5 account itself.")
+    parser.add_argument("--data-dir", default=str(data_default))
+    parser.add_argument("--runtime-dir", default=str(runtime_default))
+    sub = parser.add_subparsers(dest="command", required=True)
+    p_export = sub.add_parser("export", help="write a bundle from current state")
+    p_export.add_argument("dest")
+    p_verify = sub.add_parser("verify", help="verify a bundle without importing")
+    p_verify.add_argument("bundle")
+    p_import = sub.add_parser("import", help="restore into EMPTY state locations")
+    p_import.add_argument("bundle")
+    args = parser.parse_args(argv)
+    if args.command == "export":
+        manifest = export_bundle(args.dest, data_dir=args.data_dir,
+                                 runtime_dir=args.runtime_dir)
+        print(f"Wrote {args.dest}: {len(manifest['entries'])} entries, "
+              f"format {manifest['format']}, build {manifest['build']}")
+        return 0
+    if args.command == "verify":
+        result = verify_bundle(args.bundle)
+        print(json.dumps({k: result[k] for k in ("ok", "checked", "failures")}, indent=2))
+        return 0 if result["ok"] else 1
+    imported = import_bundle(args.bundle, data_dir=args.data_dir,
+                             runtime_dir=args.runtime_dir)
+    print(f"Imported {len(imported['imported'])} entries: {imported['imported']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
