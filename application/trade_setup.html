@@ -90,8 +90,8 @@ html{min-height:100%;overflow-y:auto;scrollbar-gutter:stable}body{font-family:sy
  * markers. Edit THIS file, re-run the sync, never edit a copy.
  * tests/test_round74_foundations.py asserts every view matches.
  *
- * Chart Studio's light theme (:root.light, higher specificity) is
- * unaffected and continues to win when the .light class is set.
+ * The light theme lives here too (:root.light below, Round 77) —
+ * before that, Chart Studio carried its own four conflicting copies.
  */
 :root{
   color-scheme:dark;
@@ -99,8 +99,11 @@ html{min-height:100%;overflow-y:auto;scrollbar-gutter:stable}body{font-family:sy
   --bg0:#0e141c; --bg1:#121c28; --bg2:#17222e; --bg3:#1b2938; --bg4:#202e3c;
   --bg:#0e141c; --panel:#17222e; --panel2:#202e3c; --surface:#17222e; --raised:#202e3c;
   --control:#7189a6; --chart:#101923; --chart-grid:#24313f;
-  /* lines */
-  --bdr:#40556b; --bdr2:#7893ad; --line:#40556b; --line2:#7893ad;
+  /* lines — Round 77: --bdr raised from #40556b (2.40:1 on --bg,
+     1.8:1 on --panel2) to #5b7a99 (4.13:1 / 3.09:1); borders are the
+     app's primary structural cue and were below the 3:1 non-text
+     contrast floor on every surface. */
+  --bdr:#5b7a99; --bdr2:#7893ad; --line:#5b7a99; --line2:#7893ad;
   /* text */
   --text:#edf2f8; --white:#edf2f8; --muted:#b3c2d2; --muted2:#9aa9bc;
   /* accents */
@@ -112,6 +115,13 @@ html{min-height:100%;overflow-y:auto;scrollbar-gutter:stable}body{font-family:sy
   --b2:rgba(138,192,255,.12); --p2:rgba(167,139,250,.12); --c2:rgba(138,192,255,.12);
   /* chart oscillator keys */
   --osc-key-rsi:#bf8eda; --osc-key-macd:#4fb9c9; --osc-key-signal:#ffca79;
+  /* terminal canvas palette (Round 77): the chart's JS colours were a
+     hard-coded object + a dark->light lookup map in market_terminal;
+     they are tokens now, so every view shares one definition. */
+  --chart-up:#23d6a2; --chart-down:#ff5c75; --chart-grid:#213047; --chart-text:#8394aa;
+  --chart-ema8:#45d5f5; --chart-ema21:#f2b84b; --chart-ema50:#a78bfa; --chart-ema200:#e5e7eb;
+  --chart-sma:#72bc8f; --chart-bb:#5e9fe8; --chart-vwap:#de9255;
+  --chart-purple:#bf8eda; --chart-cyan:#4fb9c9; --chart-amber:#eac26b;
   --shadow:0 8px 24px rgba(0,0,0,.28);
   /* type */
   --font-ui:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
@@ -124,6 +134,41 @@ html{min-height:100%;overflow-y:auto;scrollbar-gutter:stable}body{font-family:sy
   /* shape */
   --radius:8px; --radius-sm:6px; --radius-lg:12px;
 }
+/* Round 77 (Visual Bundle B): the complete light theme. Until now
+ * light mode existed only in the terminal, split across four
+ * conflicting :root.light blocks; the values below are that theme's
+ * cascade winners, extended to the full shared token set so every
+ * view can offer the toggle. One deliberate deviation from the
+ * terminal's accidental cascade: --shadow is a soft light shadow,
+ * not the transparent value two of the four blocks happened to win
+ * with. Text pairs are AA-verified by the Round 77 contrast test. */
+:root.light{
+  color-scheme:light;
+  --bg0:#f3f5f8; --bg1:#eef2f6; --bg2:#ffffff; --bg3:#eef2f6; --bg4:#e3eaf1;
+  --bg:#f3f5f8; --panel:#ffffff; --panel2:#eef2f6; --surface:#ffffff; --raised:#eef2f6;
+  --control:#65798d; --chart:#ffffff; --chart-grid:#dce4ec;
+  --bdr:#6d879f; --bdr2:#65798d; --line:#6d879f; --line2:#65798d;
+  --text:#172234; --white:#172234; --muted:#475569; --muted2:#617086;
+  --green:#096647; --green2:#096647; --red:#b52c45; --red2:#b52c45;
+  --Bitcoin:#85530c; --amber:#85530c; --blue:#1767a6; --cyan:#1767a6;
+  --purple:#7146a7; --violet:#7146a7; --orange:#9c4a08;
+  --g3:#dcefe6; --r3:#f7e3e7; --gd3:#f3ead3;
+  --b2:rgba(23,103,166,.12); --p2:rgba(113,70,167,.12); --c2:rgba(23,103,166,.12);
+  --osc-key-rsi:#7146a7; --osc-key-macd:#12677c; --osc-key-signal:#85530c;
+  --chart-up:#096647; --chart-down:#b52c45; --chart-grid:#dce4ec; --chart-text:#475569;
+  --chart-ema8:#12677c; --chart-ema21:#85530c; --chart-ema50:#7146a7; --chart-ema200:#455468;
+  --chart-sma:#25613e; --chart-bb:#255eaa; --chart-vwap:#914613;
+  --chart-purple:#7146a7; --chart-cyan:#12677c; --chart-amber:#85530c;
+  --shadow:0 8px 24px rgba(32,48,70,.12);
+}
+:root.light .app-navigation,:root.light .page-jumps{background:var(--panel);color:var(--text);border-color:var(--line)}
+:root.light .app-navigation a,:root.light .app-navigation .app-brand,:root.light .page-jumps a{color:var(--blue)}
+:root.light .app-navigation a[aria-current="page"]{background:var(--panel2);color:var(--text);border-color:var(--line2)}
+:root.light .app-navigation a:hover{background:var(--panel2)}
+.theme-toggle{min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.th-sort{background:none;border:0;color:inherit;font:inherit;font-weight:inherit;cursor:pointer;padding:0;text-align:left}
+th[aria-sort="ascending"] .th-sort::after{content:" ↑"}
+th[aria-sort="descending"] .th-sort::after{content:" ↓"}
 .visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){
@@ -141,7 +186,7 @@ html{min-height:100%;overflow-y:auto;scrollbar-gutter:stable}body{font-family:sy
 }
 /* SHARED-DESIGN-TOKENS:END */
 </style>
-</head><body><a class="skip-link" href="#setup">Skip to trade limits</a><div class="tag">YOUR DEMO SESSION</div><h1>Set limits before auto-trading</h1><p>The app can place BTCUSD demo market orders in MT5. Real/contest accounts are blocked. Set your risk and lot cap, review the account, then start when ready. Cancel leaves trading disarmed; after starting, this window can be closed.</p><section class="account-section" aria-label="MT5 connection"><div class="section-heading"><span class="step-label">01 / Account</span><h2>Verify the demo connection</h2></div><div id="account">Checking MT5 and scanner…</div><button id="refresh" type="button">Refresh connection</button></section>
+<script>try{if(localStorage.getItem('btcusd_theme')==='light')document.documentElement.classList.add('light')}catch(e){}</script></head><body><a class="skip-link" href="#setup">Skip to trade limits</a><div class="tag">YOUR DEMO SESSION</div><button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle light or dark theme" style="float:right">Theme</button><h1>Set limits before auto-trading</h1><p>The app can place BTCUSD demo market orders in MT5. Real/contest accounts are blocked. Set your risk and lot cap, review the account, then start when ready. Cancel leaves trading disarmed; after starting, this window can be closed.</p><section class="account-section" aria-label="MT5 connection"><div class="section-heading"><span class="step-label">01 / Account</span><h2>Verify the demo connection</h2></div><div id="account">Checking MT5 and scanner…</div><button id="refresh" type="button">Refresh connection</button></section>
 <form id="setup"><fieldset><legend>02 / Per-trade limits</legend><p class="section-intro">Set the risk ceiling and maximum order volume. The engine may use less.</p><div class="grid"><div><label for="risk">Maximum risk per trade (%)</label><input id="risk" type="number" min="0.01" max="2" step="0.01" value="0.25" required aria-describedby="riskHelp"><p class="field-help" id="riskHelp">Estimated stop-risk ceiling: 0.01–2%. Gaps and fees are not included.</p></div><div><label for="lots">Maximum lots (cap, not fixed lots)</label><input id="lots" type="number" min="0.00000001" max="100" step="any" value="0.01" required aria-describedby="lotsHelp"><p class="field-help" id="lotsHelp">Upper volume cap, not a fixed lot size. Broker rounding and minimums still apply.</p></div></div></fieldset><fieldset><legend>03 / Daily limits</legend><p class="section-intro">UTC-day limits persist across restarts. They cannot be increased on the same day.</p><div class="grid"><div><label for="loss">Daily equity-loss / reserved-risk cap (%)</label><input id="loss" type="number" min="0.01" max="5" step="0.01" value="1" required aria-describedby="lossHelp"><p class="field-help" id="lossHelp">The larger of equity drawdown or reserved stop-risk counts toward this 0.01–5% cap.</p></div><div><label for="count">Maximum new trades per UTC day</label><input id="count" type="number" min="1" max="10" step="1" value="3" required aria-describedby="countHelp"><p class="field-help" id="countHelp">Maximum new entries per UTC day: 1–10. This is a cap, not a target.</p></div></div><details class="daily-guide" id="dailyGuide"><summary>How daily limits are calculated</summary><div class="daily-body"><div class="daily-grid"><section class="daily-item"><h3>01 · Anchor</h3><p>The first arm of a UTC day records the account equity used for that day’s cap. It is not a midnight balance.</p></section><section class="daily-item"><h3>02 · Risk used</h3><p>The app uses the larger of equity drawdown or accumulated reserved stop-risk, not their sum. Reservations remain charged after wins or a not-sent entry.</p></section><section class="daily-item"><h3>03 · Trade count</h3><p>Reserved entries count toward the daily cap. Same-day limits can be tightened but not loosened by rearming.</p></section><section class="daily-item"><h3>04 · Preserve records</h3><p>Keep the execution journal and matching risk data. If records are missing, stop and reconcile with MT5; do not reset them to clear a warning.</p></section></div><section class="daily-boundary" aria-labelledby="dailyBoundaryTitle"><h3 id="dailyBoundaryTitle">Before a demo submission</h3><p>The app rechecks the local journal. A change to daily reservation IDs or risk, or another unresolved intent, blocks the entry.</p><p>This check cannot restore records missing before startup or replace broker review.</p></section><div class="daily-example"><p><strong>Illustration, not live status:</strong> with a $10,000 anchor and 1% cap, the budget is $100. If drawdown is $30 and reserved risk is $40, $40 is used and $60 remains before further reservations.</p></div><p class="daily-caveat">These controls use local records, not a broker-wide ledger. Gaps, fees and slippage can exceed estimated stop risk. Stop does not close existing positions.</p></div></details></fieldset>
 <p class="limits-note"><small>Example limits, not a recommendation. Lots are rounded down using broker risk and volume rules. Below-minimum trades are skipped. Daily limits persist across restarts and cannot be increased on the same day. Estimated stop risk excludes gaps and fees; actual loss may be higher. One exact-contract position/order at a time. No automatic retry of an uncertain submission.</small></p>
 <section class="review-section" aria-label="Review and start"><div class="section-heading"><span class="step-label">04 / Review</span><h2>Confirm before starting</h2></div><details class="preflight"><summary>What happens when you press Start?</summary><p>The app validates the selected demo account, limits and current analysis again. Starting does not guarantee an immediate order. A new confirmation and the independent trading gates must still pass.</p><p>Cancel leaves trading disarmed. After arming, use MT5 Demo Trader → STOP new entries.</p></details><details class="calendar-guide" id="calendarGuide"><summary>How to review the local news calendar</summary><div class="guide-body"><p class="guide-lead">Manual review is required. This guide does not open or update the file.</p><ol><li>In the native menu, choose <strong>MT5 Demo Trader → Review news calendar</strong>. Check a reliable current news source independently.</li><li>Use timezone-aware timestamps and three-letter currency codes, such as USD or BTC. Impact must be HIGH, MEDIUM or LOW on every row.</li><li>Recorded HIGH USD/BTC events block entries from 30 minutes before to 30 minutes after. Review all rows, including past and other-currency events.</li></ol><div class="csv-example"><p>Illustrative format only — not a real event</p><code>time_utc,<wbr>currency,<wbr>impact,<wbr>title</code><code>2026-10-20T<wbr>12:30:00+00:00,<wbr>USD,<wbr>HIGH,<wbr>Example event</code></div><section class="guide-update" aria-labelledby="guideUpdateTitle"><h3 id="guideUpdateTitle">Before changing the file</h3><p>Stop new entries before editing. Review the file and current news, then configure a new demo session. If a change is detected while armed, the app disarms. Stop does not close positions. The file must be 1 MiB or smaller.</p></section><p class="guide-warning">A header-only file does not prove there is no news. Typos in otherwise valid codes, missing events and outdated information may not be detected.</p></div></details><label class="check"><input id="review" type="checkbox" required><span>I reviewed today's USD/BTC news and the local news calendar (MT5 Demo Trader → Review news calendar). The file is not an automatic news feed and may be incomplete. I accept demo trading risks.</span></label>
@@ -150,6 +195,7 @@ html{min-height:100%;overflow-y:auto;scrollbar-gutter:stable}body{font-family:sy
 <script>
 let ready=false,busy=false,committed=false,expected=null;const el=id=>document.getElementById(id);
 let initializing=false,initialized=false;
+function toggleTheme(){const light=document.documentElement.classList.toggle('light');try{localStorage.setItem('btcusd_theme',light?'light':'dark')}catch(e){}}
 function lockSettings(locked){for(const id of ['risk','lots','loss','count','review','refresh'])el(id).disabled=locked;}
 
 async function connectBridge(){if(initializing||initialized||!window.pywebview?.api||!['preview','arm','cancel'].every(k=>typeof window.pywebview.api[k]==='function'))return;initializing=true;initialized=true;try{const r=await window.pywebview.api.preview();if(!r.ok)throw Error(r.error);const a=r.account;expected={login:a.login,server:a.server,currency:a.currency,symbol:a.symbol};el('account').textContent=`${a.mode} account: ${a.login} | ${a.server}\nContract: ${a.symbol} | Equity: ${a.equity} ${a.currency}\nCalendar: ${a.news_calendar}`;ready=true;el('result').textContent='';el('arm').disabled=false}catch(e){el('account').textContent='Unavailable: '+e.message;el('result').textContent='MT5 is not ready yet. Check the terminal connection, wait for a completed scan, then press Refresh connection. Trading stays disarmed.'}finally{initializing=false;clearInterval(bridgeTimer)}}

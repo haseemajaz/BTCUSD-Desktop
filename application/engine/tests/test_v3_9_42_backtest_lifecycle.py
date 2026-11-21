@@ -86,8 +86,10 @@ class BacktestPageTests(unittest.TestCase):
             tail=text[m.start():];end=re.search(r'^}',tail,re.M);return tail[:end.end()]
         helpers=['btFetchJSON','btEscape','mcPointwiseMedian','btPointwiseMedian','stopPolling','backtestFailure','clearResultVisuals']
         sources=[extract(n) for n in helpers if n not in names and re.search(r'^(?:async )?function '+n+r'\(',text,re.M)]+[extract(n) for n in names]
+        if 'renderStratTable' in names:  # Round 77: render/paint split for sorting
+            sources.insert(0,re.search(r'^let stratEntries=.*$',text,re.M).group(0));sources.append(extract('paintStratTable'))
         prefix=r'''
-const window={Chart:{}};const elements={};const document={getElementById(id){return elements[id]??={style:{display:'block'},textContent:'',innerHTML:'old',disabled:true,classList:{add(){},remove(){}}};}};
+const window={Chart:{}};const elements={};const document={getElementById(id){return elements[id]??={style:{display:'block'},textContent:'',innerHTML:'old',disabled:true,classList:{add(){},remove(){}}};},querySelectorAll(){return[];},querySelector(){return null;}};
 let pollTimer=null,pollBusy=false,btUiGeneration=0,resultRequest=0,startBusy=false;
 let eqChart=null,mcChart=null,typeChart=null,stratChart=null;
 const timers=[],deadlines=[];function setInterval(fn){timers.push(fn);return timers.length;}function setTimeout(fn,ms){if(ms===8000){deadlines.push(fn);return -deadlines.length;}timers.push(fn);return timers.length;}function clearInterval(){}function clearTimeout(){}

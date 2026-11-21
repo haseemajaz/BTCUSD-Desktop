@@ -221,7 +221,7 @@
 .toast-title{font-family:var(--font-hud);font-size:14px;font-weight:700;letter-spacing:2px;color:var(--green);margin-bottom:6px}
 .toast-body{font-size:14px;color:var(--white);line-height:1.5;margin-bottom:8px}
 .toast-levels{font-family:var(--font-mono);font-size:14px;color:var(--muted2);margin-bottom:8px}
-.toast-close{font-size:14px;color:var(--muted);cursor:pointer;text-decoration:underline}
+.toast-close{font-size:14px;color:var(--muted);cursor:pointer;text-decoration:underline;background:none;border:0;padding:0;font-family:inherit}
 /* Expiry filter pill */
 .expiry-slider-wrap{padding:5px 12px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:8px;flex-shrink:0}
 .expiry-slider-wrap label{font-size:14px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
@@ -232,15 +232,15 @@
 #multitf-toggle.on{border-color:var(--cyan);color:var(--cyan);background:var(--c2)}
 
 /* v3.9.102 — consistent route names and reachable workspace. */
-.app-navigation{gap:16px}.app-routes{flex-wrap:wrap}.app-navigation a{min-height:44px;display:inline-flex;align-items:center;padding:10px 12px;line-height:1.4;white-space:normal}.app-navigation a:focus-visible{outline:3px solid #8ac0ff;outline-offset:3px}.app-routes a[aria-current="page"]{background:#213a54;color:#edf5ff;border-color:#7ca9d7}
+.app-navigation{gap:16px}.app-routes{flex-wrap:wrap}.app-navigation a{min-height:44px;display:inline-flex;align-items:center;padding:10px 12px;line-height:1.4;white-space:normal}.app-navigation a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}.app-routes a[aria-current="page"]{background:#213a54;color:#edf5ff;border-color:#7ca9d7}
 @media(max-width:700px){.app-routes{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}.app-routes a{min-width:0;overflow-wrap:anywhere}.app-navigation{padding:12px 16px}}
 </style>
 <style>
 /* v0.7 visual system — clarity, hierarchy, and operational trust */
 :root{
   --bg0:#080b12;--bg1:#0b0f18;--bg2:#111722;--bg3:#161e2b;--bg4:#1c2636;
-  --bdr:#263246;--bdr2:#33445e;--white:#f1f5fb;--muted:#71829c;--muted2:#9aa9bc;
-  --Bitcoin:#e7b84b;--green:#3dd598;--red:#ff647c;--cyan:#55c7ef;--blue:#65a7ff;
+  --bdr:#263246;--bdr2:#33445e;--white:#f1f5fb;--muted:#71829c;--muted2:var(--muted2);
+  --Bitcoin:#e7b84b;--green:#3dd598;--red:var(--red2);--cyan:#55c7ef;--blue:#65a7ff;
   --font-hud:Inter,Segoe UI,Arial,sans-serif;--font-mono:"Cascadia Mono",Consolas,monospace;
   --font-ui:Inter,Segoe UI,Arial,sans-serif
 }
@@ -465,8 +465,8 @@ body{overflow:visible!important;width:100%;max-width:100%}.side{position:static!
  * markers. Edit THIS file, re-run the sync, never edit a copy.
  * tests/test_round74_foundations.py asserts every view matches.
  *
- * Chart Studio's light theme (:root.light, higher specificity) is
- * unaffected and continues to win when the .light class is set.
+ * The light theme lives here too (:root.light below, Round 77) —
+ * before that, Chart Studio carried its own four conflicting copies.
  */
 :root{
   color-scheme:dark;
@@ -474,8 +474,11 @@ body{overflow:visible!important;width:100%;max-width:100%}.side{position:static!
   --bg0:#0e141c; --bg1:#121c28; --bg2:#17222e; --bg3:#1b2938; --bg4:#202e3c;
   --bg:#0e141c; --panel:#17222e; --panel2:#202e3c; --surface:#17222e; --raised:#202e3c;
   --control:#7189a6; --chart:#101923; --chart-grid:#24313f;
-  /* lines */
-  --bdr:#40556b; --bdr2:#7893ad; --line:#40556b; --line2:#7893ad;
+  /* lines — Round 77: --bdr raised from #40556b (2.40:1 on --bg,
+     1.8:1 on --panel2) to #5b7a99 (4.13:1 / 3.09:1); borders are the
+     app's primary structural cue and were below the 3:1 non-text
+     contrast floor on every surface. */
+  --bdr:#5b7a99; --bdr2:#7893ad; --line:#5b7a99; --line2:#7893ad;
   /* text */
   --text:#edf2f8; --white:#edf2f8; --muted:#b3c2d2; --muted2:#9aa9bc;
   /* accents */
@@ -487,6 +490,13 @@ body{overflow:visible!important;width:100%;max-width:100%}.side{position:static!
   --b2:rgba(138,192,255,.12); --p2:rgba(167,139,250,.12); --c2:rgba(138,192,255,.12);
   /* chart oscillator keys */
   --osc-key-rsi:#bf8eda; --osc-key-macd:#4fb9c9; --osc-key-signal:#ffca79;
+  /* terminal canvas palette (Round 77): the chart's JS colours were a
+     hard-coded object + a dark->light lookup map in market_terminal;
+     they are tokens now, so every view shares one definition. */
+  --chart-up:#23d6a2; --chart-down:#ff5c75; --chart-grid:#213047; --chart-text:#8394aa;
+  --chart-ema8:#45d5f5; --chart-ema21:#f2b84b; --chart-ema50:#a78bfa; --chart-ema200:#e5e7eb;
+  --chart-sma:#72bc8f; --chart-bb:#5e9fe8; --chart-vwap:#de9255;
+  --chart-purple:#bf8eda; --chart-cyan:#4fb9c9; --chart-amber:#eac26b;
   --shadow:0 8px 24px rgba(0,0,0,.28);
   /* type */
   --font-ui:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
@@ -499,6 +509,41 @@ body{overflow:visible!important;width:100%;max-width:100%}.side{position:static!
   /* shape */
   --radius:8px; --radius-sm:6px; --radius-lg:12px;
 }
+/* Round 77 (Visual Bundle B): the complete light theme. Until now
+ * light mode existed only in the terminal, split across four
+ * conflicting :root.light blocks; the values below are that theme's
+ * cascade winners, extended to the full shared token set so every
+ * view can offer the toggle. One deliberate deviation from the
+ * terminal's accidental cascade: --shadow is a soft light shadow,
+ * not the transparent value two of the four blocks happened to win
+ * with. Text pairs are AA-verified by the Round 77 contrast test. */
+:root.light{
+  color-scheme:light;
+  --bg0:#f3f5f8; --bg1:#eef2f6; --bg2:#ffffff; --bg3:#eef2f6; --bg4:#e3eaf1;
+  --bg:#f3f5f8; --panel:#ffffff; --panel2:#eef2f6; --surface:#ffffff; --raised:#eef2f6;
+  --control:#65798d; --chart:#ffffff; --chart-grid:#dce4ec;
+  --bdr:#6d879f; --bdr2:#65798d; --line:#6d879f; --line2:#65798d;
+  --text:#172234; --white:#172234; --muted:#475569; --muted2:#617086;
+  --green:#096647; --green2:#096647; --red:#b52c45; --red2:#b52c45;
+  --Bitcoin:#85530c; --amber:#85530c; --blue:#1767a6; --cyan:#1767a6;
+  --purple:#7146a7; --violet:#7146a7; --orange:#9c4a08;
+  --g3:#dcefe6; --r3:#f7e3e7; --gd3:#f3ead3;
+  --b2:rgba(23,103,166,.12); --p2:rgba(113,70,167,.12); --c2:rgba(23,103,166,.12);
+  --osc-key-rsi:#7146a7; --osc-key-macd:#12677c; --osc-key-signal:#85530c;
+  --chart-up:#096647; --chart-down:#b52c45; --chart-grid:#dce4ec; --chart-text:#475569;
+  --chart-ema8:#12677c; --chart-ema21:#85530c; --chart-ema50:#7146a7; --chart-ema200:#455468;
+  --chart-sma:#25613e; --chart-bb:#255eaa; --chart-vwap:#914613;
+  --chart-purple:#7146a7; --chart-cyan:#12677c; --chart-amber:#85530c;
+  --shadow:0 8px 24px rgba(32,48,70,.12);
+}
+:root.light .app-navigation,:root.light .page-jumps{background:var(--panel);color:var(--text);border-color:var(--line)}
+:root.light .app-navigation a,:root.light .app-navigation .app-brand,:root.light .page-jumps a{color:var(--blue)}
+:root.light .app-navigation a[aria-current="page"]{background:var(--panel2);color:var(--text);border-color:var(--line2)}
+:root.light .app-navigation a:hover{background:var(--panel2)}
+.theme-toggle{min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.th-sort{background:none;border:0;color:inherit;font:inherit;font-weight:inherit;cursor:pointer;padding:0;text-align:left}
+th[aria-sort="ascending"] .th-sort::after{content:" ↑"}
+th[aria-sort="descending"] .th-sort::after{content:" ↓"}
 .visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){
@@ -516,10 +561,11 @@ body{overflow:visible!important;width:100%;max-width:100%}.side{position:static!
 }
 /* SHARED-DESIGN-TOKENS:END */
 </style>
+<script>try{if(localStorage.getItem('btcusd_theme')==='light')document.documentElement.classList.add('light')}catch(e){}</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
-<nav class="app-navigation" aria-label="Application"><a class="app-brand" href="/workspace">BTCUSD Workspace</a><div class="app-routes"><a href="/workspace">Workspace</a><a href="/" aria-current="page">Advanced analysis</a><a href="/radar">Opportunity radar</a><a href="/terminal">Chart studio</a><a href="/backtest">Research</a></div></nav><nav class="page-jumps" aria-label="Overview sections"><a href="#mid">Chart & analysis</a><a href="#left">Signals & setups</a><a href="#right">Account & tools</a></nav>
+<nav class="app-navigation" aria-label="Application"><a class="app-brand" href="/workspace">BTCUSD Workspace</a><div class="app-routes"><a href="/workspace">Workspace</a><a href="/" aria-current="page">Advanced analysis</a><a href="/radar">Opportunity radar</a><a href="/terminal">Chart studio</a><a href="/backtest">Research</a><button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle light or dark theme">Theme</button></div></nav><nav class="page-jumps" aria-label="Overview sections"><a href="#mid">Chart & analysis</a><a href="#left">Signals & setups</a><a href="#right">Account & tools</a></nav>
 <h1 class="visually-hidden">Advanced analysis</h1>
 <div id="app">
 <div id="top">
@@ -818,7 +864,7 @@ body{overflow:visible!important;width:100%;max-width:100%}.side{position:static!
   <div class="toast-title">⭐ GRADE A SETUP</div>
   <div class="toast-body" id="toast-body">—</div>
   <div class="toast-levels" id="toast-levels">—</div>
-  <span class="toast-close" onclick="document.getElementById('grade-a-toast').classList.remove('show')">Dismiss</span>
+  <button type="button" class="toast-close" onclick="document.getElementById('grade-a-toast').classList.remove('show')">Dismiss</button>
 </div>
 
 <div id="diag-panel">
@@ -1364,7 +1410,16 @@ const PAD={top:20,right:58,bottom:28,left:6};
 const VOL_H=44,VOL_GAP=8;
 /* Round 76: canvas colours come from the design tokens, not hex literals
    (the old neon palette survived here after the CSS was unified). */
-const PALETTE=(()=>{const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();return{green:g('--green'),red:g('--red'),amber:g('--amber'),blue:g('--blue'),cyan:g('--cyan'),bitcoin:g('--Bitcoin'),muted:g('--muted2')}||{}})();
+function readPalette(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();return{green:g('--green'),red:g('--red'),amber:g('--amber'),blue:g('--blue'),cyan:g('--cyan'),bitcoin:g('--Bitcoin'),muted:g('--muted2')};}
+let PALETTE=readPalette();
+function toggleTheme(){
+  const light=document.documentElement.classList.toggle('light');
+  try{localStorage.setItem('btcusd_theme',light?'light':'dark')}catch(e){}
+  PALETTE=readPalette();
+  if(window.Chart){const s=getComputedStyle(document.documentElement);Chart.defaults.color=s.getPropertyValue('--muted').trim();Chart.defaults.borderColor=s.getPropertyValue('--bdr').trim();}
+  draw();
+  if(btLastResults){try{btRenderEquity(btLastResults);if(btLastResults.monte_carlo)btRenderMC(btLastResults.monte_carlo);}catch(e){}}
+}
 function initCanvas(){canvas=document.getElementById("cc");ctx=canvas.getContext("2d");resize();window.addEventListener("resize",()=>{resize();draw();});}
 function resize(){const a=document.getElementById("chart-area");const dpr=window.devicePixelRatio||1;canvas.width=Math.round(a.clientWidth*dpr);canvas.height=Math.round(a.clientHeight*dpr);canvas.style.width=a.clientWidth+"px";canvas.style.height=a.clientHeight+"px";ctx.setTransform(dpr,0,0,dpr,0,0);}
 function emaC(v,s){let k=2/(s+1),e=v[0];return v.map(x=>{e=x*k+e*(1-k);return e;});}
@@ -1768,7 +1823,7 @@ initCanvas();fetchRender();setInterval(fetchRender,3000);
 //  MINI BACKTEST ENGINE — Right Panel
 // ═══════════════════════════════════════════════════════════
 
-let btEqChart = null, btMcChart = null;
+let btEqChart = null, btMcChart = null, btLastResults = null;
 let btPollTimer = null;
 let btLoadRequest=0,btClearing=false;
 
@@ -1853,6 +1908,7 @@ async function btLoadResults(){
     document.getElementById('bt-idle').style.display = 'none';
     document.getElementById('bt-data').style.display = 'block';
 
+    btLastResults=d;
     btRenderStats(d);
     if(d.monte_carlo&&!window.Chart)btRenderMC(d.monte_carlo); // Numeric evidence does not require Chart.js.
     ensureChartJS(() => {
@@ -1982,7 +2038,7 @@ function btRenderEquity(d){
   if(!ctx) return;
   if(btEqChart){ btEqChart.destroy(); btEqChart = null; }
   Chart.defaults.color = '#b3c2d2';
-  Chart.defaults.borderColor = '#40556b';
+  Chart.defaults.borderColor = '#5b7a99';
   btEqChart = new Chart(ctx.getContext('2d'), {
     type: 'line',
     data: {

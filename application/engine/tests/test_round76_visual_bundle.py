@@ -95,11 +95,14 @@ class TestCanvasPaletteAndDpr(unittest.TestCase):
         cls.back = _read(VIEWS["backtest.html"])
 
     def test_dashboard_palette_from_tokens(self):
-        self.assertIn("const PALETTE=", self.dash)
+        # Round 77: the palette is a refreshable readPalette() (theme
+        # toggle re-reads it); the token-sourced invariant is unchanged.
+        self.assertIn("function readPalette()", self.dash)
+        self.assertIn("let PALETTE=readPalette()", self.dash)
         self.assertIn("getPropertyValue(k)", self.dash)
         self.assertIn("PALETTE.green", self.dash)
-        self.assertNotIn('"#00e096"', self.dash.split("const PALETTE=")[1])
-        self.assertNotIn('"#ff3355"', self.dash.split("const PALETTE=")[1])
+        self.assertNotIn('"#00e096"', self.dash.split("function readPalette()")[1])
+        self.assertNotIn('"#ff3355"', self.dash.split("function readPalette()")[1])
 
     def test_dashboard_dpr_scaling(self):
         self.assertIn("window.devicePixelRatio", self.dash)
@@ -107,7 +110,7 @@ class TestCanvasPaletteAndDpr(unittest.TestCase):
         self.assertIn("W=canvas.clientWidth,H=canvas.clientHeight", self.dash)
 
     def test_backtest_palette_from_tokens(self):
-        self.assertIn("const PALETTE=", self.back)
+        self.assertIn("let PALETTE=readPalette()", self.back)
         self.assertIn("PALETTE.green", self.back)
         self.assertIn("PALETTE.bitcoin", self.back)
         self.assertNotIn("'#00e096'", self.back)

@@ -18,8 +18,8 @@
  * markers. Edit THIS file, re-run the sync, never edit a copy.
  * tests/test_round74_foundations.py asserts every view matches.
  *
- * Chart Studio's light theme (:root.light, higher specificity) is
- * unaffected and continues to win when the .light class is set.
+ * The light theme lives here too (:root.light below, Round 77) —
+ * before that, Chart Studio carried its own four conflicting copies.
  */
 :root{
   color-scheme:dark;
@@ -27,8 +27,11 @@
   --bg0:#0e141c; --bg1:#121c28; --bg2:#17222e; --bg3:#1b2938; --bg4:#202e3c;
   --bg:#0e141c; --panel:#17222e; --panel2:#202e3c; --surface:#17222e; --raised:#202e3c;
   --control:#7189a6; --chart:#101923; --chart-grid:#24313f;
-  /* lines */
-  --bdr:#40556b; --bdr2:#7893ad; --line:#40556b; --line2:#7893ad;
+  /* lines — Round 77: --bdr raised from #40556b (2.40:1 on --bg,
+     1.8:1 on --panel2) to #5b7a99 (4.13:1 / 3.09:1); borders are the
+     app's primary structural cue and were below the 3:1 non-text
+     contrast floor on every surface. */
+  --bdr:#5b7a99; --bdr2:#7893ad; --line:#5b7a99; --line2:#7893ad;
   /* text */
   --text:#edf2f8; --white:#edf2f8; --muted:#b3c2d2; --muted2:#9aa9bc;
   /* accents */
@@ -40,6 +43,13 @@
   --b2:rgba(138,192,255,.12); --p2:rgba(167,139,250,.12); --c2:rgba(138,192,255,.12);
   /* chart oscillator keys */
   --osc-key-rsi:#bf8eda; --osc-key-macd:#4fb9c9; --osc-key-signal:#ffca79;
+  /* terminal canvas palette (Round 77): the chart's JS colours were a
+     hard-coded object + a dark->light lookup map in market_terminal;
+     they are tokens now, so every view shares one definition. */
+  --chart-up:#23d6a2; --chart-down:#ff5c75; --chart-grid:#213047; --chart-text:#8394aa;
+  --chart-ema8:#45d5f5; --chart-ema21:#f2b84b; --chart-ema50:#a78bfa; --chart-ema200:#e5e7eb;
+  --chart-sma:#72bc8f; --chart-bb:#5e9fe8; --chart-vwap:#de9255;
+  --chart-purple:#bf8eda; --chart-cyan:#4fb9c9; --chart-amber:#eac26b;
   --shadow:0 8px 24px rgba(0,0,0,.28);
   /* type */
   --font-ui:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
@@ -52,6 +62,41 @@
   /* shape */
   --radius:8px; --radius-sm:6px; --radius-lg:12px;
 }
+/* Round 77 (Visual Bundle B): the complete light theme. Until now
+ * light mode existed only in the terminal, split across four
+ * conflicting :root.light blocks; the values below are that theme's
+ * cascade winners, extended to the full shared token set so every
+ * view can offer the toggle. One deliberate deviation from the
+ * terminal's accidental cascade: --shadow is a soft light shadow,
+ * not the transparent value two of the four blocks happened to win
+ * with. Text pairs are AA-verified by the Round 77 contrast test. */
+:root.light{
+  color-scheme:light;
+  --bg0:#f3f5f8; --bg1:#eef2f6; --bg2:#ffffff; --bg3:#eef2f6; --bg4:#e3eaf1;
+  --bg:#f3f5f8; --panel:#ffffff; --panel2:#eef2f6; --surface:#ffffff; --raised:#eef2f6;
+  --control:#65798d; --chart:#ffffff; --chart-grid:#dce4ec;
+  --bdr:#6d879f; --bdr2:#65798d; --line:#6d879f; --line2:#65798d;
+  --text:#172234; --white:#172234; --muted:#475569; --muted2:#617086;
+  --green:#096647; --green2:#096647; --red:#b52c45; --red2:#b52c45;
+  --Bitcoin:#85530c; --amber:#85530c; --blue:#1767a6; --cyan:#1767a6;
+  --purple:#7146a7; --violet:#7146a7; --orange:#9c4a08;
+  --g3:#dcefe6; --r3:#f7e3e7; --gd3:#f3ead3;
+  --b2:rgba(23,103,166,.12); --p2:rgba(113,70,167,.12); --c2:rgba(23,103,166,.12);
+  --osc-key-rsi:#7146a7; --osc-key-macd:#12677c; --osc-key-signal:#85530c;
+  --chart-up:#096647; --chart-down:#b52c45; --chart-grid:#dce4ec; --chart-text:#475569;
+  --chart-ema8:#12677c; --chart-ema21:#85530c; --chart-ema50:#7146a7; --chart-ema200:#455468;
+  --chart-sma:#25613e; --chart-bb:#255eaa; --chart-vwap:#914613;
+  --chart-purple:#7146a7; --chart-cyan:#12677c; --chart-amber:#85530c;
+  --shadow:0 8px 24px rgba(32,48,70,.12);
+}
+:root.light .app-navigation,:root.light .page-jumps{background:var(--panel);color:var(--text);border-color:var(--line)}
+:root.light .app-navigation a,:root.light .app-navigation .app-brand,:root.light .page-jumps a{color:var(--blue)}
+:root.light .app-navigation a[aria-current="page"]{background:var(--panel2);color:var(--text);border-color:var(--line2)}
+:root.light .app-navigation a:hover{background:var(--panel2)}
+.theme-toggle{min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.th-sort{background:none;border:0;color:inherit;font:inherit;font-weight:inherit;cursor:pointer;padding:0;text-align:left}
+th[aria-sort="ascending"] .th-sort::after{content:" ↑"}
+th[aria-sort="descending"] .th-sort::after{content:" ↓"}
 .visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){
