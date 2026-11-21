@@ -42,6 +42,9 @@ jobs:
           python -m pip install coverage==7.17.4
           coverage run --source=. --omit="tests/*,test_*.py" -m unittest discover -s tests -p "test_*.py"
           coverage report --fail-under=75
+          coverage json -o /tmp/coverage.json
+      - name: Per-file coverage floors for core modules (Round 78)
+        run: python scripts/check_coverage_floors.py /tmp/coverage.json
       - name: Audit dependencies
         run: |
           python -m pip install pip-audit==2.10.1

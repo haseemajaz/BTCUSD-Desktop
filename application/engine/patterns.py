@@ -652,6 +652,12 @@ def detect_sr(df, tf):
 
 def detect_indicators(df, tf):
     results = []
+    if len(df) < 2:
+        # Round 78: the only detector without a length guard — it
+        # indexes iloc[-2] below and raised IndexError on a 1-bar
+        # frame. 2 is its hard indexing minimum; deeper indicators
+        # degrade to NaN-safe no-signal on short frames.
+        return results
     c=df["Close"]; a=_atr(df); cur=float(c.iloc[-1]); ts=_ts(df)
 
     def mk(name, d, conf, notes="", sl_m=1.5, tp_m=3.0):
@@ -1943,6 +1949,11 @@ def scan_all(df, tf, include_derived=False):
     context analysis to re-score and filter every signal.
     Returns signals sorted by context-adjusted confidence.
     """
+    if df is None or len(df) == 0:
+        # Round 78: the orchestrator's contract is "a list, always" —
+        # individual detectors guard their own minimum lengths, but
+        # _atr/_ts indexed into empty frames and raised IndexError.
+        return []
     all_patterns = []
     all_patterns += detect_candles(df, tf)
     all_patterns += detect_chart(df, tf)
