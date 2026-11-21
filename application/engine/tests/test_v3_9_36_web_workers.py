@@ -258,31 +258,38 @@ class ServerOwnerTests(unittest.TestCase):
     @unittest.skipUnless(os.name=='posix','POSIX subprocess signal smoke test')
     def test_real_signals_drain_workers_and_restore_handlers(self):
         root=Path(__file__).resolve().parents[1]
+        # Round 78: both signals are exercised in ONE subprocess (the
+        # per-signal subprocess version paid a full server import per
+        # signal — the file's dominant cost). Each round gets a fresh
+        # workers instance and database, the shared stop event is
+        # cleared between rounds, and every per-signal assertion from
+        # the two-subprocess version is preserved per round.
         script=r'''
 import server,threading,signal,os,sqlite3,tempfile,json
 from contextlib import closing
 from web_workers import WebWorkers
-sig=getattr(signal,os.environ['AUDIT_SIGNAL']);old=signal.getsignal(sig)
-ready=threading.Event();closed=threading.Event()
-with tempfile.TemporaryDirectory() as d:
-    path=d+'/worker.db'
-    def job(stop):
-        c=sqlite3.connect(path)
-        try:
-            c.execute('create table proof (n integer)');c.execute('insert into proof values (1)');ready.set();stop.wait();c.commit()
-        finally:c.close();closed.set()
-    server._web_workers=WebWorkers({'scanner':job},stop_event=server._server_stop)
-    def run(**kwargs):
-        assert ready.wait(2);os.kill(os.getpid(),sig)
-    server.app.run=run
-    server.serve('127.0.0.1',5000)
-    assert closed.is_set() and all(not t.is_alive() for t in server._web_workers.threads)
-    assert signal.getsignal(sig)==old
-    with closing(sqlite3.connect(path)) as c, c:assert c.execute('select n from proof').fetchone()==(1,)
-print('SIGNAL_DRAIN_OK')
+for name in ('SIGINT','SIGTERM'):
+    sig=getattr(signal,name);old=signal.getsignal(sig)
+    server._server_stop.clear()
+    ready=threading.Event();closed=threading.Event()
+    with tempfile.TemporaryDirectory() as d:
+        path=d+'/worker.db'
+        def job(stop):
+            c=sqlite3.connect(path)
+            try:
+                c.execute('create table proof (n integer)');c.execute('insert into proof values (1)');ready.set();stop.wait();c.commit()
+            finally:c.close();closed.set()
+        server._web_workers=WebWorkers({'scanner':job},stop_event=server._server_stop)
+        def run(**kwargs):
+            assert ready.wait(2);os.kill(os.getpid(),sig)
+        server.app.run=run
+        server.serve('127.0.0.1',5000)
+        assert closed.is_set() and all(not t.is_alive() for t in server._web_workers.threads)
+        assert signal.getsignal(sig)==old
+        with closing(sqlite3.connect(path)) as c, c:assert c.execute('select n from proof').fetchone()==(1,)
+    print('SIGNAL_DRAIN_OK',name)
 '''
-        for name in ['SIGINT','SIGTERM']:
-            with self.subTest(signal=name):
-                env=dict(os.environ,AUDIT_SIGNAL=name)
-                result=subprocess.run([sys.executable,'-W','always::ResourceWarning','-c',script],cwd=root,env=env,capture_output=True,text=True,timeout=15)
-                self.assertEqual(result.returncode,0,result.stderr);self.assertIn('SIGNAL_DRAIN_OK',result.stdout);self.assertNotIn('ResourceWarning',result.stderr)
+        result=subprocess.run([sys.executable,'-W','always::ResourceWarning','-c',script],cwd=root,capture_output=True,text=True,timeout=30)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertIn('SIGNAL_DRAIN_OK SIGINT',result.stdout);self.assertIn('SIGNAL_DRAIN_OK SIGTERM',result.stdout)
+        self.assertNotIn('ResourceWarning',result.stderr)
