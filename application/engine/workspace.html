@@ -62,7 +62,7 @@
         cursor: default;
       }
       button[aria-pressed="true"] {
-        background: #2a4565;
+        background: var(--panel2);
         border-color: var(--blue);
       }
       :focus-visible {
@@ -76,7 +76,7 @@
         align-items: center;
         gap: 24px;
         flex-wrap: wrap;
-        background: #141d28;
+        background: var(--bg1);
         /* Round 76: the workspace is the one long-scrolling view without a
            sticky summary — keep brand/nav/connection context in reach. */
         position: sticky;
@@ -168,13 +168,13 @@
       }
       .badge.good {
         color: var(--green);
-        background: #18392e;
-        border-color: #3b7b60;
+        background: var(--g3);
+        border-color: var(--green);
       }
       .badge.warn {
         color: var(--amber);
-        background: #3a3021;
-        border-color: #81673e;
+        background: var(--gd3);
+        border-color: var(--amber);
       }
       .status {
         border: 1px solid var(--line);
@@ -360,7 +360,7 @@
       th {
         color: var(--muted);
         font-weight: 500;
-        background: #141d28;
+        background: var(--bg1);
       }
       td,
       th {
@@ -522,7 +522,7 @@
       .top {
         padding: 12px 32px;
         gap: 16px;
-        background: #141d28;
+        background: var(--bg1);
       }
       .brand {
         display: flex;
@@ -539,7 +539,7 @@
         width: 32px;
         height: 32px;
         border: 1px solid #86bcff;
-        background: #21374d;
+        background: var(--panel2);
         color: #b9d8ff;
         border-radius: 8px;
         font-size: 18px;
@@ -572,7 +572,7 @@
       }
       .status {
         margin-bottom: 16px;
-        background: #18232f;
+        background: var(--panel);
       }
       .serviceRail {
         grid-column: 1/-1;
@@ -669,11 +669,11 @@
         border-bottom: 1px solid var(--line);
         font-size: 14px;
         color: var(--muted);
-        background: #15202b;
+        background: var(--panel);
       }
       .recordstate.danger {
         color: var(--amber);
-        background: #29251b;
+        background: var(--gd3);
         border-left: 3px solid var(--amber);
         padding-left: 17px;
       }
@@ -690,7 +690,7 @@
         outline-offset: -3px;
       }
       .selected-row {
-        background: #21344a;
+        background: var(--panel2);
       }
       .selected-row td:first-child {
         box-shadow: inset 3px 0 var(--blue);
@@ -703,16 +703,16 @@
         font-size: 14px;
       }
       .outcome.WIN {
-        border-color: #4f8d6e;
-        background: #19372b;
+        border-color: var(--green);
+        background: var(--g3);
       }
       .outcome.LOSS {
-        border-color: #a1666b;
-        background: #38262e;
+        border-color: var(--red);
+        background: var(--r3);
       }
       .outcome.INCONCLUSIVE {
-        border-color: #9e7d47;
-        background: #392f21;
+        border-color: var(--amber);
+        background: var(--gd3);
       }
       .skip-link {
         position: absolute;
@@ -910,7 +910,7 @@
       }
       .diagnostictools button,
       #copyDiagnostics {
-        border-color: #657e9c;
+        border-color: var(--muted2);
       }
       .diagnostictools button:hover,
       #copyDiagnostics:hover {
@@ -943,7 +943,7 @@
         padding: 14px;
         border: 1px solid #657e9c;
         border-radius: 8px;
-        background: #10151d;
+        background: var(--bg);
         color: var(--text);
         font:
           14px/1.6 ui-monospace,
@@ -961,12 +961,12 @@
         }
       }
       #pauseHistory {
-        border-color: #657e9c;
+        border-color: var(--muted2);
       }
       .historyrefreshnote {
         padding: 12px 20px;
         color: var(--muted);
-        background: #182b40;
+        background: var(--bg3);
         border-bottom: 1px solid var(--line);
         font-size: 14px;
       }
@@ -997,22 +997,22 @@
       }
       button:not(:disabled):hover,
       select:hover {
-        background: #2a3b51;
+        background: var(--panel2);
         border-color: var(--blue);
       }
       button:disabled {
         opacity: 1;
         color: #95a2b5;
-        background: #192332;
-        border-color: #3e5067;
+        background: var(--panel);
+        border-color: var(--muted2);
       }
       button[aria-pressed="true"] {
-        background: #284567;
+        background: var(--panel2);
       }
       .top {
         padding: 12px max(24px, calc((100% - 1440px) / 2));
-        background: #121c29;
-        border-color: #33455c;
+        background: var(--bg1);
+        border-color: var(--muted2);
       }
       .top nav {
         gap: 4px;
@@ -1024,12 +1024,12 @@
         border-radius: 8px;
       }
       .top nav a:hover {
-        background: #1d2d41;
+        background: var(--bg3);
         text-decoration: none;
       }
       .top nav .current {
-        background: #223955;
-        border-color: #547da6;
+        background: var(--panel2);
+        border-color: var(--blue);
         color: #d5e7ff;
       }
       .brand {
@@ -1060,7 +1060,7 @@
         max-width: 65ch;
       }
       .hero > .badge {
-        background: #151f2c;
+        background: var(--panel);
         font-variant-numeric: tabular-nums;
       }
       .status {
@@ -1068,7 +1068,7 @@
         padding: 16px 20px;
         border-radius: 12px;
         margin: 0 0 12px;
-        background: #162332;
+        background: var(--panel);
       }
       .status b {
         font-size: 16px;
@@ -1109,10 +1109,10 @@
         margin-bottom: 24px;
       }
       .mode {
-        background: #121c29;
+        background: var(--bg1);
         padding: 16px 20px;
         border-radius: 12px;
-        border-color: #3e5067;
+        border-color: var(--muted2);
       }
       .mode.paper {
         border-left: 3px solid #86bcff;
@@ -1140,7 +1140,7 @@
       }
       .panel {
         border-radius: 12px;
-        border-color: #3e5067;
+        border-color: var(--muted2);
       }
       .panelhead {
         padding: 20px 24px;
@@ -1175,10 +1175,10 @@
       #chartLayout {
         border-color: #86bcff;
         color: #d6e8ff;
-        background: #213a57;
+        background: var(--panel2);
       }
       #chartLayout:hover {
-        background: #2a4c70;
+        background: var(--panel2);
       }
       .chartbox {
         height: 400px;
@@ -1192,7 +1192,7 @@
       }
       .recordstate {
         padding: 10px 24px;
-        background: #121e2d;
+        background: var(--bg1);
       }
       .tradebody {
         padding: 20px 24px 24px;
@@ -1202,7 +1202,7 @@
         padding-bottom: 16px;
       }
       .tradebody .note {
-        background: #1e2d40;
+        background: var(--bg3);
       }
       .split.chart-wide {
         grid-template-columns: 1fr;
@@ -1240,7 +1240,7 @@
         margin: 0 0 20px;
         gap: 0;
         border-radius: 12px;
-        background: #141f2d;
+        background: var(--bg1);
       }
       .stat {
         padding: 16px 24px;
@@ -1270,7 +1270,7 @@
         padding: 16px 24px;
         justify-content: flex-start;
         border-top: 1px solid #3e5067;
-        background: #121d2b;
+        background: var(--bg1);
         gap: 8px;
       }
       .historytools label {
@@ -1278,7 +1278,7 @@
       }
       #pauseHistory {
         margin-left: auto;
-        border-color: #7189a6;
+        border-color: var(--muted2);
       }
       #pauseHistory[aria-pressed="true"] {
         border-color: #86bcff;
@@ -1294,7 +1294,7 @@
         table-layout: fixed;
       }
       th {
-        background: #152233;
+        background: var(--panel);
         color: #c0cddd;
         font-weight: 550;
       }
@@ -1325,13 +1325,13 @@
         width: 12%;
       }
       #historyRows tr:not(.selected-row):hover {
-        background: #1b2b3f;
+        background: var(--bg3);
       }
       .selected-row {
-        background: #213952;
+        background: var(--panel2);
       }
       .selected-row [data-trade] {
-        background: #2a4c70;
+        background: var(--panel2);
         border-color: #86bcff;
       }
       .selected-row [data-trade]::before {
@@ -1339,7 +1339,7 @@
       }
       .paging {
         padding: 16px 24px;
-        background: #121c29;
+        background: var(--bg1);
       }
       .historyempty {
         padding: 28px 24px;
@@ -1622,17 +1622,17 @@
 </style>
 <style id="merge-from-our-workspace-polish-round28">
 /* Paper review presentation: values, state and actions remain unchanged. */
-.tradebody .tradelevel{margin:8px 0;padding:12px 14px;border:1px solid #43566d;border-left:3px solid #8298b2;border-radius:8px;background:#192738;align-items:center}
+.tradebody .tradelevel{margin:8px 0;padding:12px 14px;border:1px solid #43566d;border-left:3px solid #8298b2;border-radius:8px;background:var(--bg3);align-items:center}
 .tradebody .tradelevel:nth-child(3){border-left-color:#86bcff}
 .tradebody .tradelevel:nth-child(4){border-left-color:#ff9b9e}
 .tradebody .tradelevel:nth-child(5){border-left-color:#89ddb0}
 .tradebody .tradelevel span{color:#c3d0e0}
 .tradebody .tradelevel strong{line-height:1.4}
-.tradebody .note{margin-top:16px;border:1px solid #43566d;background:#1c2b3d}
-#historyRows .selected-row{background:#1b3046}
-#historyRows .selected-row td:first-child::after{content:"Selected for review";display:block;width:fit-content;max-width:100%;margin-top:6px;padding:2px 7px;border:1px solid #6e9ed0;border-radius:4px;color:#cee4ff;background:#213f5d;font-size:14px;line-height:1.5;font-weight:600}
-#historyRows .selected-row [data-trade]{background:#294b6d}
-#historyRows tr:not(.selected-row):hover{background:#1b2b3f}
+.tradebody .note{margin-top:16px;border:1px solid #43566d;background:var(--bg3)}
+#historyRows .selected-row{background:var(--panel2)}
+#historyRows .selected-row td:first-child::after{content:"Selected for review";display:block;width:fit-content;max-width:100%;margin-top:6px;padding:2px 7px;border:1px solid #6e9ed0;border-radius:4px;color:#cee4ff;background:var(--panel2);font-size:14px;line-height:1.5;font-weight:600}
+#historyRows .selected-row [data-trade]{background:var(--panel2)}
+#historyRows tr:not(.selected-row):hover{background:var(--bg3)}
 #historyRows [data-trade]:focus-visible{outline-offset:2px}
 @media(max-width:980px){
  .history tbody tr{gap:4px 16px}
