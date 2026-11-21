@@ -291,6 +291,13 @@ def audit_zip(target: Path) -> None:
         raise SystemExit(f"ZIP contains generated state: {offenders}")
 
 
+# Reproducible archives (Round 77): identical tree content must produce
+# a byte-identical ZIP, so every entry carries the DOS-epoch timestamp,
+# fixed permissions and a fixed compression level instead of the source
+# files' mtimes/modes.
+FIXED_ZIP_DATE = (1980, 1, 1, 0, 0, 0)
+
+
 def build_zip(version: str, out_dir: Path, label: str) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / f"BTCUSD_Desktop_{label}_{version}.zip"
@@ -308,10 +315,20 @@ def build_zip(version: str, out_dir: Path, label: str) -> Path:
                 continue
             if _is_generated_state(rel):
                 continue
-            zf.write(path, rel.as_posix())
+            info = zipfile.ZipInfo(rel.as_posix(), date_time=FIXED_ZIP_DATE)
+            info.create_system = 3
+            info.external_attr = 0o644 << 16
+            info.compress_type = zipfile.ZIP_DEFLATED
+            zf.writestr(info, path.read_bytes(), compresslevel=6)
             count += 1
     audit_zip(target)
+    import hashlib
+
+    digest = hashlib.sha256(target.read_bytes()).hexdigest()
+    sidecar = target.with_name(target.name + ".sha256")
+    sidecar.write_text(f"{digest}  {target.name}\n", encoding="utf-8")
     print(f"Wrote {target} ({count} files, {target.stat().st_size / 1e6:.1f} MB)")
+    print(f"sha256: {digest} (also in {sidecar.name})")
     return target
 
 

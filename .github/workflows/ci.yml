@@ -1,20 +1,26 @@
-# BTCUSD Desktop CI (Round 74, Foundations).
+# BTCUSD Desktop CI (Round 74, Foundations; Round 77 parity pass).
 # Before Round 74 all validation ran by hand on Linux, while the product
 # only ships on Windows — the target platform was never exercised
 # automatically. This workflow runs the unittest suite on both, installs
 # from the PINNED requirements, and audits them with pip-audit.
+# Round 77: both jobs run the same gates (ruff, token sync, JS syntax,
+# pip-audit), the Linux job also enforces the coverage floor, actions
+# are SHA-pinned, and the workflow runs with read-only permissions.
 name: ci
 
 on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test-linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@8d9ed9ac5c53483de85588cdf95a591a75ab9f55 # v5.5.0
         with:
           python-version: "3.12"
       - name: Install pinned engine deps (MetaTrader5/win10toast are Windows-only and skipped here)
@@ -26,13 +32,16 @@ jobs:
         run: python scripts/sync_design_tokens.py --check
       - name: Check inline JavaScript syntax (Round 76 gate)
         run: python scripts/check_js_syntax.py
-      - name: Lint (error classes + the Round 75-cleaned classes; F841/F402 join the gate in Step 2)
+      - name: Lint (ruff gate, mirrored in scripts/build_release.py)
         run: |
           python -m pip install ruff==0.8.4
           ruff check --select E9,F application/
-      - name: Run unit tests
+      - name: Run unit tests under coverage (Round 77 floor: measured 79%, gate 75%)
         working-directory: application/engine
-        run: python -m unittest discover -s tests -p "test_*.py"
+        run: |
+          python -m pip install coverage==7.17.4
+          coverage run --source=. --omit="tests/*,test_*.py" -m unittest discover -s tests -p "test_*.py"
+          coverage report --fail-under=75
       - name: Audit dependencies
         run: |
           python -m pip install pip-audit==2.7.3
@@ -48,14 +57,26 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@8d9ed9ac5c53483de85588cdf95a591a75ab9f55 # v5.5.0
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install pinned desktop requirements
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r application/requirements-desktop.txt
+      - name: Check design-token sync (Round 74 invariant)
+        run: python scripts/sync_design_tokens.py --check
+      - name: Check inline JavaScript syntax (Round 76 gate)
+        run: python scripts/check_js_syntax.py
+      - name: Lint (ruff gate, mirrored in scripts/build_release.py)
+        run: |
+          python -m pip install ruff==0.8.4
+          ruff check --select E9,F application/
       - name: Run unit tests
         working-directory: application/engine
         run: python -m unittest discover -s tests -p "test_*.py"
+      - name: Audit dependencies (full desktop set; the wheels exist on Windows)
+        run: |
+          python -m pip install pip-audit==2.7.3
+          pip-audit -r application/requirements-desktop.txt --desc

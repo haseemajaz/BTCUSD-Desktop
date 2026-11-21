@@ -28,7 +28,7 @@ class Step0PinsAndBootstrapTests(unittest.TestCase):
     def test_vulnerable_pins_are_gone(self):
         text = (ENGINE / "requirements.txt").read_text(encoding="utf-8")
         self.assertIn("Flask==3.1.3", text)
-        self.assertIn("flask-cors==6.0.0", text)
+        self.assertIn("flask-cors==6.0.5", text)  # Round 77 bump
         self.assertNotIn("Flask==3.0.3", text)
         self.assertNotIn("flask-cors==5.0.0", text)
 

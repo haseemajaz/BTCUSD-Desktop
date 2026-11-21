@@ -1,8 +1,9 @@
 """Bootstrap precision/reproducibility and executed frontend-statistic tests."""
-import json,re,shutil,subprocess,unittest
+import json,re,shutil,unittest
 from pathlib import Path
 from types import SimpleNamespace as NS
 from event_backtester import block_bootstrap_equity
+from node_harness import extract_function, run_node
 
 class BootstrapBoundaryTests(unittest.TestCase):
     def run_bootstrap(self,values=(1.,),**kwargs):
@@ -61,13 +62,12 @@ class BootstrapFrontendTests(unittest.TestCase):
         text=Path(page).read_text()+Path(page).with_name('backtest_shared.js').read_text();name='btRenderMC' if page=='dashboard.html' else 'renderMC'
         functions=[]
         for f in ['btEscape','btPointwiseMedian','mcPointwiseMedian',name]:
-            match=re.search(r'^function '+f+r'\([^\n]*\)\{',text,re.M)
-            if not match:continue
-            start=match.start();end=text.find('\n}',match.end());functions.append(text[start:end+2])
+            if not re.search(r'^function '+f+r'\(',text,re.M):continue
+            functions.append(extract_function(text,f))
         fixture={'sample_curves':[[100,100],[100,101],[100,1000]],'p5':100,'p50':101,'p95':1000,'prob_profit':50,'prob_ruin':25,'n_simulations':3,'historical_trades':3,'block_size':1}
         setup='''let rendered;let btMcChart=null,mcChart=null;const elements={};const document={getElementById(id){return elements[id]||(elements[id]={innerHTML:'',style:{},getContext(){return {}}});}};class Chart{constructor(ctx,cfg){rendered=cfg;}destroy(){}};const window={Chart};'''
         script=setup+'\n'+'\n'.join(functions)+'\nconst mc='+json.dumps(fixture)+';\n'+body.replace('RENDER',name)
-        result=subprocess.run(['node','-e',script],capture_output=True,text=True)
+        result=run_node(script,timeout=30)
         self.assertEqual(result.returncode,0,result.stderr)
     def test_dashboard_uses_pointwise_median_not_mean(self):
         self.run_js('dashboard.html',"RENDER(mc);if(rendered.data.datasets.at(-1).data[1]!==101)throw Error('mean masquerades as median');")

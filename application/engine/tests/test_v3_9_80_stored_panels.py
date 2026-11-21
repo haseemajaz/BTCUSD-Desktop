@@ -1,18 +1,19 @@
 """Execute stored-panel JavaScript validation with Node; no broker/user data."""
-import re,shutil,subprocess,unittest
+import shutil,unittest
 from pathlib import Path
+
+from node_harness import extract_function, run_node
 
 @unittest.skipUnless(shutil.which('node'),'Node required')
 class StoredPanelTests(unittest.TestCase):
     def run_js(self,commands):
         page=(Path(__file__).resolve().parents[1]/'dashboard.html').read_text()+(Path(__file__).resolve().parents[1]/'backtest_shared.js').read_text();sources=[]
         for name in ['btEscape','btFR','btCol','btRenderStats','btRenderGrades','btRenderTF','btRenderStrategies','btRenderRecentTrades','btRenderEquity']:
-            a=re.search(r'^function '+name+r'\(',page,re.M).start();tail=page[a:]
-            sources.append(tail.split('\n',1)[0] if name=='btCol' else tail[:re.search(r'^}',tail,re.M).end()])
+            sources.append(extract_function(page,name))
         prefix="""const assert=require('node:assert/strict');const elements={};const document={getElementById(id){return elements[id]??={style:{},textContent:'old',innerHTML:'old',getContext(){return {}}}}};let btEqChart=null;const Chart=class{static defaults={};constructor(c,config){globalThis.curve=config.data.datasets[0].data}};
 const base={total_trades:2,wins:1,losses:1,expired:1,win_rate:50,total_r:1,expectancy:.5,avg_win_r:2,max_drawdown_r:1,profit_factor:2};const group={total:1,win_rate:0,total_r:-1};const trade={name:'<img src=x>',grade:'A',direction:'BUY',timeframe:'H4',outcome:'win',pnl_r:2};
 """
-        result=subprocess.run(['node','-e',prefix+'\n'.join(sources)+'\n'+commands],capture_output=True,text=True,timeout=10);self.assertEqual(result.returncode,0,result.stderr)
+        result=run_node(prefix+'\n'.join(sources)+'\n'+commands);self.assertEqual(result.returncode,0,result.stderr)
     def test_summary_null_is_not_zero(self):self.run_js("for(const k of ['win_rate','total_r','expectancy','avg_win_r','max_drawdown_r'])assert.throws(()=>btRenderStats({...base,[k]:null}));")
     def test_summary_metric_types(self):self.run_js("for(const k of ['win_rate','total_r','expectancy','avg_win_r','max_drawdown_r'])for(const v of [true,false,'0',NaN,Infinity,{},[]])assert.throws(()=>btRenderStats({...base,[k]:v}));")
     def test_summary_count_types(self):self.run_js("for(const k of ['wins','losses','expired','total_trades'])for(const v of [null,true,'0',-1,.5,2**53])assert.throws(()=>btRenderStats({...base,[k]:v}));")
