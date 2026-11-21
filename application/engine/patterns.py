@@ -1183,7 +1183,6 @@ def detect_killzones(df, tf):
                     ))
                 else:
                     # NY reversing London — classic NY reversal
-                    d = Direction.BEARISH if london_bull else Direction.BULLISH
                     results.append(mk(
                         f"NY KZ — Potential London Reversal ({urgency})",
                         Direction.NEUTRAL, 68,
@@ -1238,12 +1237,10 @@ def detect_htf_bias(df, tf):
     def mk(name, d, conf, notes=""):
         return _make(cur, a, d, conf, tf, ts, PatternType.HTF_BIAS, name, notes, 2.0, 4.0)
 
-    c_arr = df["Close"].values
     h_arr = df["High"].values
     l_arr = df["Low"].values
 
     # ── EMA structure bias ────────────────────────────────────
-    ema20  = float(df["Close"].ewm(span=20,  adjust=False).mean().iloc[-1])
     ema50  = float(df["Close"].ewm(span=50,  adjust=False).mean().iloc[-1])
     ema200 = float(df["Close"].ewm(span=200, adjust=False).mean().iloc[-1])
 
@@ -1320,7 +1317,7 @@ def detect_fibonacci(df, tf):
     def mk(name, d, conf, notes="", levels=None):
         return _make(cur, a, d, conf, tf, ts, PatternType.FIBONACCI, name, notes, 1.2, 3.5, levels)
 
-    H = df["High"].values; L = df["Low"].values; C = df["Close"].values
+    H = df["High"].values; L = df["Low"].values
     n = len(df)
 
     # Find recent significant swing high and low (last 50 bars)
@@ -1345,12 +1342,9 @@ def detect_fibonacci(df, tf):
         return results
 
     # Fibonacci levels
-    fib_236 = last_lo + 0.236 * rng
     fib_382 = last_lo + 0.382 * rng
-    fib_500 = last_lo + 0.500 * rng
     fib_618 = last_lo + 0.618 * rng  # Golden ratio — most important
     fib_786 = last_lo + 0.786 * rng  # Deep retracement
-    fib_100 = last_hi  # Full retracement / target
 
     # ── Bullish Fib: swing was UP (lo before hi), price retracing down ──
     if last_lo_i < last_hi_i and cur < last_hi:
@@ -1448,7 +1442,6 @@ def detect_probability_score(df, tf, all_patterns: list):
 
     # Factor 1: Killzone (worth 3 points)
     in_killzone = (7 <= utch < 9) or (12 <= utch < 14)
-    near_killzone = (utch == 6 and now_utc.minute >= 30) or (utch == 11 and now_utc.minute >= 30)
     if in_killzone:
         bull_score += 2; bear_score += 2
         bull_reasons.append("In Killzone (+2)"); bear_reasons.append("In Killzone (+2)")
@@ -1630,7 +1623,6 @@ def build_market_context(df: pd.DataFrame, tf: str) -> MarketContext:
     O  = w["Open"].values
     V  = w["Volume"].values if "Volume" in w.columns else np.ones(STUDY_BARS)
 
-    H3 = w3["High"].values; L3 = w3["Low"].values
     C3 = w3["Close"].values; O3 = w3["Open"].values
 
     cur   = float(C[-1])
@@ -2110,7 +2102,6 @@ def detect_breakout_retest(df, tf):
     if hi_touches < 2 or lo_touches < 2:
         return results
 
-    recent = C[-8:]
     # Bullish breakout + retest
     if _is_current_retest(cur, range_hi, a, Direction.BULLISH) and any(v > range_hi for v in C[-15:-4]):
         # Find the breakout bar
@@ -2160,7 +2151,7 @@ def detect_ema_pullback(df, tf):
     """
     results = []
     if len(df) < 110: return results
-    c=df["Close"]; H=df["High"].values; L=df["Low"].values
+    c=df["Close"]
     a=_atr(df); cur=float(c.iloc[-1]); ts=_ts(df)
 
     def mk(name, d, conf, notes="", levels=None):
@@ -2270,7 +2261,6 @@ def detect_liquidity_sweep_reversal(df, tf):
             for i in range(n-5, n):
                 wick_above = H[i] - max(C[i], O[i])
                 body       = abs(C[i] - O[i])
-                rng_sz     = H[i] - L[i] or 0.001
                 spike_size = H[i] - pool_level
                 # Spike above, body closed back below pool_level
                 if (H[i] > pool_level and C[i] < pool_level and
@@ -2298,7 +2288,6 @@ def detect_liquidity_sweep_reversal(df, tf):
             for i in range(n-5, n):
                 wick_below = min(C[i], O[i]) - L[i]
                 body       = abs(C[i] - O[i])
-                rng_sz     = H[i] - L[i] or 0.001
                 spike_size = pool_level - L[i]
                 if (L[i] < pool_level and C[i] > pool_level and
                         wick_below > body * 0.5 and spike_size > 5 and spike_size < 50):
@@ -2358,7 +2347,6 @@ def _fwd_outcome_grade(entry, sl, tp, H_hist, L_hist, start_i, n):
     Used to grade similar historical patterns for confidence boosting.
     """
     risk   = abs(entry - sl)
-    reward = abs(entry - tp)
     if risk == 0: return "open", 0, 0
     mfe = mae = 0.0
     is_long = tp > entry
@@ -2509,7 +2497,6 @@ def detect_swing_failure(df, tf):
     swing_lo = float(np.min(lb_L))
 
     last_H = H[-1]; last_L = L[-1]; last_C = C[-1]; last_O = O[-1]
-    last_rng = last_H - last_L or 0.001
     upper_wick = last_H - max(last_C, last_O)
     lower_wick = min(last_C, last_O) - last_L
     body       = abs(last_C - last_O)
@@ -2640,7 +2627,7 @@ def detect_trendline_break_retest(df, tf):
     results = []
     if len(df) < 50: return results
     H  = df["High"].values; L  = df["Low"].values
-    C  = df["Close"].values; O  = df["Open"].values
+    C  = df["Close"].values
     n  = len(df); a = _atr(df); cur = float(C[-1]); ts = _ts(df)
     def mk(name, d, conf, notes="", levels=None):
         return _make(cur, a, d, conf, tf, ts, PatternType.CHART, name, notes, 1.2, 3.2, levels)
@@ -2754,7 +2741,6 @@ def detect_volume_reversal_bar(df, tf):
     rng  = H[-1] - L[-1] or 0.001
     upper_wick = H[-1] - max(C[-1], O[-1])
     lower_wick = min(C[-1], O[-1]) - L[-1]
-    body       = abs(C[-1] - O[-1])
     close_pct  = (C[-1] - L[-1]) / rng   # 0=bottom, 1=top
 
     trend = _recent_trend(C, n, LOOKBACK)

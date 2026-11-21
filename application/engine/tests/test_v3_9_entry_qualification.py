@@ -159,7 +159,10 @@ class EntryQualificationTests(unittest.TestCase):
         event = Path("event_backtester.py").read_text(encoding="utf-8")
         self.assertIn("partition_live_signals(", server)
         self.assertIn("partition_entry_candidates(", server)
-        self.assertIn("detect_playbooks(df, tf)", server)
+        # Round 76: playbooks run inside the shared scan_cycle pass; the web
+        # path wires its own detect_playbooks binding into it.
+        self.assertIn("detectors=(scan_all, detect_playbooks)", server)
+        self.assertIn("playbook_scan(df, tf)", Path("scan_cycle.py").read_text(encoding="utf-8"))
         self.assertIn('min_confidence=72, min_grade="B"', server)
         self.assertIn('self.rejections["context_not_entry"]', event)
 

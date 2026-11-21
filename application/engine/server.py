@@ -83,13 +83,42 @@ try:
     init_db()
 except Exception as _db_err:
     DB_AVAILABLE = False
-    print(f"[DB] Warning: {_db_err}")
+    log.info(f"[DB] Warning: {_db_err}")
 
 from _version import __version__ as APP_VERSION  # single source: engine/_version.py
 try:
     from _build import BUILD_LABEL  # stamped by scripts/build_release.py
 except ImportError:  # pragma: no cover - stamp module ships with the engine
     BUILD_LABEL = "dev"
+from logutil import get_logger
+
+log = get_logger(__name__)
+
+# Round 76 (Step 2): broad-except sites that intentionally continue must
+# still be countable, so a silently degrading subsystem is visible in the
+# system-status payload instead of vanishing.
+_SWALLOWED_EXCEPTIONS: dict = {}
+
+
+def _note_swallowed(site: str) -> None:
+    _SWALLOWED_EXCEPTIONS[site] = _SWALLOWED_EXCEPTIONS.get(site, 0) + 1
+
+
+def _effective_config() -> dict:
+    """Resolved configuration snapshot (Round 76): values that are safe to
+    show — token/origin appear as booleans, never as values."""
+    return {
+        "version": APP_VERSION,
+        "build": BUILD_LABEL,
+        "bind_host": os.environ.get("BTCUSD_BIND_HOST", "127.0.0.1"),
+        "port": os.environ.get("BTCUSD_PORT", "5000"),
+        "data_dir": str(DATA_DIR),
+        "symbol": "BTCUSD",
+        "scan_interval_s": SCAN_INTERVAL,
+        "bars_to_fetch": BARS_TO_FETCH,
+        "api_token_configured": bool(api_token),
+        "cors_origin_configured": bool(cors_origin),
+    }
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 
@@ -510,11 +539,11 @@ def _live_signal_rows(snapshot):
         return []
     now = datetime.now(timezone.utc)
     rows = []
-    for signal in snapshot.get("signals", []):
+    for sig in snapshot.get("signals", []):
         try:
-            expiry = datetime.fromisoformat(signal["expires_utc"])
+            expiry = datetime.fromisoformat(sig["expires_utc"])
             if expiry.tzinfo is not None and expiry.utcoffset() is not None and now<=expiry:
-                rows.append(signal)
+                rows.append(sig)
         except (KeyError,TypeError,ValueError):
             continue
     return rows
@@ -578,7 +607,7 @@ def _connect_web_feed(feed, event):
             state.setdefault("diag", {}).update(
                 mt5_connected=False, retry_count=attempts,
                 retry_in_seconds=delay, last_attempt=datetime.now().strftime("%H:%M:%S"))
-        print(f"[Scanner] Connection attempt {attempts} failed: {reason}; retry in {delay}s")
+        log.info(f"[Scanner] Connection attempt {attempts} failed: {reason}; retry in {delay}s")
         if _wait_for_stop(delay, event):
             return False
     return False
@@ -592,18 +621,18 @@ def _web_feed_failure(feed, reason, errors, stop_event=None):
     probe = getattr(feed,"transport_status",None)
     if callable(probe):
         try:observed_transport=probe() is True
-        except Exception:pass
+        except Exception:_note_swallowed("transport_probe")
     with state_lock:
         state["transport_connected"] = observed_transport
 
         state.setdefault("diag",{}).update(mt5_connected=observed_transport is True,retry_count=errors,
             retry_in_seconds=5 if errors>=5 and observed_transport is not False else 3,last_attempt=datetime.now().strftime("%H:%M:%S"))
-    print(f"[Scanner] Feed error #{errors}: {reason}")
+    log.info(f"[Scanner] Feed error #{errors}: {reason}")
     # A broker-server outage is not a broken IPC lease. ensure_connected()
     # already repairs missing native metadata; do not repeatedly shut down a
     # healthy terminal while its own broker recovery is in progress.
     if errors >= 5 and observed_transport is not False and not event.is_set():
-        print("[Scanner] Reconnecting MT5...")
+        log.info("[Scanner] Reconnecting MT5...")
         feed.disconnect()
         if not _wait_for_stop(5,event):
             feed.connect()
@@ -817,6 +846,8 @@ def api_system_status():
     return jsonify({
         "version": APP_VERSION,
         "build": BUILD_LABEL,
+        "config": _effective_config(),
+        "swallowed_exceptions": dict(_SWALLOWED_EXCEPTIONS),
         "mode": "RESEARCH / SHADOW",
         "execution_enabled": False,
         "health": health,
@@ -986,7 +1017,6 @@ def api_bt_run():
             )
             all_trades = []
             rejection_counts = {}
-            total_tfs  = len(dfs)
 
             for i, (tf, df) in enumerate(dfs.items()):
                 base_pct = 35 + i * 20
@@ -1246,7 +1276,7 @@ def _score_conf(signals, direction):
             if cat not in hit:
                 try:
                     if fn(s): hit[cat]=True; cats.append(cat); break
-                except Exception: pass
+                except Exception: _note_swallowed("confluence_category")
     return len(hit), cats
 
 def _save_best_setups_to_db(all_signals):
@@ -1285,9 +1315,9 @@ def _save_best_setups_to_db(all_signals):
                 "confluence_score": score, "confluence_cats": cats,
                 "session_name": sess[:60], "notes": lead.get("notes","")[:200],
             })
-            print(f"[DB] Setup #{row_id}: {direction} {lead['name']} [{tf}] Grade {grade}")
+            log.info(f"[DB] Setup #{row_id}: {direction} {lead['name']} [{tf}] Grade {grade}")
         except Exception as e:
-            print(f"[DB] Save error: {e}")
+            log.info(f"[DB] Save error: {e}")
 
 
 
@@ -1408,7 +1438,7 @@ def scanner_loop(stop_event=None):
         with state_lock:
             state["error"] = ""
             state["diag"] = {"mt5_connected": False, "retry_count": 0}
-        print("[Scanner] MT5 terminal lease acquired; waiting for broker connection and fresh quotes.")
+        log.info("[Scanner] MT5 terminal lease acquired; waiting for broker connection and fresh quotes.")
 
         scan_errors = 0
         fib_research_report = {}
@@ -1445,6 +1475,7 @@ def scanner_loop(stop_event=None):
                 chart_data, history_quality = collect_live_histories(
                     feed, TIMEFRAMES, bars=BARS_TO_FETCH
                 )
+                fetch_done = time.perf_counter()
                 fetch_ok = len(chart_data)
                 history_gate = history_signal_gate(history_quality)
                 history_warning = history_gate["reason"] if history_gate["blocked"] else ""
@@ -1453,9 +1484,9 @@ def scanner_loop(stop_event=None):
                 if notice != previous_history_notice:
                     for tf, row in history_quality.items():
                         if row["status"] != "READY":
-                            print(f"[History] {tf}: {row['status']} — {row['reason']}")
+                            log.info(f"[History] {tf}: {row['status']} — {row['reason']}")
                             for gap in row.get("gap_locations", [])[-1:]:
-                                print(f"[History] {tf}: gap {gap['before']} -> {gap['after']} "
+                                log.info(f"[History] {tf}: gap {gap['before']} -> {gap['after']} "
                                       f"({gap['missing_intervals']} missing intervals)")
                     previous_history_notice = notice
                 # Remove stale signals and unavailable chart frames before any
@@ -1575,15 +1606,14 @@ def scanner_loop(stop_event=None):
                     smc_price_action=smc_price_action,ma_rsi=ma_rsi
                 )
                 save_radar(radar)
+                analysis_done = time.perf_counter()
 
-                raw_scan_results = {}
-                for tf, df in chart_data.items():
-                    try:
-                        raw_scan_results[tf] = (
-                            scan_all(df, tf) + detect_playbooks(df, tf)
-                        )
-                    except Exception as e:
-                        raise ValueError(f"Pattern detection failed on {tf}: {error_text(e)}") from e
+                # One Engine (Round 76): the detector pass + partition are
+                # shared with the standalone scanner via scan_cycle.
+                from scan_cycle import scan_timeframes
+                raw_scan_results = scan_timeframes(
+                    chart_data, detectors=(scan_all, detect_playbooks),
+                    strict=True, error_text=error_text)
 
                 from signal_filter import SignalFilter, compute_mtf_confluence
                 raw_scan_results, setup_watchlist = partition_entry_candidates(
@@ -1745,7 +1775,7 @@ def scanner_loop(stop_event=None):
                             state["diag"]["legacy_resolution"] = legacy_resolution
                     except Exception as exc:
                         db_error = f"{type(exc).__name__}: {str(exc)[:160]}"
-                        print(f"[DB] Persistence warning: {db_error}")
+                        log.info(f"[DB] Persistence warning: {db_error}")
 
                 require_feed_identity(feed, cycle_identity)
                 if not validate_live_quote(tick)["accepted"]:
@@ -1780,6 +1810,15 @@ def scanner_loop(stop_event=None):
                     state["scan_duration_ms"] = round(
                         (time.perf_counter() - cycle_started) * 1000
                     )
+                    # Round 76 (Step 2): stage timings so optimisation is
+                    # measured, not guessed (fetch vs analysis+writes vs
+                    # aggregation/publish remainder).
+                    state["diag"]["stage_ms"] = {
+                        "fetch": round((fetch_done - cycle_started) * 1000),
+                        "analysis_write": round((analysis_done - fetch_done) * 1000),
+                        "aggregate_publish": round(
+                            (time.perf_counter() - analysis_done) * 1000),
+                    }
                     state["timeframes_ready"] = fetch_ok
                     state["radar"]       = radar.to_dict()
                     state["candle_matrix"] = candle_matrix.to_dict()
@@ -1811,15 +1850,15 @@ def scanner_loop(stop_event=None):
                 break
             except (ValueError, TypeError) as e:
                 _block_live_publication(f"Validation failure: {e}")
-                print(f"[Scanner] Validation blocked: {e}")
+                log.info(f"[Scanner] Validation blocked: {e}")
                 scan_errors = 0
                 _wait_for_stop(5,event)
             except Exception as e:
                 scan_errors += 1
-                print(f"[Scanner] Error #{scan_errors}: {e}")
+                log.info(f"[Scanner] Error #{scan_errors}: {e}")
                 _block_live_publication(str(e))
                 if scan_errors >= 5:
-                    print("[Scanner] Reconnecting MT5...")
+                    log.info("[Scanner] Reconnecting MT5...")
                     feed.disconnect()
                     _wait_for_stop(5,event)
                     if not _connect_web_feed(feed, event):
@@ -1858,6 +1897,7 @@ def serve(bind_host,bind_port, *, install_signals=True):
         raise ValueError("Remote web binding requires a BTCUSD_API_TOKEN of at least 32 characters")
     if api_token and (not isinstance(api_token, str) or not api_token.isascii()):
         raise ValueError("BTCUSD_API_TOKEN must contain ASCII characters only")
+    log.info(f"[Server] Effective config: {_effective_config()}")
     previous_handlers={}
     stopped=False
     def request_stop(signum,frame):
@@ -1910,22 +1950,22 @@ if __name__ == "__main__":
             "for non-loopback binding."
         )
 
-    print("=" * 54)
-    print("  BTCUSD Pattern Scanner — Server")
-    print("=" * 54)
+    log.info("=" * 54)
+    log.info("  BTCUSD Pattern Scanner — Server")
+    log.info("=" * 54)
     mt5_status = "OK" if MT5_AVAILABLE else "NOT FOUND — pip install MetaTrader5"
     bt_status  = "OK" if BACKTEST_AVAILABLE else "NOT FOUND"
-    print(f"  MT5 module  : {mt5_status}")
-    print(f"  Backtest    : {bt_status}")
-    print()
+    log.info(f"  MT5 module  : {mt5_status}")
+    log.info(f"  Backtest    : {bt_status}")
+    log.info("")
 
-    print("  [1] MT5 scanner starting...")
-    print("  [2] Web server starting...")
-    print()
-    print("  Open browser:  http://localhost:5000")
-    print("  Backtest:      http://localhost:5000/backtest")
-    print()
-    print("  Press Ctrl+C to stop.")
-    print()
+    log.info("  [1] MT5 scanner starting...")
+    log.info("  [2] Web server starting...")
+    log.info("")
+    log.info("  Open browser:  http://localhost:5000")
+    log.info("  Backtest:      http://localhost:5000/backtest")
+    log.info("")
+    log.info("  Press Ctrl+C to stop.")
+    log.info("")
 
     serve(bind_host,bind_port)

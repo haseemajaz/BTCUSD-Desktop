@@ -75,12 +75,17 @@ class ExistingWorkerBoundaryTests(unittest.TestCase):
             else:stack.enter_context(patch.object(server,'auto_export_json',side_effect=OSError('disk')))
             with self.assertRaises(StopWorker):server._auto_export_loop()
     def test_detector_exception_is_not_silently_empty_evidence(self):
+        # Round 76: the web loop's detector pass moved into the shared
+        # scan_cycle.scan_timeframes call. The invariant is unchanged: a
+        # detector exception aborts with ValueError and produces NO
+        # (partial) scan results — evidence is never silently empty.
         tree=ast.parse((Path(__file__).resolve().parents[1]/'server.py').read_text())
-        node=next(n for n in ast.walk(tree) if isinstance(n,ast.For) and any(isinstance(x,ast.Call) and isinstance(x.func,ast.Name) and x.func.id=='scan_all' for x in ast.walk(n)))
+        node=next(n for n in ast.walk(tree) if isinstance(n,ast.Assign) and isinstance(n.value,ast.Call) and isinstance(n.value.func,ast.Name) and n.value.func.id=='scan_timeframes')
         def broken(*args):raise RuntimeError('detector failed')
-        env={'chart_data':{'M1':object()},'raw_scan_results':{},'scan_all':broken,'detect_playbooks':lambda *a:[],'error_text':getattr(server,'error_text',str)}
+        import scan_cycle
+        env={'chart_data':{'M1':object()},'scan_all':broken,'detect_playbooks':lambda *a:[],'error_text':getattr(server,'error_text',str),'scan_timeframes':scan_cycle.scan_timeframes}
         with redirect_stdout(io.StringIO()),self.assertRaises(ValueError):exec(compile(ast.Module(body=[node],type_ignores=[]),'server.py','exec'),env)
-        self.assertEqual(env['raw_scan_results'],{})
+        self.assertNotIn('raw_scan_results',env)
 
 
     def test_explicit_stopped_event_does_not_create_native_feed(self):

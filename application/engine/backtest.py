@@ -105,7 +105,6 @@ def detect_regime(df: pd.DataFrame) -> dict:
     c = df["Close"].astype(float)
     h = df["High"]
     l = df["Low"]
-    n = len(c)
 
     # ATR-based volatility
     tr = pd.concat([h-l, (h-c.shift()).abs(), (l-c.shift()).abs()], axis=1).max(axis=1)
@@ -464,7 +463,7 @@ class Backtester:
         max_mae = 0.0
 
         for b in range(start_bar, end_bar):
-            op = O[b]; hi = H[b]; lo = L[b]; cl = C[b]
+            op = O[b]; hi = H[b]; lo = L[b]
             mult = 1 if trade.direction == "BUY" else -1
 
             # Max favorable / adverse excursion

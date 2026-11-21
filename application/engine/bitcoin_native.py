@@ -121,7 +121,7 @@ def detect_bitcoin_native(df, tf, context: BitcoinContext | None = None):
                 PatternType.BTC,1.3,3.2,[lower]))
 
     # 3) Liquidation-cascade exhaustion: extreme wick/range/volume; OI/liquidations strengthen it.
-    rng=max(float(h.iloc[-1]-l.iloc[-1]),1e-9); body=abs(float(c.iloc[-1]-o.iloc[-1]))
+    rng=max(float(h.iloc[-1]-l.iloc[-1]),1e-9)
     upper=float(h.iloc[-1]-max(o.iloc[-1],c.iloc[-1])); lower=float(min(o.iloc[-1],c.iloc[-1])-l.iloc[-1])
     vol_std=float(v.iloc[-50:-1].std()); vol_mean_49=float(v.iloc[-50:-1].mean())
     vol_z=(float(v.iloc[-1])-vol_mean_49)/vol_std if vol_std>0 else (99.0 if float(v.iloc[-1])>vol_mean_49 else 0.0)

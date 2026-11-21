@@ -383,7 +383,7 @@ def resolve_pending_via_ticks(feed=None,*,as_of=None):
             if (side not in {'BUY','SELL'} or tf not in TIMEFRAME_MINUTES or not all(v>0 for v in (entry,stop,target,fired_ts))
                     or (side=='BUY' and not stop<entry<target) or (side=='SELL' and not target<entry<stop)):
                 raise ValueError('Stored setup geometry/timeframe/chronology is invalid')
-            fired=datetime.fromtimestamp(fired_ts,tz=timezone.utc)
+            _fired=datetime.fromtimestamp(fired_ts,tz=timezone.utc)  # validates the stored timestamp converts
             if fired_ts>now_ts:
                 blocked(sid,'stored_setup','Firing timestamp is after evaluation; left pending')
                 continue  # Clock rollback must not permanently rewrite the setup.

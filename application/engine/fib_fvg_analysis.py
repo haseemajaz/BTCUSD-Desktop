@@ -109,8 +109,6 @@ def _active_swing(df, atr):
 
 
 def _fib_map(df, current, atr):
-    recent=df.tail(200)
-    highs=recent["High"].astype(float); lows=recent["Low"].astype(float)
     start,end,direction,method=_active_swing(df,atr)
     low=min(start["price"],end["price"]);high=max(start["price"],end["price"])
     raw_span=high-low

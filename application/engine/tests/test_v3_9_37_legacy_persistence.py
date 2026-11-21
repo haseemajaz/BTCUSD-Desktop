@@ -130,7 +130,7 @@ class LegacyPersistenceTests(unittest.TestCase):
     def test_valid_metadata_and_numeric_compatibility(self):
         from decimal import Decimal
         row=setup(name='  audit setup  ',entry='100',sl=Decimal('99'),tp='102',confidence='85',direction=' buy ',timeframe='m1',notes='x'*250,session_name='Asia')
-        before=copy.deepcopy(row);sid=database.save_setup(row);stored=self.rows()[0]
+        before=copy.deepcopy(row);database.save_setup(row);stored=self.rows()[0]
         self.assertEqual(row,before);self.assertEqual(stored['name'],'audit setup');self.assertEqual(stored['rr'],2.)
         self.assertEqual(len(stored['notes']),200);self.assertEqual(stored['session_name'],'Asia')
         self.assertTrue(database.setup_already_fired(' audit setup ',' buy ','m1','100'))

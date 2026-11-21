@@ -34,7 +34,7 @@ class PublicDataTests(unittest.TestCase):
             self.assertAlmostEqual(snap["broker_deviation_bps"],10.0)
 
     def test_reference_uses_median_not_single_outlier(self):
-        providers=[]
+
         with tempfile.TemporaryDirectory() as td:
             hub=PublicDataHub(True,1,Path(td)/"c",Path(td)/"h",providers=[Provider("a",lambda t:{"kind":"spot","price":99900},60),Provider("b",lambda t:{"kind":"spot","price":100000},60),Provider("c",lambda t:{"kind":"spot","price":130000},60)])
             now=datetime.now(timezone.utc)

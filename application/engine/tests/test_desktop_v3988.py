@@ -173,7 +173,7 @@ class DemoExecutionTests(unittest.TestCase):
         self.assertEqual(len(self.b.sends),1);self.b.positions=()
         with self.assertRaises(Blocked):self.arm()
     def test_duplicate_event_across_restart(self):
-        self.arm();row=self.signal();self.assertTrue(self.t.step());self.b.positions=()
+        self.arm();self.signal();self.assertTrue(self.t.step());self.b.positions=()
         replacement=AutoTrader(self.b,self.s,Journal(self.j.path),self.path,clock=self.clock)
         replacement.arm(self.limits,confirmation=dict(login=123,server='Fake-Demo',currency='USD',symbol='BTCUSD'),news_reviewed=True)
         self.assertFalse(replacement.step());self.assertEqual(len(self.b.sends),1)
@@ -405,7 +405,7 @@ class NativeBuilderDoubleTests(unittest.TestCase):
         import desktop_app
         import auto_trader
         import types
-        windows=[];menus=[];calls=[]
+        windows=[];calls=[]
         class Event:
             def __init__(self):self.callbacks=[]
             def __iadd__(self,fn):self.callbacks.append(fn);return self

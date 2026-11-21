@@ -144,7 +144,7 @@ class PortfolioTests(unittest.TestCase):
         with self.assertRaises(ValueError):session_name(NOW.replace(tzinfo=None))
     def test_invalid_config_prevents_paper_admission(self):
         guard=PortfolioRiskGuard(self.ledger,replace(PortfolioRiskConfig(),loss_cooldown_hours=1e308))
-        entry_check=NS()
+
         with patch.object(guard.ledger,'open_paper_trade',side_effect=AssertionError('unexpected insertion')):
             trade,decision=guard.admit_paper_trade('missing','BTCUSD',p(),self.plan,entry_check=lambda:(_ for _ in ()).throw(AssertionError('unexpected entry check')))
         self.assertIsNone(trade);self.assertFalse(decision.allowed);self.assertFalse(self.ledger.db.in_transaction)

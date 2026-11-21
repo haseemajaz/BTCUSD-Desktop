@@ -275,7 +275,7 @@ class BTCUSDScanner:
         self.public_data.start()
         if not self._running:
             return
-        connected = self.feed.connect()
+        connected = self._connect_with_retry()
         if not self._running:
             return
         if not connected:
@@ -292,6 +292,39 @@ class BTCUSDScanner:
             print("[Scanner] Minimal console mode. Scanning...")
         if self._running:
             self._loop()
+
+    def _connect_with_retry(self):
+        """Retry only the known-transient connect() failure (Round 76).
+
+        The audited asymmetry: the server retries startup failures, while
+        the scanner exited the process when connect() raised — despite its
+        own "will keep retrying" message. But the scanner's startup-error
+        contract is load-bearing too (v3_9_35: a connect error must
+        propagate unchanged so cleanup runs and the failure is visible).
+        Reconciliation: the one genuinely transient raise — MT5
+        initialized but terminal metadata not yet available — is retried
+        a few times with short backoff; every other exception propagates
+        immediately, unchanged. A False return stays non-fatal: the scan
+        loop keeps retrying on later cycles.
+        """
+        delays = (2, 4, 8)
+        attempt = 0
+        while True:
+            try:
+                return self.feed.connect()
+            except RuntimeError as exc:
+                if "terminal metadata is unavailable" not in str(exc) \
+                        or attempt >= len(delays) or not self._running:
+                    raise
+                delay = delays[attempt]
+                attempt += 1
+                print(f"[MT5] Terminal metadata pending; retrying in {delay}s.")
+                waited = 0.0
+                while self._running and waited < delay:
+                    time.sleep(0.25)
+                    waited += 0.25
+                if not self._running:
+                    return False
 
     def _refresh_account(self):
         """A missing snapshot is unavailable, never permission to use old equity."""
@@ -460,7 +493,7 @@ class BTCUSDScanner:
 
     def _loop(self):
         from live_history import capture_feed_identity, require_feed_identity
-        acc_refresh = htf_refresh = 0
+        acc_refresh = 0
         htf_dfs = {}
 
         while self._running:
@@ -470,7 +503,6 @@ class BTCUSDScanner:
                 if not tick:
                     self._handle_scan_failure("Broker tick unavailable")
                     htf_dfs = {}
-                    htf_refresh = 0
                     time.sleep(3)
                     continue
                 quote = validate_live_quote(tick, max_age=self.health.max_tick_age)
@@ -478,7 +510,6 @@ class BTCUSDScanner:
                 if not quote["accepted"]:
                     self._handle_scan_failure(quote["reason"])
                     htf_dfs = {}
-                    htf_refresh = 0
                     time.sleep(3)
                     continue
                 self._cycle_feed_identity = capture_feed_identity(self.feed)
@@ -518,23 +549,24 @@ class BTCUSDScanner:
                     )
                     self._public_status_counter = 0
 
-                # Scan
-                raw_results = {}
-                ctx_map     = {}
-                for tf in self.cfg["timeframes"]:
-                    df = df_map.get(tf)
-                    if df is None or len(df) < 50:
-                        raw_results[tf] = []
-                        continue
-                    raw_results[tf] = (
-                        scan_all(df, tf) + detect_playbooks(df, tf)
-                        + detect_bitcoin_native(df, tf, btc_context)
-                        + (
-                            detect_asian_studies(df, tf)
-                            if self.cfg["enable_asian_studies"] else []
-                        )
-                    )
-                    ctx_map[tf]     = build_market_context(df, tf)
+                # Scan — One Engine (Round 76): shared detector pass via
+                # scan_cycle (local import: this class is exec'd in
+                # isolation by test harnesses). The scanner's extra
+                # detectors ride along as callables; min_bars and the
+                # propagate-on-error policy match the previous inline loop.
+                from scan_cycle import scan_timeframes
+                extras = [lambda df, tf: detect_bitcoin_native(df, tf, btc_context)]
+                if self.cfg["enable_asian_studies"]:
+                    extras.append(detect_asian_studies)
+                raw_results = scan_timeframes(
+                    {tf: df_map.get(tf) for tf in self.cfg["timeframes"]},
+                    detectors=(scan_all, detect_playbooks),
+                    extra_detectors=tuple(extras), min_bars=50)
+                ctx_map = {
+                    tf: build_market_context(df_map[tf], tf)
+                    for tf in self.cfg["timeframes"]
+                    if df_map.get(tf) is not None and len(df_map[tf]) >= 50
+                }
 
                 # Separate context before ranking/top-N so static conditions
                 # cannot crowd genuine confirmation events out of the filter.
@@ -826,7 +858,6 @@ class BTCUSDScanner:
             except Exception as e:
                 self._handle_scan_failure(str(e))
                 htf_dfs = {}
-                htf_refresh = 0
                 time.sleep(5)
 
     def _print_status(self, tick, htf_bias, regime, kz_active, kz_name, confluence):

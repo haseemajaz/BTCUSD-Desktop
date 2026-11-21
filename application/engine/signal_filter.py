@@ -245,7 +245,6 @@ def recalibrate_confidence_detailed(pattern, htf_bias: dict, regime: dict,
         return blocked()
 
     direction = pattern.direction
-    blocking_reason = ""
     points = 0
     components = {"base_score": base_confidence}
     grade_notes = []

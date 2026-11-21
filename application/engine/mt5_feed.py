@@ -10,6 +10,9 @@ import math
 import threading
 from functools import wraps
 from runtime_utils import finite_number
+from logutil import get_logger
+
+log = get_logger(__name__)
 import time
 
 
@@ -105,7 +108,7 @@ class MT5Feed:
                         MT5Feed._connection_generation += 1
                         if not mt5.initialize():
                             err = mt5.last_error()
-                            print(f"[MT5] Init attempt {attempt}/{self.retries} failed: {err}")
+                            log.info(f"[MT5] Init attempt {attempt}/{self.retries} failed: {err}")
                             time.sleep(2)
                             continue
                         info = mt5.terminal_info()
@@ -116,7 +119,7 @@ class MT5Feed:
                         self._connected = True
                         acquired = True
                     acct = mt5.account_info()
-                    print(f"[MT5] Terminal: {info.company}  Build {info.build}")
+                    log.info(f"[MT5] Terminal: {info.company}  Build {info.build}")
                     if acct:
                         # Round 76: never print account identifiers or balance
                         # into logs — session.log is persistent and is the file
@@ -124,7 +127,7 @@ class MT5Feed:
                         # currency are enough to confirm the connection.
                         mode = {0: "DEMO", 1: "CONTEST", 2: "REAL"}.get(
                             getattr(acct, "trade_mode", None), "UNKNOWN")
-                        print(f"[MT5] Account : connected ({mode}, {acct.currency})")
+                        log.info(f"[MT5] Account : connected ({mode}, {acct.currency})")
                     resolved = self._resolve_symbol()
                     if resolved:
                         if resolved != self.symbol:
@@ -132,10 +135,10 @@ class MT5Feed:
                         self.symbol = resolved
                         self._symbol_ok = True
                         self._symbol_generation = MT5Feed._connection_generation
-                        print(f"[MT5] Symbol   : {self.symbol} — ready")
+                        log.info(f"[MT5] Symbol   : {self.symbol} — ready")
                     else:
-                        print(f"[MT5] WARNING  : {self.requested_symbol} not available yet")
-                        print('[MT5] Check the exact requested contract in Market Watch')
+                        log.info(f"[MT5] WARNING  : {self.requested_symbol} not available yet")
+                        log.info('[MT5] Check the exact requested contract in Market Watch')
                     return True  # Terminal lease, not current quote/trade approval.
                 except BaseException as error:
                     if acquired:
@@ -143,7 +146,7 @@ class MT5Feed:
                     if attempted_native and MT5Feed._connection_users == 0:
                         self._cleanup_after_connect_failure(error)
                     raise
-        print(f"[MT5] Could not connect after {self.retries} attempts")
+        log.info(f"[MT5] Could not connect after {self.retries} attempts")
         return False
 
     def _resolve_symbol(self) -> str | None:
@@ -173,7 +176,7 @@ class MT5Feed:
                 self.symbol = resolved
                 self._symbol_ok = True
                 self._symbol_generation = MT5Feed._connection_generation
-                print(f"[MT5] Symbol now available: {self.symbol}")
+                log.info(f"[MT5] Symbol now available: {self.symbol}")
             return self._symbol_ok
 
     def snapshot_identity(self):
@@ -192,7 +195,7 @@ class MT5Feed:
                 if not self.connect():return False
             info = mt5.terminal_info()
             if info is None:
-                print('[MT5] Lost connection — reconnecting...')
+                log.info('[MT5] Lost connection — reconnecting...')
                 self._symbol_ok = False
                 if not self.connect():return False
                 info = mt5.terminal_info()
