@@ -8,10 +8,10 @@ from node_harness import extract_function, run_node
 class StoredPanelTests(unittest.TestCase):
     def run_js(self,commands):
         page=(Path(__file__).resolve().parents[1]/'dashboard.html').read_text()+(Path(__file__).resolve().parents[1]/'backtest_shared.js').read_text();sources=[]
-        for name in ['btEscape','btFR','btCol','btRenderStats','btRenderGrades','btRenderTF','btRenderStrategies','btRenderRecentTrades','btRenderEquity']:
+        for name in ['btEscape','btFR','btCol','btValidateSummary','btEquityValues','btRenderStats','btRenderGrades','btRenderTF','btRenderStrategies','btRenderRecentTrades','btRenderEquity']:
             sources.append(extract_function(page,name))
         prefix="""const assert=require('node:assert/strict');const elements={};const document={getElementById(id){return elements[id]??={style:{},textContent:'old',innerHTML:'old',getContext(){return {}}}}};let btEqChart=null;const Chart=class{static defaults={};constructor(c,config){globalThis.curve=config.data.datasets[0].data}};
-const base={total_trades:2,wins:1,losses:1,expired:1,win_rate:50,total_r:1,expectancy:.5,avg_win_r:2,max_drawdown_r:1,profit_factor:2};const group={total:1,win_rate:0,total_r:-1};const trade={name:'<img src=x>',grade:'A',direction:'BUY',timeframe:'H4',outcome:'win',pnl_r:2};
+const base={total_trades:2,wins:1,losses:1,expired:1,win_rate:50,total_r:1,expectancy:.5,avg_win_r:2,avg_loss_r:-1,max_drawdown_r:1,profit_factor:2,generated:'2026-01-01 00:00'};const group={total:1,win_rate:0,total_r:-1};const trade={name:'<img src=x>',grade:'A',direction:'BUY',timeframe:'H4',outcome:'win',pnl_r:2};
 """
         result=run_node(prefix+'\n'.join(sources)+'\n'+commands);self.assertEqual(result.returncode,0,result.stderr)
     def test_summary_null_is_not_zero(self):self.run_js("for(const k of ['win_rate','total_r','expectancy','avg_win_r','max_drawdown_r'])assert.throws(()=>btRenderStats({...base,[k]:null}));")

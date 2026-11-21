@@ -655,8 +655,8 @@ async function loadResults(){
   }
 }
 
-function fR(v){return (v>=0?'+':'')+v.toFixed(2)+'R';}
-function col(v,g,y,r){return v>=g?'var(--green)':v>=y?'var(--Bitcoin)':'var(--red)';}
+function fR(v){return btFR(v);}
+function col(v,g,y){return btCol(v,g,y);}
 
 function renderModelScope(d,coverage){
   const e=d.engine&&typeof d.engine==='object'&&!Array.isArray(d.engine)?d.engine:{};
@@ -680,16 +680,7 @@ function renderModelScope(d,coverage){
 
 function renderStats(d){
   // Missing/invalid evidence is not a measured zero. Validate before writes.
-  for(const name of ['total_trades','wins','losses','expired']){
-    if(!Number.isSafeInteger(d[name])||d[name]<0)throw new Error('Invalid or missing summary count: '+name);
-  }
-  if(Object.hasOwn(d,'breakeven')&&(!Number.isSafeInteger(d.breakeven)||d.breakeven<0))throw new Error('Invalid summary breakeven count');
-  for(const name of ['win_rate','total_r','expectancy','avg_win_r','avg_loss_r','max_drawdown_r']){
-    if(!Number.isFinite(d[name]))throw new Error('Invalid or missing summary metric: '+name);
-  }
-  if(d.win_rate<0||d.win_rate>100||d.max_drawdown_r<0)throw new Error('Summary metric out of range');
-  if(!Object.hasOwn(d,'profit_factor')||(d.profit_factor!==null&&(!Number.isFinite(d.profit_factor)||d.profit_factor<0)))throw new Error('Invalid or missing profit factor');
-  if(typeof d.generated!=='string'||!d.generated.trim())throw new Error('Invalid or missing generated label');
+  btValidateSummary(d);
   const wr=d.win_rate;
   const we=document.getElementById('s-wr');
   we.textContent=d.total_trades===0?'N/A':wr.toFixed(1)+'%'; we.style.color=d.total_trades===0?'var(--muted)':col(wr,55,45,0);
@@ -719,12 +710,11 @@ function renderEquityScope(d){
 }
 
 function renderEquity(d){
-  const curve=(d.equity_curve||[]),canvas=document.getElementById('eq-chart'),fallback=canvas.nextElementSibling;
-  const available=!!window.Chart&&curve.length>0;
-  if(fallback){fallback.style.display=available?'none':'flex';fallback.textContent=curve.length?'Chart library unavailable; curve omitted.':'No recorded curve points in this report.';}
+  const vals=btEquityValues(d),canvas=document.getElementById('eq-chart'),fallback=canvas.nextElementSibling;
+  const available=!!window.Chart&&vals.length>0;
+  if(fallback){fallback.style.display=available?'none':'flex';fallback.textContent=vals.length?'Chart library unavailable; curve omitted.':'No recorded curve points in this report.';}
   canvas.style.visibility=available?'visible':'hidden';
   if(!available)return;
-  const vals=curve.map(p=>p.cum_r);
   if(eqChart) eqChart.destroy();
   eqChart=new Chart(document.getElementById('eq-chart').getContext('2d'),{
     type:'line',
@@ -736,43 +726,15 @@ function renderEquity(d){
 }
 
 function renderMC(mc){
-  function metadataValid(m){
-    if(!m||typeof m!=='object'||Array.isArray(m))return false;
-    const count=v=>Number.isSafeInteger(v)&&v>=0;
-    if(!count(m.n_simulations)||m.n_simulations<1)return false;
-    for(const name of ['n_trades','historical_trades','block_size'])if(Object.hasOwn(m,name)&&(!count(m[name])||(name!=='historical_trades'&&m[name]<1)))return false;
-    const percentiles=['p5','p50','p95'];
-    if(!percentiles.every(name=>Number.isFinite(m[name])&&m[name]>=0))return false;
-    const ordered=['p5','p25','p50','p75','p95'].filter(name=>Object.hasOwn(m,name)).map(name=>m[name]);
-    if(!ordered.every((v,i)=>Number.isFinite(v)&&v>=0&&(i===0||v>=ordered[i-1])))return false;
-    if(!Number.isFinite(m.prob_profit)||m.prob_profit<0||m.prob_profit>100)return false;
-    const half=Object.hasOwn(m,'prob_terminal_half_loss')?m.prob_terminal_half_loss:m.prob_ruin;
-    if(!Number.isFinite(half)||half<0||half>100)return false;
-    for(const name of ['prob_ruin','prob_terminal_half_loss','max_drawdown_pct_p50','max_drawdown_pct_p95'])if(Object.hasOwn(m,name)&&(!Number.isFinite(m[name])||m[name]<0||m[name]>100))return false;
-    for(const name of ['method','model_limits'])if(Object.hasOwn(m,name)&&(typeof m[name]!=='string'||!m[name].trim()))return false;
-    return true;
-  }
   const note=document.getElementById('mc-note');
   if(mcChart){mcChart.destroy();mcChart=null;}
   document.getElementById('mc-fallback').style.display='flex';
   document.getElementById('mc-chart').style.visibility='hidden';
   note.textContent='Simulation evidence unavailable: invalid or incomplete metadata.';
-  const curves=mc&&typeof mc==='object'&&Object.hasOwn(mc,'sample_curves')?mc.sample_curves:[];
-  const medians=mcPointwiseMedian(curves);
-  if(!metadataValid(mc))return;
-  const method=Object.hasOwn(mc,'method')?mc.method:'Method not recorded';
-  const detail=[mc.n_simulations+' simulated paths',method];
-  if(Object.hasOwn(mc,'historical_trades'))detail.push(mc.historical_trades+' observed trades');
-  if(Object.hasOwn(mc,'block_size'))detail.push('block size '+mc.block_size);
-  note.innerHTML='<strong>'+detail.map(btEscape).join(' · ')+'</strong><br>'+ 
-    'Best (95th): <span style="color:var(--green)">$'+Math.round(mc.p95).toLocaleString()+'</span> · '+
-    'Median: <span style="color:var(--Bitcoin)">$'+Math.round(mc.p50).toLocaleString()+'</span> · '+
-    'Worst (5th): <span style="color:var(--red)">$'+Math.round(mc.p5).toLocaleString()+'</span><br>'+ 
-    'Terminal profit probability: <span style="color:var(--cyan)">'+btEscape(mc.prob_profit)+'%</span> · '+
-    'Terminal balance &lt;50% of initial: <span style="color:var(--red)">'+btEscape(Object.hasOwn(mc,'prob_terminal_half_loss')?mc.prob_terminal_half_loss:mc.prob_ruin)+'%</span><br>'+ 
-    (mc.model_limits?'<span>'+btEscape(mc.model_limits)+'</span><br>':'')+
-    '<em>NOT a prediction. Small or biased samples remain unreliable. Overlay: displayed-path pointwise median, not the full simulation population median.</em>'+
-    (!window.Chart?' Chart library unavailable; curves omitted.':'');
+  const ev=btMcEvidence(mc);
+  if(!ev)return;
+  const curves=ev.curves,medians=ev.medians;
+  note.innerHTML=ev.noteHtml;
   if(!curves.length||!window.Chart)return;
   document.getElementById('mc-fallback').style.display='none';document.getElementById('mc-chart').style.visibility='visible';
   const labels=curves[0].map((_,i)=>i);
@@ -869,53 +831,13 @@ function renderStratChart(bs){
 }
 
 function renderRegime(data,recommendations){
-  function recordedRows(observations,recommendations){
-    const group=value=>{
-      if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('Invalid recorded regime group');
-      return value;
-    };
-    const normalize=value=>{
-      const row=typeof value==='string'?{regime:value}:value;
-      if(!row||typeof row!=='object'||Array.isArray(row))throw new Error('Invalid recorded regime row');
-      for(const field of ['regime','description'])if(Object.hasOwn(row,field)&&(typeof row[field]!=='string'||(field==='regime'&&!row[field].trim())))throw new Error('Invalid recorded regime text: '+field);
-      for(const field of ['adx','confidence_adj'])if(Object.hasOwn(row,field)&&(!Number.isFinite(row[field])||(field==='adx'&&(row[field]<0||row[field]>100))))throw new Error('Invalid recorded regime measurement: '+field);
-      for(const field of ['best','avoid','best_strategies','avoid_strategies'])if(Object.hasOwn(row,field)&&(!Array.isArray(row[field])||!row[field].every(value=>typeof value==='string')))throw new Error('Invalid recorded regime strategies: '+field);
-      return row;
-    };
-    const raw=group(observations),recs=recommendations===undefined?{}:group(recommendations);
-    return [...new Set([...Object.keys(raw),...Object.keys(recs)])].map(tf=>{
-      const observation=Object.hasOwn(raw,tf)?normalize(raw[tf]):{};
-      const recommendation=Object.hasOwn(recs,tf)?normalize(recs[tf]):{};
-      for(const field of ['regime','adx','confidence_adj'])if(Object.hasOwn(observation,field)&&Object.hasOwn(recommendation,field)&&observation[field]!==recommendation[field])throw new Error('Conflicting recorded regime evidence: '+field);
-      const row={...observation,...recommendation};
-      if(Object.hasOwn(observation,'description'))row.description=observation.description;
-      for(const [field,alias] of [['best','best_strategies'],['avoid','avoid_strategies']]){
-        row[field]=Object.hasOwn(recommendation,field)?recommendation[field]:Object.hasOwn(recommendation,alias)?recommendation[alias]:Object.hasOwn(observation,field)?observation[field]:Object.hasOwn(observation,alias)?observation[alias]:[];
-      }
-      return [tf,row];
-    });
-  }
-  const grid=document.getElementById('regime-grid');
-  const rows=recordedRows(data,recommendations);
-  const cols={TRENDING_UP:'var(--green)',TRENDING_DOWN:'var(--red)',RANGING:'var(--Bitcoin)',VOLATILE:'var(--orange)',BREAKOUT:'var(--cyan)',NEUTRAL:'var(--muted2)'};
-  grid.innerHTML=rows.map(([tf,r])=>{
-    const rname=Object.hasOwn(r,'regime')?r.regime:'Regime not recorded';
-    const rdesc=r.description||'';
-    const color=Object.hasOwn(cols,rname)?cols[rname]:'var(--white)';
-    const metrics=[];
-    if(Object.hasOwn(r,'adx'))metrics.push('ADX:'+btEscape(r.adx));
-    if(Object.hasOwn(r,'confidence_adj'))metrics.push('Confidence adjustment:'+(r.confidence_adj>=0?'+':'')+btEscape(r.confidence_adj)+'%');
-    const bestHtml=r.best.map(s=>`<span class="rpill" style="color:var(--green);border-color:var(--green);background:var(--g3)">${btEscape(s)}</span>`).join('');
-    const avoidHtml=r.avoid.map(s=>`<span class="rpill" style="color:var(--red);border-color:var(--red);background:var(--r3)">${btEscape(s)}</span>`).join('');
-    return `<div class="rcard">
-      <div class="rtf">${btEscape(tf)}</div>
-      <div class="rname" style="color:${color}">${btEscape(rname)}</div>
-      <div class="rdesc">${btEscape(rdesc)}</div>
-      ${metrics.length?`<div class="radx">${metrics.join(' · ')}</div>`:''}
-      ${bestHtml?`<div class="rbest">Best strategies (recorded)</div>${bestHtml}`:''}
-      ${avoidHtml?`<div class="rbest" style="color:var(--red)">Avoid (recorded regime)</div>${avoidHtml}`:''}
-    </div>`;
-  }).join('')||'<div style="color:var(--muted)">No recorded regime data.</div>';
+  return btRenderRegimeInto(data,recommendations,{
+    container:'regime-grid',pill:'rpill',card:'rcard',
+    tf:'rtf',name:'rname',desc:'rdesc',
+    metricsOpen:'<div class="radx">',
+    bestLabel:'<div class="rbest">Best strategies (recorded)</div>',
+    avoidLabel:'<div class="rbest" style="color:var(--red)">Avoid (recorded regime)</div>',
+    empty:'<div style="color:var(--muted)">No recorded regime data.</div>'});
 }
 
 let confluenceBusy=false,confluencePacket=null;

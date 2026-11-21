@@ -63,7 +63,7 @@ class RegimeRendererTests(unittest.TestCase):
         for file,name,id in [('backtest.html','renderRegime','regime-grid'),('dashboard.html','btRenderRegime','bt-regime-list')]:
             page=(root/file).read_text()+(root/'backtest_shared.js').read_text();extract=lambda n:page[(a:=re.search(r'^function '+n+r'\(',page,re.M).start()):a+re.search(r'^}',page[a:],re.M).end()]
             prefix="const assert=require('node:assert/strict'),elements={};const document={getElementById(id){return elements[id]??={innerHTML:'old'}}};const raw={H1:{regime:'RANGING',description:'Recorded context.',adx:0,confidence_adj:0,best_strategies:['raw'],avoid_strategies:['avoid']}};const rec={H1:{best:['preferred'],avoid:[],confidence_adj:0}};"
-            script=prefix+extract('btEscape')+'\n'+extract(name)+f"\nconst render={name};const html=()=>elements[{json.dumps(id)}].innerHTML;"+commands
+            script=prefix+extract('btEscape')+'\n'+extract('btRenderRegimeInto')+'\n'+extract(name)+f"\nconst render={name};const html=()=>elements[{json.dumps(id)}].innerHTML;"+commands
             result=subprocess.run(['node','-e',script],capture_output=True,text=True,timeout=10);self.assertEqual(result.returncode,0,file+': '+result.stderr)
     def test_modern_groups_keep_recorded_measurement(self):self.run_js("render(raw,{H1:{...rec.H1,regime:'RANGING',description:'Recommendation text.'}});assert(html().includes('ADX:0'));assert(html().includes('Recorded context.'));assert(html().includes('preferred'));")
     def test_legacy_split_groups_keep_label(self):self.run_js("render(raw,rec);assert(html().includes('RANGING'));assert(html().includes('ADX:0'));assert(!html().includes('[object Object]'));")

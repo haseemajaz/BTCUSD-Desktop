@@ -120,8 +120,8 @@ class CoveragePageTests(unittest.TestCase):
     def test_breakeven_counts_render_without_inventing_missing_values(self):
         root=Path(__file__).resolve().parents[1]
         for file,name in [('backtest.html','renderStats'),('dashboard.html','btRenderStats')]:
-            s=(root/file).read_text();extract=lambda n:s[(a:=re.search(r'^function '+n+r'\(',s,re.M).start()):a+re.search(r'^}',s[a:],re.M).end()]
-            helpers='\n'.join(extract(n) for n in (['fR'] if file=='backtest.html' else ['btFR']))
+            s=(root/file).read_text()+(root/'backtest_shared.js').read_text();extract=lambda n:s[(a:=re.search(r'^function '+n+r'\(',s,re.M).start()):a+re.search(r'^}',s[a:],re.M).end()]
+            helpers='\n'.join(extract(n) for n in (['fR','btFR','btValidateSummary'] if file=='backtest.html' else ['btFR','btValidateSummary']))
             prefix="const assert=require('node:assert/strict'),els={};const document={getElementById(id){return els[id]??={style:{},textContent:''}}};function col(){return 'gray'}function btCol(){return 'gray'}const base={wins:1,losses:1,expired:0,total_trades:3,win_rate:33.333,total_r:1,expectancy:1/3,avg_win_r:2,avg_loss_r:-1,max_drawdown_r:1,profit_factor:2,generated:'2026-01-01'};"
             commands=f"const render={name};const id="+json.dumps('s-wr2' if file=='backtest.html' else 'bts-wr')+";render({...base,breakeven:1});assert(els[id].textContent.includes('1 breakeven'));render({...base,breakeven:0});assert(els[id].textContent.includes('0 breakeven'));render(base);assert(!els[id].textContent.includes('breakeven'));for(const value of [null,true,'1',-1,.5])assert.throws(()=>render({...base,breakeven:value}));"
             result=subprocess.run(['node','-e',prefix+helpers+'\n'+extract(name)+'\n'+commands],capture_output=True,text=True,timeout=10);self.assertEqual(result.returncode,0,file+result.stderr)

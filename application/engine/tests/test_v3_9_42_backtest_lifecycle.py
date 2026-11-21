@@ -84,7 +84,7 @@ class BacktestPageTests(unittest.TestCase):
             m=re.search(r'^(?:async )?function '+re.escape(name)+r'\(',text,re.M)
             if not m:raise AssertionError('Missing function '+name)
             tail=text[m.start():];end=re.search(r'^}',tail,re.M);return tail[:end.end()]
-        helpers=['btFetchJSON','btEscape','mcPointwiseMedian','btPointwiseMedian','stopPolling','backtestFailure','clearResultVisuals']
+        helpers=['btFetchJSON','btEscape','mcPointwiseMedian','btPointwiseMedian','stopPolling','backtestFailure','clearResultVisuals','btFR','btCol','btValidateSummary','btEquityValues','btMcMetadataValid','btMcEvidence','btRenderRegimeInto']
         sources=[extract(n) for n in helpers if n not in names and re.search(r'^(?:async )?function '+n+r'\(',text,re.M)]+[extract(n) for n in names]
         if 'renderStratTable' in names:  # Round 77: render/paint split for sorting
             sources.insert(0,re.search(r'^let stratEntries=.*$',text,re.M).group(0));sources.append(extract('paintStratTable'))

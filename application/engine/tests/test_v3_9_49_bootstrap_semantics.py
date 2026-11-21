@@ -61,7 +61,7 @@ class BootstrapFrontendTests(unittest.TestCase):
         if not shutil.which('node'):self.fail('Node required for renderer regressions')
         text=Path(page).read_text()+Path(page).with_name('backtest_shared.js').read_text();name='btRenderMC' if page=='dashboard.html' else 'renderMC'
         functions=[]
-        for f in ['btEscape','btPointwiseMedian','mcPointwiseMedian',name]:
+        for f in ['btEscape','btPointwiseMedian','mcPointwiseMedian','btMcMetadataValid','btMcEvidence',name]:
             if not re.search(r'^function '+f+r'\(',text,re.M):continue
             functions.append(extract_function(text,f))
         fixture={'sample_curves':[[100,100],[100,101],[100,1000]],'p5':100,'p50':101,'p95':1000,'prob_profit':50,'prob_ruin':25,'n_simulations':3,'historical_trades':3,'block_size':1}
