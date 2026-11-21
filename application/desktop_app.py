@@ -15,6 +15,12 @@ try:
     from _version import DISPLAY_VERSION  # single source: engine/_version.py
 except ImportError:  # engine not importable yet (e.g. isolated import in tests)
     DISPLAY_VERSION = "3.9.102"
+try:
+    from _build import BUILD_LABEL  # stamped by scripts/build_release.py
+except ImportError:
+    BUILD_LABEL = "dev"
+WINDOW_TITLE = (f'BTCUSD Super Agent — Desktop {DISPLAY_VERSION}'
+                + (f' ({BUILD_LABEL})' if BUILD_LABEL != "dev" else ''))
 
 
 def message(title, text):
@@ -280,7 +286,7 @@ def run(*, instance_owned=False):
             menus = [Menu('MT5 Demo Trader', [MenuAction('Configure / start DEMO…',configure),
                      MenuAction('STOP new entries',stop), MenuAction('Status',show_status),
                      MenuSeparator(), MenuAction('Review news calendar',calendar)])]
-            main = webview.create_window(f'BTCUSD Super Agent — Desktop {DISPLAY_VERSION}', host.url,
+            main = webview.create_window(WINDOW_TITLE, host.url,
                                          width=1440,height=950,min_size=(680,480))
             main.events.closing += on_closing
             # Must stay on main thread; explicitly require WebView2, never fall
@@ -318,6 +324,15 @@ def main():
             logger = logging.getLogger()
             logger.addHandler(handler);logger.setLevel(logging.INFO)
             previous = sys.stdout, sys.stderr
+            # Round 76: rotate the previous session log instead of truncating
+            # it — relaunching after a crash used to destroy the crashed
+            # session's output, which is the evidence diagnosis needs.
+            for src, dst in ((logs/'session.1.log', logs/'session.2.log'),
+                             (logs/'session.log', logs/'session.1.log')):
+                try:
+                    if src.exists(): src.replace(dst)
+                except OSError:
+                    pass
             try:
                 with (logs/'session.log').open('w', encoding='utf-8', buffering=1) as stream:
                     sys.stdout = sys.stderr = stream

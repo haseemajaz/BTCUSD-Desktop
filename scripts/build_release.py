@@ -11,7 +11,9 @@ It will:
      engine tree and verify it with the project's own integrity_check.
   3. Zip the shippable package (no .git, no __pycache__, no .runtime,
      no tests' __pycache__) as BTCUSD_Desktop_<label>_<version>.zip
-     (--label defaults to Round75; it was hardcoded to Round74 before).
+     (--label defaults to Round76; it was hardcoded to Round74 before).
+     Round 76 adds: the notices-vs-pins check, the README-round check, and
+     the engine/_build.py stamp written before the manifest step.
   4. Print the test-count reminder: run the suite before shipping.
 
 It does NOT run the tests, sign the ZIP, or place any broker orders.
@@ -96,6 +98,75 @@ def check_html_versions(version: str) -> None:
         raise SystemExit(f"HTML references versions newer than {version}: {offenders}")
 
 
+def write_build_stamp(label: str) -> None:
+    """Stamp the release label into engine/_build.py (Round 76).
+
+    The round used to exist only in the ZIP filename; the stamp makes it
+    visible at runtime (system status payload, window title) so two installs
+    on the same engine version can be told apart. Written before the
+    manifest is regenerated so the stamp is hash-covered like any source.
+    """
+    (ENGINE / "_build.py").write_text(
+        '"""Build stamp — written by scripts/build_release.py."""\n\n'
+        f'BUILD_LABEL = "{label}"\n',
+        encoding="utf-8")
+
+
+def _pins() -> dict:
+    pins = {}
+    for req in (ENGINE / "requirements.txt",
+                ROOT / "application" / "requirements-desktop.txt"):
+        for line in req.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "==" in line:
+                name, version = line.split("==", 1)
+                pins[name.strip().lower()] = version.split(";")[0].strip()
+    return pins
+
+
+def check_notices_agree() -> None:
+    """Fail if THIRD-PARTY-NOTICES.md versions drift from the pins (Round 76).
+
+    The notices file's own rule — update it in the same commit as a pin
+    change — was missed when Round 75 bumped Flask/flask-cors. This check
+    makes the rule mechanical: every pinned component's table row must
+    carry the pinned version.
+    """
+    import re
+
+    rows = {}
+    for line in (ROOT / "THIRD-PARTY-NOTICES.md").read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 2 and cells[0] and cells[0].lower() != "component":
+            match = re.search(r"\d+(?:\.\d+)+", cells[1])
+            if match:
+                rows[cells[0].lower()] = match.group(0)
+    drift = []
+    for name, version in _pins().items():
+        # A row matches a pin on exact name, or name + space/paren qualifier
+        # ("MetaTrader5 (Python package)"). A hyphen does NOT qualify:
+        # "flask" must never match the "flask-cors" row or vice versa.
+        found = next((v for row_name, v in rows.items()
+                      if row_name == name or row_name.startswith(name + " ")
+                      or row_name.startswith(name + "(")), None)
+        if found != version:
+            drift.append(f"{name}: notices say {found}, pins say {version}")
+    if drift:
+        raise SystemExit(f"THIRD-PARTY-NOTICES.md drifted from the pins: {drift}")
+
+
+def check_readme_round(label: str) -> None:
+    """Fail if the README's stated package round != the release label."""
+    import re
+
+    match = re.search(r"package Round (\d+)", (ROOT / "README.md").read_text(encoding="utf-8"))
+    label_match = re.search(r"(\d+)", label)
+    if match and label_match and match.group(1) != label_match.group(1):
+        raise SystemExit(
+            f"README says package Round {match.group(1)} but the label is {label} "
+            "— fix the drift, then rebuild.")
+
+
 def build_zip(version: str, out_dir: Path, label: str) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / f"BTCUSD_Desktop_{label}_{version}.zip"
@@ -120,13 +191,16 @@ def build_zip(version: str, out_dir: Path, label: str) -> Path:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", default=str(ROOT / "dist"), help="output directory for the ZIP")
-    parser.add_argument("--label", default="Round75",
+    parser.add_argument("--label", default="Round76",
                         help="release label in the ZIP name (was hardcoded to Round74)")
     args = parser.parse_args()
 
     version = load_version()
     check_pyproject_agrees(version)
     check_html_versions(version)
+    check_notices_agree()
+    check_readme_round(args.label)
+    write_build_stamp(args.label)
     entries = regenerate_engine_manifest()
     verify_engine_manifest()
     print(f"Version {version}: engine manifest regenerated ({entries} entries) and verified.")

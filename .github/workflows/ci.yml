@@ -24,6 +24,8 @@ jobs:
           python -m pip install -r /tmp/req-linux.txt
       - name: Check design-token sync (Round 74 invariant)
         run: python scripts/sync_design_tokens.py --check
+      - name: Check inline JavaScript syntax (Round 76 gate)
+        run: python scripts/check_js_syntax.py
       - name: Lint (error classes + the Round 75-cleaned classes; F841/F402 join the gate in Step 2)
         run: |
           python -m pip install ruff==0.8.4

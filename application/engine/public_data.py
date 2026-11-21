@@ -433,6 +433,10 @@ class PublicDataHub:
         self._lock = Lock(); self._stop = Event(); self._thread = None
         self._lifecycle_lock = Lock()
         self._executor = None
+        # Round 76: once stop() runs, _pool() must refuse to create a new
+        # executor — otherwise a scheduler blocked on the lifecycle lock can
+        # resurrect a pool after stop completed and leak it.
+        self._stopped = False
         self._last_history_write = None
         self._load_cache()
 
@@ -441,9 +445,13 @@ class PublicDataHub:
 
         Previously every refresh created and destroyed a ThreadPoolExecutor.
         The pool is created lazily under the lifecycle lock and shut down by
-        stop(); a later start()/refresh_once() simply creates a fresh one.
+        stop(). Round 76: returns None once stop() has run, so a caller that
+        was blocked on the lifecycle lock cannot resurrect (and leak) a pool
+        after stop completed; start() clears the stopped flag again.
         """
         with self._lifecycle_lock:
+            if self._stopped:
+                return None
             if self._executor is None:
                 self._executor = ThreadPoolExecutor(
                     max_workers=max(1, min(7, len(self.providers))),
@@ -457,14 +465,21 @@ class PublicDataHub:
             # Reuse only after the prior worker has exited. Clearing an event
             # while a slow old worker is alive would revive two schedulers.
             self._stop.clear()
+            self._stopped = False
             self._thread = Thread(target=self._run, name="btc-public-data", daemon=True)
             self._thread.start()
 
     def stop(self):
+        # Round 76: mark stopped and capture the thread under the lock, but
+        # join WITHOUT holding it — a scheduler blocked entering _pool()
+        # during the join must find _stopped set when it finally gets in.
         with self._lifecycle_lock:
             self._stop.set()
-            if self._thread and self._thread.is_alive():
-                self._thread.join(timeout=2)
+            self._stopped = True
+            thread = self._thread
+        if thread and thread.is_alive():
+            thread.join(timeout=2)
+        with self._lifecycle_lock:
             if self._executor is not None:
                 self._executor.shutdown(wait=False)
                 self._executor = None
@@ -473,7 +488,15 @@ class PublicDataHub:
         """Poll every provider concurrently and always return a status snapshot."""
         if not self.enabled:
             return self.snapshot()
-        list(self._pool().map(self._poll_one, self.providers))
+        pool = self._pool()
+        if pool is None:
+            return self.snapshot()
+        try:
+            list(pool.map(self._poll_one, self.providers))
+        except RuntimeError:
+            # stop() shut the pool down between _pool() and map(); the
+            # contract is to return a snapshot, not to raise.
+            return self.snapshot()
         self._persist_cache()
         self._write_history_if_due()
         return self.snapshot()
@@ -492,7 +515,10 @@ class PublicDataHub:
                             due.append(p)
                 if not due:
                     self._stop.wait(0.5); continue
-                list(self._pool().map(self._poll_one, due))
+                pool = self._pool()
+                if pool is None:
+                    break  # stop() ran; do not resurrect the pool.
+                list(pool.map(self._poll_one, due))
                 self._persist_cache()
                 self._write_history_if_due()
             except Exception:

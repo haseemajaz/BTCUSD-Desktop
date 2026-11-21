@@ -118,7 +118,13 @@ class MT5Feed:
                     acct = mt5.account_info()
                     print(f"[MT5] Terminal: {info.company}  Build {info.build}")
                     if acct:
-                        print(f"[MT5] Account : #{acct.login}  Server: {acct.server}  Balance: {acct.balance} {acct.currency}")
+                        # Round 76: never print account identifiers or balance
+                        # into logs — session.log is persistent and is the file
+                        # users are told to share for diagnosis. Mode and
+                        # currency are enough to confirm the connection.
+                        mode = {0: "DEMO", 1: "CONTEST", 2: "REAL"}.get(
+                            getattr(acct, "trade_mode", None), "UNKNOWN")
+                        print(f"[MT5] Account : connected ({mode}, {acct.currency})")
                     resolved = self._resolve_symbol()
                     if resolved:
                         if resolved != self.symbol:

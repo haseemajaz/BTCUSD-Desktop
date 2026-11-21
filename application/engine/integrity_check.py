@@ -128,6 +128,12 @@ def run_all(root=PROJECT_DIR):
         "release_manifest": _diagnostic(lambda: verify_manifest(root)),
         "scanner_database": _diagnostic(lambda: verify_sqlite(root / "data" / "scanner.db")),
         "research_ledger": _diagnostic(lambda: verify_sqlite(root / "data" / "super_agent.db")),
+        # Round 76: the paper book and the DEMO execution journal were not
+        # checked at all — the journal is the most safety-relevant store in
+        # the product and previously only self-checked at arm time.
+        "paper_database": _diagnostic(lambda: verify_sqlite(root / "data" / "paper-auto.sqlite3")),
+        "execution_journal": _diagnostic(lambda: verify_sqlite(
+            root.parent.parent / ".runtime" / "trading" / "demo-execution.sqlite3")),
         "runtime_json": _diagnostic(lambda: verify_runtime_json(root / "data")),
         "audit_chain": _diagnostic(lambda: AuditLogger(root / "data" / "audit_events.jsonl").verify_chain()),
     }

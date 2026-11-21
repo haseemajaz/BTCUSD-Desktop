@@ -86,6 +86,10 @@ except Exception as _db_err:
     print(f"[DB] Warning: {_db_err}")
 
 from _version import __version__ as APP_VERSION  # single source: engine/_version.py
+try:
+    from _build import BUILD_LABEL  # stamped by scripts/build_release.py
+except ImportError:  # pragma: no cover - stamp module ships with the engine
+    BUILD_LABEL = "dev"
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 
@@ -812,6 +816,7 @@ def api_system_status():
         health = "healthy"
     return jsonify({
         "version": APP_VERSION,
+        "build": BUILD_LABEL,
         "mode": "RESEARCH / SHADOW",
         "execution_enabled": False,
         "health": health,
