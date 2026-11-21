@@ -287,14 +287,28 @@ def _atomic_utf8_write(path, text, *, newline=None):
 
 
 def atomic_json_write(path, payload):
-    """Write prevalidated strict JSON with exception-safe resource ownership."""
+    """Write prevalidated strict JSON with exception-safe resource ownership.
+
+    Round 77: returns True when the file was written, False when the
+    on-disk content already equals the new serialization — the scan
+    loops republish several packets every cycle, and in quiet cycles
+    most are byte-identical, so the write+fsync+replace is skipped.
+    The comparison reads the actual file, so external changes and
+    other writers are never masked by a stale in-process cache.
+    """
     # Validate the exact serialization before filesystem changes.
     try:
         encoded = json.dumps(payload, indent=2, default=str, allow_nan=False)
     except RecursionError as exc:
         raise ValueError("JSON nesting exceeds supported depth") from exc
     strict_json_loads(encoded, require_object=False)
+    try:
+        if resolve_project_path(path).read_text(encoding="utf-8") == encoded:
+            return False
+    except OSError:
+        pass
     _atomic_utf8_write(path, encoded)
+    return True
 
 
 def atomic_text_write(path, text):

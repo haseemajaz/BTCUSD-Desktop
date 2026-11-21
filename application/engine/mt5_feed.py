@@ -62,6 +62,10 @@ class MT5Feed:
         self._connected  = False
         self._symbol_ok  = False
         self._symbol_generation = None
+        # Round 77: negative cache for failed symbol resolution.
+        self._symbol_failed_at = 0.0
+        self._symbol_failed_generation = None
+        self.last_error_count = 0
         self._symbol_revision = 0
 
     # ── Connection ───────────────────────────────────────────
@@ -162,14 +166,29 @@ class MT5Feed:
                 return sym
         return None
 
+    NEGATIVE_CACHE_SECONDS = 5.0
+
     def ensure_symbol(self) -> bool:
         """Re-attempt resolution without changing an explicit instrument."""
         with MT5Feed._connection_lock:
             if (self._symbol_ok
                 and self._symbol_generation == MT5Feed._connection_generation):
                 return True
+            # Round 77: when the symbol is genuinely unavailable, every
+            # get_tick/get_ohlcv used to re-run the full alias scan
+            # (up to 11 symbol_select + 0.1s sleep rounds) — ~1.1s of
+            # sleeps per data call, per cycle, indefinitely. A failed
+            # resolution is now cached for a few seconds, keyed to the
+            # connection generation so a reconnect rescans at once.
+            if (self._symbol_failed_generation == MT5Feed._connection_generation
+                    and time.monotonic() - self._symbol_failed_at
+                    < self.NEGATIVE_CACHE_SECONDS):
+                return False
             self._symbol_ok = False
             resolved = self._resolve_symbol()
+            if not resolved:
+                self._symbol_failed_at = time.monotonic()
+                self._symbol_failed_generation = MT5Feed._connection_generation
             if resolved:
                 if resolved != self.symbol:
                     self._symbol_revision += 1
@@ -254,6 +273,19 @@ class MT5Feed:
             self._symbol_ok = False
         return decoded
 
+    def _note_last_error(self, context: str) -> None:
+        """Record the native MT5 error code instead of swallowing it.
+
+        Round 77: get_ohlcv failures vanished into callers' broad
+        excepts; the code is now counted on the feed and logged.
+        """
+        try:
+            err = mt5.last_error()
+        except Exception:
+            err = None
+        self.last_error_count += 1
+        log.info(f"[MT5] {context}: last_error={err} (#{self.last_error_count})")
+
     @_serialized_feed_call
     def get_ohlcv(
         self, tf: str, bars: int = 500, closed_only: bool = True
@@ -289,6 +321,7 @@ class MT5Feed:
                 self.symbol, timeframe, start_pos, bars
             )
             if rates is None or len(rates) == 0:
+                self._note_last_error(f"copy_rates {tf} returned no data after reselect")
                 return None
         df = pd.DataFrame(rates)
         required = {"time", "open", "high", "low", "close", "tick_volume"}

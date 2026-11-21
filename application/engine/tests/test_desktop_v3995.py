@@ -88,7 +88,7 @@ class PaperHealthTests(unittest.TestCase):
             def wait(self,timeout):
                 observations.append(dict(server.paper_health));return len(observations)>=len(ready)
         gates=[({},dict(ready=r)) for r in ready]
-        with patch.object(server,'paper_health',{}),patch.object(server,'_get_paper_book',return_value=NS(process=Mock(side_effect=results))),patch.object(server,'_capture_publication',side_effect=gates),patch.object(server,'_finish_publication',side_effect=lambda s,g:g):
+        with patch.object(server,'paper_health',{}),patch.object(server,'_get_paper_book',return_value=NS(process=Mock(side_effect=results))),patch.object(server,'_capture_publication_light',side_effect=gates),patch.object(server,'_finish_publication',side_effect=lambda s,g:g):
             server._paper_loop(Event())
         return observations
     def test_feed_outage_does_not_clear_unresolved_paper_storage_error(self):

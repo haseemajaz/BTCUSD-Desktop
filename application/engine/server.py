@@ -253,7 +253,7 @@ def _paper_loop(stop_event=None):
         while not event.is_set():
             try:
                 if book is None:book=_get_paper_book()
-                snapshot,initial=_capture_publication()
+                snapshot,initial=_capture_publication_light()
                 ready=initial["ready"] and _finish_publication(snapshot,initial)["ready"]
                 processed=book.process(snapshot) if ready else False
                 with paper_health_lock:
@@ -580,6 +580,28 @@ def _capture_publication():
     """Capture the state used to authorize a bounded read/compute operation."""
     with state_lock:
         snapshot = copy.deepcopy(state)
+    return snapshot, _publication_gate(snapshot)
+
+
+# Payload keys the paper book never reads (per-timeframe candles and
+# the analysis packets) — the bulk of the published state's size.
+_HEAVY_PAYLOAD_KEYS = ("candles", "radar", "candle_matrix", "fib_fvg",
+                       "fib_fvg_events", "fib_fvg_research",
+                       "smc_price_action", "ma_rsi")
+
+
+def _capture_publication_light():
+    """Paper-loop capture without the heavy analysis payloads.
+
+    Round 77: _paper_loop ran a full-state deepcopy every second, but
+    PaperBook.process reads only the publication scalars, the account
+    and quote fields, diag.final_vote and the signals list. The heavy
+    payloads are replaced with empty dicts; publication_readiness and
+    _finish_publication never look at them.
+    """
+    with state_lock:
+        snapshot = {key: ({} if key in _HEAVY_PAYLOAD_KEYS else copy.deepcopy(value))
+                    for key, value in state.items()}
     return snapshot, _publication_gate(snapshot)
 
 
@@ -1690,7 +1712,8 @@ def scanner_loop(stop_event=None):
                 )
                 decision_now = datetime.now(timezone.utc)
                 decision_tick_age = (decision_now - tick_time).total_seconds()
-                if decision_tick_age > 30:
+                from health_monitor import DEFAULT_MAX_TICK_AGE_SECONDS
+                if decision_tick_age > DEFAULT_MAX_TICK_AGE_SECONDS:
                     _block_live_publication("Quote expired during analysis")
                     _wait_for_stop(3,event)
                     continue
@@ -1815,9 +1838,21 @@ def scanner_loop(stop_event=None):
                     accepted_signals = []
                 all_signals = accepted_signals
                 all_signals.sort(key=lambda x: x["confidence"], reverse=True)
+                # Round 77: export parity with the standalone scanner —
+                # it embeds its real filtered results and intelligence
+                # packet; the server exported two empty dicts, and never
+                # built intelligence at all (its latest_intelligence.json
+                # only existed if a scanner also ran). The public/btc/
+                # options contexts stay None here: the server loop has
+                # no in-cycle source for them.
+                from market_intelligence import build_intelligence, save_intelligence
+                intelligence = build_intelligence(
+                    tick=tick, df_map=chart_data, filtered=filtered_scan_results,
+                    public_snapshot=None)
+                save_intelligence(intelligence)
                 export_snapshot=build_export_snapshot(
                     symbol=getattr(feed,"symbol","BTCUSD"),df_map=chart_data,
-                    filtered={},intelligence={},radar=radar,
+                    filtered=final_filtered,intelligence=intelligence,radar=radar,
                     candle_matrix=candle_matrix,fib_fvg=fib_fvg,
                     fib_fvg_tracker=tracker_snapshot,
                     fib_fvg_research=fib_research_report,

@@ -5,8 +5,14 @@ from runtime_utils import aware_utc, finite_number
 from signal_lifecycle import TIMEFRAME_SECONDS
 
 
+# Round 77: one source for the quote-expiry threshold — the standalone
+# scanner's HealthMonitor and the server loop's decision re-check both
+# use it (the server previously hardcoded its own 30).
+DEFAULT_MAX_TICK_AGE_SECONDS = 30
+
+
 class HealthMonitor:
-    def __init__(self, max_tick_age_seconds=30, max_cycle_seconds=30):
+    def __init__(self, max_tick_age_seconds=DEFAULT_MAX_TICK_AGE_SECONDS, max_cycle_seconds=30):
         if not all(finite_number(x) and x > 0 for x in (max_tick_age_seconds,max_cycle_seconds)):
             raise ValueError("Health thresholds must be finite real positive numbers")
         self.max_tick_age = float(max_tick_age_seconds)
