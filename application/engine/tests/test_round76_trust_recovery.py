@@ -50,7 +50,7 @@ class TestStateBundle(unittest.TestCase):
         _make_db(data / "paper-auto.sqlite3")
         (data / "audit_events.jsonl").write_text('{"event": 1}\n', encoding="utf-8")
         _make_db(runtime / "trading" / "demo-execution.sqlite3")
-        (runtime / "trading" / "demo-risk-2026-11-21.json").write_text("{}", encoding="utf-8")
+        (data / "demo-risk-2026-11-21.json").write_text("{}", encoding="utf-8")
         return data, runtime
 
     def test_export_verify_import_roundtrip(self):
@@ -62,7 +62,7 @@ class TestStateBundle(unittest.TestCase):
             names = {e["name"] for e in manifest["entries"]}
             self.assertEqual(names, {"scanner.db", "super_agent.db", "paper-auto.sqlite3",
                                      "audit_events.jsonl", "demo-execution.sqlite3",
-                                     "trading/demo-risk-2026-11-21.json"})
+                                     "demo-risk-2026-11-21.json"})
             result = state_bundle.verify_bundle(bundle)
             self.assertTrue(result["ok"], result)
             self.assertEqual(result["checked"], 6)

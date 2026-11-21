@@ -156,15 +156,63 @@ def check_notices_agree() -> None:
 
 
 def check_readme_round(label: str) -> None:
-    """Fail if the README's stated package round != the release label."""
+    """Fail if the README's stated package round != the release label.
+
+    Round 77: fail-closed — Round 76's version silently passed when the
+    regex stopped matching, so rewording the README disabled the gate.
+    START_HERE.md (the document users read first) is gated the same way.
+    """
     import re
 
-    match = re.search(r"package Round (\d+)", (ROOT / "README.md").read_text(encoding="utf-8"))
     label_match = re.search(r"(\d+)", label)
-    if match and label_match and match.group(1) != label_match.group(1):
+    if not label_match:
+        return
+    expected = label_match.group(1)
+    match = re.search(r"package Round (\d+)", (ROOT / "README.md").read_text(encoding="utf-8"))
+    if not match:
+        raise SystemExit("README no longer states 'package Round N' — the "
+                         "round gate cannot verify it; restore the wording.")
+    if match.group(1) != expected:
         raise SystemExit(
             f"README says package Round {match.group(1)} but the label is {label} "
             "— fix the drift, then rebuild.")
+    start = re.search(r"Current package: Round (\d+)",
+                      (ROOT / "documentation" / "START_HERE.md").read_text(encoding="utf-8"))
+    if not start:
+        raise SystemExit("START_HERE.md no longer states 'Current package: "
+                         "Round N' — the round gate cannot verify it.")
+    if start.group(1) != expected:
+        raise SystemExit(
+            f"START_HERE.md says Round {start.group(1)} but the label is {label} "
+            "— fix the drift, then rebuild.")
+
+
+def check_ruff() -> None:
+    """Run the E9,F gate where releases are actually cut (Round 77).
+
+    CI has the same step but has never run; Round 76 shipped an F821
+    (server.py DB-guard logger) that only CI would have caught. If ruff
+    is not installed the build warns loudly instead of passing silently.
+    """
+    import shutil
+    import subprocess
+
+    cmd = None
+    exe = shutil.which("ruff")
+    if exe:
+        cmd = [exe]
+    else:
+        probe = subprocess.run([sys.executable, "-m", "ruff", "--version"],
+                               capture_output=True, text=True)
+        if probe.returncode == 0:
+            cmd = [sys.executable, "-m", "ruff"]
+    if cmd is None:
+        print("WARNING: ruff not found — the E9,F gate did NOT run for this build.")
+        return
+    result = subprocess.run(cmd + ["check", "--select", "E9,F", "application/"],
+                            cwd=ROOT, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise SystemExit(f"ruff E9,F gate failed:\n{result.stdout}{result.stderr}")
 
 
 APP_MANIFEST_PATHS = (
@@ -208,7 +256,8 @@ def verify_app_manifest() -> None:
 # excludes it, so the ZIP must too — a build from a worked-in tree
 # previously packaged the builder's own databases, packets and logs.
 GENERATED_SUFFIXES = {".db", ".sqlite3", ".jsonl"}
-GENERATED_NAMES = {"last-good-workspace.json", "public_market_cache.json"}
+GENERATED_NAMES = {"last-good-workspace.json", "public_market_cache.json",
+                   "backtest_results.json"}
 
 
 def _is_generated_state(rel: Path) -> bool:
@@ -218,6 +267,12 @@ def _is_generated_state(rel: Path) -> bool:
             return True
         if parts[2] == "data" and not rel.name.endswith(".example.csv"):
             return True
+    # Round 77: a state/support bundle a user created inside the tree is
+    # a ZIP full of databases — Round 76's model predated bundle files,
+    # so one would have shipped (and passed the audit). No nested ZIP
+    # is a legitimate package member.
+    if rel.suffix == ".zip":
+        return True
     if rel.suffix in GENERATED_SUFFIXES:
         return True
     if rel.name in GENERATED_NAMES or rel.name.startswith("demo-risk-"):
@@ -272,6 +327,7 @@ def main() -> int:
     check_html_versions(version)
     check_notices_agree()
     check_readme_round(args.label)
+    check_ruff()
     write_build_stamp(args.label)
     entries = regenerate_engine_manifest()
     verify_engine_manifest()

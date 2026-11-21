@@ -9,6 +9,13 @@ venv/
 data/
 logs/
 *.db
+*.sqlite3
+*.jsonl
+demo-risk-*.json
+last-good-workspace.json
+latest_*.json
+public_market_cache.json
+.ruff_cache/
 *.log
 .env
 config.local.json

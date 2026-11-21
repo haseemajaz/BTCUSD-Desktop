@@ -13,6 +13,20 @@ ZIP with a hash manifest:
     state file — it is a fresh-install / empty-state restore vehicle,
     never a merge. The caller deletes or moves state explicitly if a
     replacement is really intended.
+
+Verification proves INTEGRITY (the payload matches the manifest that
+travels with it), not AUTHENTICITY: the manifest lives inside the same
+ZIP, so anyone can recompute it after modifying a payload. Treat a
+bundle from someone else as untrusted data, and treat the bundle file
+itself as sensitive as the MT5 account — it contains every store.
+
+Round 77 corrections: the DEMO risk anchors are written by the
+auto-trader into the DATA directory (auto_trader.py: state_path =
+data_dir / demo-risk-<key>.json); Round 76 collected them from the
+runtime directory and silently omitted them. Bundles now carry them as
+bare `demo-risk-*.json` entries restored into the data directory;
+Round 76's `trading/demo-risk-*.json` entries are still accepted on
+import (restored under the runtime directory) for compatibility.
 """
 from __future__ import annotations
 
@@ -35,6 +49,13 @@ except ImportError:  # pragma: no cover
 FORMAT = 1
 MANIFEST_NAME = "bundle_manifest.json"
 
+# Round 77: decompression bounds, enforced from the ZIP directory
+# BEFORE any payload is read into memory.
+MAX_ENTRIES = 32
+MAX_ENTRY_BYTES = 512 * 1024 * 1024
+MAX_TOTAL_BYTES = 1024 * 1024 * 1024
+MAX_COMPRESSION_RATIO = 100
+
 # arcname -> (location key, filename pattern, kind)
 _ARTIFACTS = (
     ("scanner.db", "data", "scanner.db", "sqlite"),
@@ -43,9 +64,6 @@ _ARTIFACTS = (
     ("audit_events.jsonl", "data", "audit_events.jsonl", "file"),
     ("demo-execution.sqlite3", "runtime", "trading/demo-execution.sqlite3", "sqlite"),
 )
-_RISK_ANCHOR_GLOB = "trading/demo-risk-*.json"
-
-
 def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -82,9 +100,11 @@ def _sources(data_dir: Path, runtime_dir: Path):
         path = bases[base_key] / rel
         if path.is_file():
             found.append((arcname, path, kind))
-    trading = bases["runtime"]
-    for path in sorted(trading.glob(_RISK_ANCHOR_GLOB)):
-        found.append((f"trading/{path.name}", path, "file"))
+    # Risk anchors live in the DATA directory (auto_trader.py writes
+    # state_path = data_dir / demo-risk-<key>.json) — Round 76 globbed
+    # the runtime directory and silently omitted them.
+    for path in sorted(bases["data"].glob("demo-risk-*.json")):
+        found.append((path.name, path, "file"))
     return found
 
 
@@ -114,19 +134,50 @@ def export_bundle(dest, *, data_dir, runtime_dir) -> dict:
 
 
 def verify_bundle(path) -> dict:
-    """Re-hash every entry and quick-check every SQLite store."""
+    """Re-hash every entry and quick-check every SQLite store.
+
+    Round 77: the bundle format is gated, duplicate and unlisted
+    entries fail, and decompression bounds are enforced from the ZIP
+    directory before any payload is read.
+    """
     failures = []
     try:
         with zipfile.ZipFile(path) as zf:
-            names = set(zf.namelist())
+            namelist = zf.namelist()
+            names = set(namelist)
+            if len(namelist) != len(names):
+                failures.append("duplicate entries in bundle")
             if MANIFEST_NAME not in names:
                 return {"ok": False, "failures": ["bundle manifest missing"]}
             manifest = json.loads(zf.read(MANIFEST_NAME))
+            if manifest.get("format") != FORMAT:
+                failures.append(
+                    f"unsupported bundle format: {manifest.get('format')!r}")
+            entries = manifest.get("entries", [])
+            if len(entries) > MAX_ENTRIES:
+                failures.append(f"too many entries: {len(entries)}")
+            listed = [entry["name"] for entry in entries]
+            if len(listed) != len(set(listed)):
+                failures.append("duplicate entries in manifest")
+            unlisted = names - {MANIFEST_NAME} - set(listed)
+            if unlisted:
+                failures.append(
+                    "entries not listed in manifest: " + ", ".join(sorted(unlisted)))
+            if sum(int(entry.get("bytes", 0)) for entry in entries) > MAX_TOTAL_BYTES:
+                failures.append("bundle payload exceeds total size limit")
             checked = 0
-            for entry in manifest.get("entries", []):
+            for entry in entries:
                 name = entry["name"]
                 if name not in names:
                     failures.append(f"{name}: missing from bundle")
+                    continue
+                info = zf.getinfo(name)
+                if info.file_size > MAX_ENTRY_BYTES:
+                    failures.append(f"{name}: entry exceeds size limit")
+                    continue
+                if (info.compress_size > 0
+                        and info.file_size / info.compress_size > MAX_COMPRESSION_RATIO):
+                    failures.append(f"{name}: compression ratio exceeds limit")
                     continue
                 data = zf.read(name)
                 if len(data) != entry["bytes"] or _sha256(data) != entry["sha256"]:
@@ -146,8 +197,19 @@ def _target_for(arcname: str, data_dir: Path, runtime_dir: Path) -> Path:
     for name, base_key, rel, _kind in _ARTIFACTS:
         if arcname == name:
             return (data_dir if base_key == "data" else runtime_dir) / rel
-    if arcname.startswith("trading/demo-risk-") and arcname.endswith(".json"):
-        return runtime_dir / arcname
+    # Round 77: anchor names must be a single path component — the
+    # Round 76 prefix/suffix test let `trading/demo-risk-../../x.json`
+    # escape the runtime directory.
+    if "\\" in arcname or ".." in arcname:
+        raise ValueError(f"Unsafe bundle entry: {arcname}")
+    if arcname.startswith("demo-risk-") and arcname.endswith(".json") \
+            and "/" not in arcname:
+        return Path(data_dir) / arcname
+    legacy = "trading/"
+    if arcname.startswith(legacy + "demo-risk-") and arcname.endswith(".json"):
+        rest = arcname[len(legacy):]
+        if "/" not in rest:
+            return Path(runtime_dir) / arcname
     raise ValueError(f"Unknown bundle entry: {arcname}")
 
 

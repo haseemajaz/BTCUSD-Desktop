@@ -28,11 +28,17 @@ STATE_NAMES = ("scanner.db", "super_agent.db", "paper-auto.sqlite3",
                "audit_events.jsonl")
 
 _SCRUBS = (
-    # Legacy pre-Round-76 connect line and any residual identifier forms.
+    # Round 77: the Round 76 set only handled the one legacy connect
+    # line format. The forms below are the identifier shapes logs
+    # actually contain; the regression tests pin each one.
+    (re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "[redacted-email]"),
+    (re.compile(r"(?i)([A-Z]:\\Users\\)[^\\/\s]+"), r"\1[redacted]"),
     (re.compile(r"#[0-9]{4,}"), "#[redacted]"),
-    (re.compile(r"(?i)(login|account)\s*[:#]?\s*[0-9]{4,}"), r"\1 [redacted]"),
-    (re.compile(r"(?i)(balance)\s*[:=]?\s*[0-9][0-9.,]*"), r"\1 [redacted]"),
-    (re.compile(r"(?i)(server)\s*[:=]\s*\S+"), r"\1: [redacted]"),
+    (re.compile(r"(?i)(login|account)\s*[:#=]?\s*[0-9]{4,}"), r"\1 [redacted]"),
+    (re.compile(r"(?i)(balance|equity|margin)\s*[:=]?\s*[0-9][0-9.,]*"), r"\1 [redacted]"),
+    (re.compile(r"(?i)(server)\s*[:= ]\s*[A-Za-z0-9._-]+(?: [A-Za-z0-9._-]+)?"),
+     r"\1: [redacted]"),
+    (re.compile(r"\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b"), "[redacted-ip]"),
 )
 
 

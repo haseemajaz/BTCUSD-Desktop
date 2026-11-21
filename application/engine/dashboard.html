@@ -1879,19 +1879,6 @@ async function btLoadResults(){
   }
 }
 
-function _dbPill(txt,col){
-  return '<span style="font-size:14px;padding:1px 6px;border-radius:8px;border:1px solid '+col+';color:'+col+'">'+txt+'</span> ';
-}
-
-async function btExportJSON(){
-  try{
-    const r=await fetch('/api/db/export',{method:'POST'});
-    const d=await r.json();
-    const msg=document.getElementById('bt-export-msg');
-    if(msg){msg.style.display='block';msg.textContent=d.ok?'✓ Exported to data/ folder':'⚠ '+(d.error||'error');msg.style.color=d.ok?'var(--green)':'var(--red)';setTimeout(()=>msg.style.display='none',5000);}
-  }catch(e){}
-}
-
 async function btClear(){
   if(btClearing||!confirm('Permanently clear all stored BTCUSD research history?'))return;
   btClearing=true;++btLoadRequest;
@@ -1997,8 +1984,8 @@ function btRenderEquity(d){
   const ctx = document.getElementById('bt-eq-canvas');
   if(!ctx) return;
   if(btEqChart){ btEqChart.destroy(); btEqChart = null; }
-  Chart.defaults.color = '#3d5070';
-  Chart.defaults.borderColor = '#1c2a42';
+  Chart.defaults.color = '#b3c2d2';
+  Chart.defaults.borderColor = '#40556b';
   btEqChart = new Chart(ctx.getContext('2d'), {
     type: 'line',
     data: {

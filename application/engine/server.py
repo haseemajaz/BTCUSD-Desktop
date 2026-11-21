@@ -72,6 +72,14 @@ from fib_fvg_research import build_fib_fvg_research, save_fib_fvg_research
 from smc_price_action import build_smc_price_action, save_smc_price_action
 from ma_rsi_analysis import build_ma_rsi_analysis, save_ma_rsi
 
+# Round 77: the logger must exist BEFORE the database guard below —
+# Round 76's print->log conversion used it inside the fallback while it
+# was still defined afterwards, so a database failure crashed the
+# import with NameError instead of degrading to DB_AVAILABLE = False.
+from logutil import get_logger
+
+log = get_logger(__name__)
+
 try:
     from database import (
         init_db, save_setup, save_all_signal, setup_already_fired,
@@ -90,9 +98,6 @@ try:
     from _build import BUILD_LABEL  # stamped by scripts/build_release.py
 except ImportError:  # pragma: no cover - stamp module ships with the engine
     BUILD_LABEL = "dev"
-from logutil import get_logger
-
-log = get_logger(__name__)
 
 # Round 76 (Step 2): broad-except sites that intentionally continue must
 # still be countable, so a silently degrading subsystem is visible in the
