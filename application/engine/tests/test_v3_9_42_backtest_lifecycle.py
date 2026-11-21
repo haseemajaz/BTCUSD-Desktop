@@ -79,12 +79,12 @@ class BacktestWorkerTests(unittest.TestCase):
 @unittest.skipUnless(shutil.which('node'),'Node required for executed backtest page functions')
 class BacktestPageTests(unittest.TestCase):
     def run_js(self,names,commands,payload=None,ok=True):
-        text=(Path(__file__).resolve().parents[1]/'backtest.html').read_text()
+        text=(Path(__file__).resolve().parents[1]/'backtest.html').read_text()+(Path(__file__).resolve().parents[1]/'backtest_shared.js').read_text()
         def extract(name):
             m=re.search(r'^(?:async )?function '+re.escape(name)+r'\(',text,re.M)
             if not m:raise AssertionError('Missing function '+name)
             tail=text[m.start():];end=re.search(r'^}',tail,re.M);return tail[:end.end()]
-        helpers=['btFetchJSON','btEscape','mcPointwiseMedian','stopPolling','backtestFailure','clearResultVisuals']
+        helpers=['btFetchJSON','btEscape','mcPointwiseMedian','btPointwiseMedian','stopPolling','backtestFailure','clearResultVisuals']
         sources=[extract(n) for n in helpers if n not in names and re.search(r'^(?:async )?function '+n+r'\(',text,re.M)]+[extract(n) for n in names]
         prefix=r'''
 const window={Chart:{}};const elements={};const document={getElementById(id){return elements[id]??={style:{display:'block'},textContent:'',innerHTML:'old',disabled:true,classList:{add(){},remove(){}}};}};

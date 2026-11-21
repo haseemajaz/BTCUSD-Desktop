@@ -76,6 +76,9 @@ class ReportPublicationTests(unittest.TestCase):
         self.assertIs(body.pop('ready'), True)
         self.assertEqual(body.pop('result_source'), 'persisted_previous_run')
         self.assertEqual(body.pop('summary_consistency'), {'summary': 'not_checked', 'curve': 'not_checked'})
+        # Round 77: provenance is a derived boundary field like the
+        # three above; a pre-fingerprint report reports unknown/null.
+        self.assertEqual(body.pop('provenance'), {'engine': 'unknown', 'data_fingerprint': None})
         self.assertEqual(body, self.report)
 
     def test_current_literal_ready_preserves_report_and_source(self):
@@ -87,6 +90,7 @@ class ReportPublicationTests(unittest.TestCase):
         self.assertIs(body.pop('ready'), True)
         self.assertEqual(body.pop('result_source'), 'current_process')
         self.assertEqual(body.pop('summary_consistency'), {'summary': 'not_checked', 'curve': 'not_checked'})
+        self.assertEqual(body.pop('provenance'), {'engine': 'unknown', 'data_fingerprint': None})
         self.assertEqual(body, self.report)
         self.assertEqual(server.bt_state, before)
 

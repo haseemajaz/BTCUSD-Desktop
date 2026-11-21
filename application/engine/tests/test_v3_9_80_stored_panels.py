@@ -5,7 +5,7 @@ from pathlib import Path
 @unittest.skipUnless(shutil.which('node'),'Node required')
 class StoredPanelTests(unittest.TestCase):
     def run_js(self,commands):
-        page=(Path(__file__).resolve().parents[1]/'dashboard.html').read_text();sources=[]
+        page=(Path(__file__).resolve().parents[1]/'dashboard.html').read_text()+(Path(__file__).resolve().parents[1]/'backtest_shared.js').read_text();sources=[]
         for name in ['btEscape','btFR','btCol','btRenderStats','btRenderGrades','btRenderTF','btRenderStrategies','btRenderRecentTrades','btRenderEquity']:
             a=re.search(r'^function '+name+r'\(',page,re.M).start();tail=page[a:]
             sources.append(tail.split('\n',1)[0] if name=='btCol' else tail[:re.search(r'^}',tail,re.M).end()])

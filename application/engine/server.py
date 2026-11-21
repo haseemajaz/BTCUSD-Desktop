@@ -470,7 +470,7 @@ def harden_response(response):
             "connect-src 'self'; font-src 'self' data:; object-src 'none'; "
             "base-uri 'self'; frame-ancestors 'self'; report-uri /csp-report"
         )
-    if request.path.startswith("/api/") or request.path == "/publication-guard.js":
+    if request.path.startswith("/api/") or request.path in ("/publication-guard.js", "/backtest-shared.js"):
         response.headers["Cache-Control"] = "no-store, max-age=0"
     return response
 
@@ -494,6 +494,17 @@ def _read_text_cached(path):
     with _page_cache_lock:
         _page_cache[path] = (stamp, text)
     return text
+
+
+@app.route("/backtest-shared.js")
+def backtest_shared_script():
+    """Serve the fixed shared backtest helpers, never arbitrary paths."""
+    try:
+        return Response(_read_text_cached(BASE_DIR / "backtest_shared.js"),
+                        mimetype="application/javascript")
+    except OSError:
+        return Response("/* Backtest helpers unavailable. */", status=503,
+                        mimetype="application/javascript")
 
 
 @app.route("/publication-guard.js")
@@ -1013,6 +1024,16 @@ def api_bt_results():
         result["result_source"] = source
         # Derived at the API boundary; never trust a persisted status claim.
         result["summary_consistency"] = event_report_consistency(result)
+        # Round 77: provenance is surfaced as its own field — which
+        # engine produced this file and which data it consumed. Files
+        # from before the fingerprint existed report null rather than
+        # an invented hash; non-event (legacy) files keep reporting
+        # summary_consistency "not_checked" alongside it.
+        _engine = result.get("engine") if isinstance(result.get("engine"), dict) else {}
+        result["provenance"] = {
+            "engine": _engine.get("name") or "unknown",
+            "data_fingerprint": _engine.get("data_fingerprint"),
+        }
         result["ready"] = True
         return jsonify(result)
     except FileNotFoundError:
@@ -1137,8 +1158,10 @@ def api_bt_run():
             if not all_trades:
                 results["sample_message"] = "No completed trades in the eligible history under the unchanged configured rules; no performance evidence"
 
+            from backtest import data_fingerprint
             results["engine"] = {
                 "name": "chronological_event_backtester",
+                "data_fingerprint": data_fingerprint(dfs),
                 "next_bar_entry": True,
                 "signal_levels_preserved": True,
                 "same_bar_policy": "stop_first",

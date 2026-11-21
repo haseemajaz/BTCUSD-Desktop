@@ -128,7 +128,7 @@ class ReadEndpointTests(unittest.TestCase):
 @unittest.skipUnless(shutil.which('node'),'Node required for executed dashboard-function tests')
 class DashboardReadTests(unittest.TestCase):
     def run_js(self,names,commands,payload=None,ok=False):
-        page=(Path(__file__).resolve().parents[1]/'dashboard.html').read_text()
+        page=(Path(__file__).resolve().parents[1]/'dashboard.html').read_text()+(Path(__file__).resolve().parents[1]/'backtest_shared.js').read_text()
         def extract(name):
             m=re.search(r'^(?:async )?function '+re.escape(name)+r'\(',page,re.M)
             if not m:raise AssertionError('function absent: '+name)

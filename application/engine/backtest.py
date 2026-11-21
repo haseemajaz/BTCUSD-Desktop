@@ -753,6 +753,30 @@ def monte_carlo(win_rate: float, avg_win_r: float, avg_loss_r: float,
 #  Main runner
 # ─────────────────────────────────────────────────────────────
 
+def data_fingerprint(df_map) -> str:
+    """SHA-256 over the canonical bar data a backtest actually consumed.
+
+    Round 77: result files carried coverage metadata (which timeframes,
+    how many bars, first/last timestamps) but nothing tying them to the
+    DATA — the same coverage block fits different bars. The fingerprint
+    hashes each timeframe's index and OHLC columns so a result file can
+    be matched to the exact series it was computed from.
+    """
+    import hashlib
+
+    digest = hashlib.sha256()
+    for tf in sorted(df_map or {}):
+        df = df_map[tf]
+        if df is None:
+            continue
+        digest.update(f"{tf}:{len(df)}:".encode())
+        digest.update(pd.util.hash_pandas_object(df.index, index=False).values.tobytes())
+        for column in ("open", "high", "low", "close"):
+            if column in df.columns:
+                digest.update(pd.util.hash_pandas_object(df[column], index=False).values.tobytes())
+    return digest.hexdigest()
+
+
 def run_backtest(timeframes=None, bars=500, min_confidence=68.0,
                  initial_balance=10000, risk_pct=1.0):
     """Run full backtest and save results."""
@@ -795,6 +819,7 @@ def run_backtest(timeframes=None, bars=500, min_confidence=68.0,
 
     all_trades = []
     regime_data = {}
+    frames = {}
 
     print(f"\n{'='*56}")
     print("  BTCUSD Backtest Engine")
@@ -810,6 +835,7 @@ def run_backtest(timeframes=None, bars=500, min_confidence=68.0,
             if df is None or len(df) < 150:
                 print(f"[{tf}] Insufficient data, skipping.")
                 continue
+            frames[tf] = df
 
             # Detect current market regime
             regime_data[tf] = detect_regime(df)
@@ -842,6 +868,12 @@ def run_backtest(timeframes=None, bars=500, min_confidence=68.0,
     )
     if mc is not None:
         results["monte_carlo"] = mc
+
+    # Round 77: the legacy writer shares RESULTS_FILE with the server's
+    # event backtester but stamped no engine block at all, so its files
+    # were indistinguishable from the main engine's. Stamp provenance.
+    results["engine"] = {"name": "legacy",
+                         "data_fingerprint": data_fingerprint(frames)}
 
     # Save
     atomic_json_write(RESULTS_FILE,results)

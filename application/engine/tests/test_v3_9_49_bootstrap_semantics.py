@@ -58,7 +58,7 @@ class BootstrapBoundaryTests(unittest.TestCase):
 class BootstrapFrontendTests(unittest.TestCase):
     def run_js(self,page,body):
         if not shutil.which('node'):self.fail('Node required for renderer regressions')
-        text=Path(page).read_text();name='btRenderMC' if page=='dashboard.html' else 'renderMC'
+        text=Path(page).read_text()+Path(page).with_name('backtest_shared.js').read_text();name='btRenderMC' if page=='dashboard.html' else 'renderMC'
         functions=[]
         for f in ['btEscape','btPointwiseMedian','mcPointwiseMedian',name]:
             match=re.search(r'^function '+f+r'\([^\n]*\)\{',text,re.M)

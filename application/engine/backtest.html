@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BTCUSD · Research</title>
 <script src="/publication-guard.js"></script>
+<script src="/backtest-shared.js"></script>
 <script src="/assets/chart-4.4.1.umd.js"></script>
 <style>
 :root{--bg0:#04060e;--bg1:#07090f;--bg2:#0c1020;--bg3:#111626;--bdr:#1c2a42;--bdr2:#243558;--green:#00e096;--g3:rgba(0,224,150,.1);--red:#ff3355;--r3:rgba(255,51,85,.1);--Bitcoin:#f0b429;--gd3:rgba(240,180,41,.1);--blue:#3dacff;--b2:rgba(61,172,255,.1);--purple:#9a6aef;--p2:rgba(154,106,239,.1);--cyan:#00c8e8;--c2:rgba(0,200,232,.1);--orange:#ff7830;--white:#dce8ff;--muted:#3d5070;--muted2:#5a7090;--fh:system-ui,-apple-system,"Segoe UI",sans-serif;--fm:Consolas,"Liberation Mono",monospace;--fu:system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -418,10 +419,6 @@ async function btFetchJSON(url,options={}){
 
 /* Round 76: chart colours read from the design tokens (see dashboard). */
 const PALETTE=(()=>{const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();return{green:g('--green'),red:g('--red'),bitcoin:g('--Bitcoin')}||{}})();
-function btEscape(value){
-  return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
 function stopPolling(){
   if(pollTimer!==null)clearTimeout(pollTimer);
   pollTimer=null;
@@ -679,20 +676,6 @@ function renderEquity(d){
       backgroundColor:(c)=>{const g=c.chart.ctx.createLinearGradient(0,0,0,180);g.addColorStop(0,'rgba(136,221,186,.18)');g.addColorStop(1,'rgba(136,221,186,0)');return g;}}]},
     options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},
       scales:{x:{title:{display:true,text:'Displayed outcome index'},ticks:{maxTicksLimit:5,font:{family:'system-ui',size:14}}},y:{grid:{color:'rgba(120,147,173,.25)'},ticks:{callback:v=>v+'R',font:{family:'system-ui',size:14}}}}}
-  });
-}
-
-function mcPointwiseMedian(curves){
-  if(!Array.isArray(curves)) throw new Error('Bootstrap sample paths must be arrays');
-  if(!curves.length) return [];
-  const length=curves[0]?.length;
-  if(!Number.isInteger(length)||length<1||!Array.from(curves).every(c=>Array.isArray(c)&&c.length===length&&Array.from(c).every(v=>Number.isFinite(v)&&v>=0)))
-    throw new Error('Bootstrap sample paths require complete finite non-negative points');
-  return Array.from({length},(_,i)=>{
-    const values=curves.map(c=>c[i]).sort((a,b)=>a-b);
-    const middle=Math.floor(values.length/2);
-    const value=values.length%2?values[middle]:values[middle-1]/2+values[middle]/2;
-    return Number(value.toFixed(2));
   });
 }
 

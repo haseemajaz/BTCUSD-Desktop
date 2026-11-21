@@ -2488,8 +2488,10 @@
         </p>
       </footer>
     </main>
+    <script src="/publication-guard.js"></script>
     <script>
       "use strict";
+      globalThis.PublicationGuard ||= Object.freeze({mark:p=>p,gate:()=>false,packet:()=>false,state:()=>false,signal:()=>false,number:Number.isFinite,oscillator:()=>null,candles:()=>false});
       const $ = (id) => document.getElementById(id),
         esc = (v) =>
           String(v ?? "").replace(
@@ -2613,18 +2615,17 @@
           serverState.display_only !== false
         )
           return false;
-        const gate = serverState.publication_gate,
-          elapsed = (performance.now() - receipt) / 1000,
+        // Round 77: the shared publication gate — the packet ready
+        // flag, cached_previous_analysis, gate age AND
+        // quote_age_seconds, and the receipt age, exactly as every
+        // other view checks them. Workspace's private copy never
+        // checked quote_age_seconds or the ready flag.
+        if (!PublicationGuard.gate(serverState)) return false;
+        // Workspace's own rules stay on top: the DISPLAY packet's
+        // quote must be fresh and this fetch's receipt recent.
+        const elapsed = (performance.now() - receipt) / 1000,
           age = (Date.now() - Date.parse(display?.quote_time_utc)) / 1000;
-        return (
-          gate?.ready === true &&
-          num(gate.age_seconds) &&
-          gate.age_seconds + elapsed <= 24 &&
-          num(age) &&
-          age >= -2 &&
-          age <= 30 &&
-          elapsed <= 24
-        );
+        return num(age) && age >= -2 && age <= 30 && elapsed <= 24;
       }
       const supportedFrames = [
         "M1",
@@ -3625,7 +3626,7 @@
           validateWorkspace(data);
           validating = false;
           // Validate the full candidate before changing any previously good display.
-          serverState = data;
+          serverState = PublicationGuard.mark(data, started);
           receipt = started;
           offline = false;
           workspaceReadProblem = "";
