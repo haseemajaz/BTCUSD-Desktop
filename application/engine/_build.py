@@ -1,3 +1,3 @@
 """Build stamp — written by scripts/build_release.py."""
 
-BUILD_LABEL = "Round76"
+BUILD_LABEL = "Round77"

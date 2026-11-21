@@ -335,7 +335,7 @@ def build_zip(version: str, out_dir: Path, label: str) -> Path:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", default=str(ROOT / "dist"), help="output directory for the ZIP")
-    parser.add_argument("--label", default="Round76",
+    parser.add_argument("--label", default="Round77",
                         help="release label in the ZIP name (was hardcoded to Round74)")
     args = parser.parse_args()
 
