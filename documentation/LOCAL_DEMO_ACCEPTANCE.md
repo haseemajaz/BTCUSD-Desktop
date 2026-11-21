@@ -9,6 +9,7 @@ This checklist has **not** been completed in the Linux build environment. It is 
 - [ ] Cancel first-run dependency consent: no app/session starts.
 - [ ] First accepted install writes only private environment/setup logs; next launch reuses it.
 - [ ] With WebView2 present, one native app window opens; no Chrome/Edge tab opens.
+- [ ] Theme toggle (Round 77/78 check): switch a view to light, close and reopen the app — the choice persists; open the trade-setup popup after switching — note whether the popup follows the saved theme or starts dark (WebView2 storage partitioning decides; record the observed behaviour).
 - [ ] With WebView2 absent, the error is actionable, logs retained, server/workers stopped.
 - [ ] A busy port 5000 does not affect startup (app uses an assigned private port).
 - [ ] A second launch of this installation is refused without killing the first.

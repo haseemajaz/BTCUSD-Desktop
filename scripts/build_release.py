@@ -32,6 +32,19 @@ ROOT = Path(__file__).resolve().parent.parent
 ENGINE = ROOT / "application" / "engine"
 EXCLUDE_DIRS = {".git", "__pycache__", ".runtime", "node_modules"}
 EXCLUDE_SUFFIXES = {".pyc", ".pyo"}
+# Tool artifacts (Round 78): caches and coverage data created by the
+# build's own gates must never ship — ruff runs immediately before
+# zipping, and its cache made every Round 77 ZIP differ byte-wise,
+# quietly voiding the reproducible-ZIP claim. The same predicate is
+# applied by the manifest regeneration, build_zip and audit_zip.
+ARTIFACT_DIRS = {".ruff_cache", ".pytest_cache", ".mypy_cache",
+                 "htmlcov", ".tox", ".nox"}
+
+
+def _is_tool_artifact(rel: Path) -> bool:
+    if any(part in ARTIFACT_DIRS for part in rel.parts):
+        return True
+    return rel.name == ".coverage" or rel.name.startswith(".coverage.")
 
 
 def load_version() -> str:
@@ -55,6 +68,8 @@ def regenerate_engine_manifest() -> int:
             continue
         rel = path.relative_to(ENGINE)
         if any(part in EXCLUDE_DIRS for part in rel.parts):
+            continue
+        if _is_tool_artifact(rel):
             continue
         if path.suffix in EXCLUDE_SUFFIXES or path.name == "MANIFEST_SHA256.txt":
             continue
@@ -283,12 +298,14 @@ def _is_generated_state(rel: Path) -> bool:
 
 
 def audit_zip(target: Path) -> None:
-    """Fail the build if the finished ZIP contains generated state."""
+    """Fail the build if the finished ZIP contains generated state or
+    tool artifacts (Round 78: the Round 77 ZIP shipped .ruff_cache)."""
     with zipfile.ZipFile(target) as zf:
         offenders = [name for name in zf.namelist()
-                     if _is_generated_state(Path(name))]
+                     if _is_generated_state(Path(name))
+                     or _is_tool_artifact(Path(name))]
     if offenders:
-        raise SystemExit(f"ZIP contains generated state: {offenders}")
+        raise SystemExit(f"ZIP contains generated state/artifacts: {offenders}")
 
 
 # Reproducible archives (Round 77): identical tree content must produce
@@ -308,6 +325,8 @@ def build_zip(version: str, out_dir: Path, label: str) -> Path:
                 continue
             rel = path.relative_to(ROOT)
             if any(part in EXCLUDE_DIRS for part in rel.parts):
+                continue
+            if _is_tool_artifact(rel):
                 continue
             if path.suffix in EXCLUDE_SUFFIXES:
                 continue

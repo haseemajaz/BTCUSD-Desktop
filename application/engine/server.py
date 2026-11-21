@@ -411,9 +411,11 @@ def protect_mutating_api():
         if not valid_api_token(api_token, supplied):
             return jsonify({"error": "Valid API token required"}), 401
     origin = request.headers.get("Origin") or ""
-    # Round 77: in standalone mode (serve() ran, no configured token), a
-    # mutation with NO Origin is a local process, not a browser — it
-    # must present the per-process local token printed at startup.
+    # Round 77: in standalone mode (server run as __main__, no
+    # configured token), a mutation with NO Origin is a local process,
+    # not a browser — it must present the per-process local token
+    # printed at startup. The token is generated in __main__ only;
+    # serve() deliberately stays side-effect-free.
     if not origin and _local_mutation_token is not None:
         supplied = request.headers.get("X-BTCUSD-API-Token", "")
         if not valid_api_token(_local_mutation_token, supplied):
@@ -442,6 +444,15 @@ def csp_report():
             if not isinstance(item, dict):
                 continue
             body = item.get("csp-report") if isinstance(item.get("csp-report"), dict) else item
+            # Round 78: the endpoint is unauthenticated by design
+            # (browsers send reports without credentials), so only
+            # bodies carrying at least one recognised report key are
+            # counted — arbitrary junk POSTs must not inflate the
+            # count or rotate the last-5 window.
+            if not any(key in body for key in (
+                    "violated-directive", "effective-directive",
+                    "blocked-uri", "document-uri")):
+                continue
             _CSP_REPORTS["count"] += 1
             _CSP_REPORTS["last"] = (_CSP_REPORTS["last"] + [{
                 "directive": str(body.get("violated-directive", ""))[:80],
