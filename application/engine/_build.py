@@ -1,9 +1,3 @@
-"""Build stamp — overwritten by scripts/build_release.py at release time.
+"""Build stamp — written by scripts/build_release.py."""
 
-The committed default ("dev") means this tree was not produced by the
-release builder. BUILD_LABEL identifies the package round, so two installs
-reporting the same engine version can still be told apart at runtime
-(Round 76: the round previously existed only in the ZIP filename).
-"""
-
-BUILD_LABEL = "dev"
+BUILD_LABEL = "Round76"

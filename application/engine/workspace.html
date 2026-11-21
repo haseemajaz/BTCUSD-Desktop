@@ -77,6 +77,11 @@
         gap: 24px;
         flex-wrap: wrap;
         background: #141d28;
+        /* Round 76: the workspace is the one long-scrolling view without a
+           sticky summary — keep brand/nav/connection context in reach. */
+        position: sticky;
+        top: 0;
+        z-index: 60;
       }
       .brand {
         font-size: 19px;
@@ -1926,6 +1931,16 @@
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+/* Round 76 (Visual Bundle A): skip link in every view + forced-colors
+   survival. The link is visually hidden until focused, then pinned to
+   the top-left above all app chrome. */
+.skip-link{position:absolute;left:12px;top:-64px;z-index:300;background:var(--cyan,#8ac0ff);color:#051018;padding:10px 16px;border-radius:6px;font:700 14px var(--font-ui);text-decoration:none;transition:top .15s}
+.skip-link:focus{top:12px}
+@media (forced-colors: active){
+  :focus-visible{outline:2px solid Highlight;outline-offset:2px}
+  [aria-current="page"]{outline:2px solid Highlight;outline-offset:-2px}
+  .skip-link{border:1px solid ButtonText}
 }
 /* SHARED-DESIGN-TOKENS:END */
 </style>

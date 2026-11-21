@@ -504,10 +504,21 @@ body{overflow:visible!important;width:100%;max-width:100%}.side{position:static!
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+/* Round 76 (Visual Bundle A): skip link in every view + forced-colors
+   survival. The link is visually hidden until focused, then pinned to
+   the top-left above all app chrome. */
+.skip-link{position:absolute;left:12px;top:-64px;z-index:300;background:var(--cyan,#8ac0ff);color:#051018;padding:10px 16px;border-radius:6px;font:700 14px var(--font-ui);text-decoration:none;transition:top .15s}
+.skip-link:focus{top:12px}
+@media (forced-colors: active){
+  :focus-visible{outline:2px solid Highlight;outline-offset:2px}
+  [aria-current="page"]{outline:2px solid Highlight;outline-offset:-2px}
+  .skip-link{border:1px solid ButtonText}
+}
 /* SHARED-DESIGN-TOKENS:END */
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <nav class="app-navigation" aria-label="Application"><a class="app-brand" href="/workspace">BTCUSD Workspace</a><div class="app-routes"><a href="/workspace">Workspace</a><a href="/" aria-current="page">Advanced analysis</a><a href="/radar">Opportunity radar</a><a href="/terminal">Chart studio</a><a href="/backtest">Research</a></div></nav><nav class="page-jumps" aria-label="Overview sections"><a href="#mid">Chart & analysis</a><a href="#left">Signals & setups</a><a href="#right">Account & tools</a></nav>
 <h1 class="visually-hidden">Advanced analysis</h1>
 <div id="app">
@@ -526,7 +537,7 @@ body{overflow:visible!important;width:100%;max-width:100%}.side{position:static!
     <div class="tsv" id="kzv" style="font-size:14px;color:var(--muted)">--</div>
   </div>
   <div class="vd"></div><div class="ts"><div class="tsl">Scans</div><div class="tsv" id="scv" style="color:var(--Bitcoin)">0</div></div>
-  <div class="cw"><div id="dot"></div><div id="cl">Connecting...</div><div id="cts">--:--:--</div></div>
+  <div class="cw"><div id="dot"></div><div id="cl" role="status" aria-live="polite">Connecting...</div><div id="cts">--:--:--</div></div>
 </div>
 <div id="sbar">
   <span class="sbl">Strategy Filter</span>
@@ -548,6 +559,7 @@ body{overflow:visible!important;width:100%;max-width:100%}.side{position:static!
 <div id="main" role="main" aria-label="Advanced analysis panels">
   <!-- LEFT: signal list -->
   <div id="left">
+    <h2 class="visually-hidden">Signals &amp; setups</h2>
     <div id="bblk"><div class="slbl">Market Bias</div><div id="bdir" class="mixed">SCANNING...</div><div id="btxt">Waiting for scan...</div></div>
     <div id="tfgrid">
       <div class="tfc" onclick="selTF('M1')"><div class="tfcl">M1</div><div class="tfcs" id="tsg-M1" style="color:var(--muted)">·</div><div class="tfcc" id="tcnt-M1">0</div></div>
@@ -580,6 +592,7 @@ body{overflow:visible!important;width:100%;max-width:100%}.side{position:static!
 
   <!-- MID: chart -->
   <div id="mid">
+    <h2 class="visually-hidden">Chart &amp; analysis</h2>
     <div id="chart-hd">
       <span style="font-size:14px;font-weight:700;color:var(--muted);letter-spacing:1px">CANDLESTICK CHART</span>
       <button class="ctb active" onclick="sC('M1',this)">M1</button>
@@ -595,6 +608,7 @@ body{overflow:visible!important;width:100%;max-width:100%}.side{position:static!
       <button class="togbtn on" id="tVol" onclick="tgVol(this)">Volume</button>
       <button class="togbtn" id="tLvl" onclick="tgLvl(this)">Trade Levels</button>
       <div id="cst">Loading chart...</div>
+      <span id="kbd-help" style="font-size:11px;color:var(--muted2)" title="Arrow keys move between the account panel tabs; Home/End jump to first/last; Escape dismisses the connection notice">Keys: ←→↑↓ tabs · Esc dismiss</span>
     </div>
     <div id="chart-area">
       <div class="chart-empty" id="chart-empty">
@@ -635,6 +649,7 @@ body{overflow:visible!important;width:100%;max-width:100%}.side{position:static!
 
   <!-- RIGHT: tabbed panel -->
   <div id="right">
+    <h2 class="visually-hidden">Account &amp; tools</h2>
     <div class="rtl" style="padding-bottom:0;border-bottom:none">Account</div>
     <div id="acct"><div class="agrid">
       <div class="acell"><div class="albl">Balance</div><div class="aval" id="ac-b" style="color:var(--white)">—</div></div>
@@ -1215,6 +1230,19 @@ const CAT_META = {
   probability:  {label:"WinProb",   cls:"strategy"},
 };
 
+function esc(v){return String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+/* Round 76: list rendering is diffed by markup — the 3s refresh used to
+   rebuild these lists unconditionally, dropping clicks and keyboard focus
+   mid-interaction (the workspace already diffed; the dashboard now does). */
+const _markupCache=new Map();
+function setListHTML(el,html){
+  if(_markupCache.get(el.id)===html)return;
+  const ae=document.activeElement;
+  const key=ae&&el.contains(ae)?ae.getAttribute("data-focus-key"):null;
+  _markupCache.set(el.id,html);
+  el.innerHTML=html;
+  if(key){const next=el.querySelector('[data-focus-key="'+key+'"]');if(next)next.focus();}
+}
 function rSetups(signals){
   const setups = buildSetups(signals);
   const list = document.getElementById("setups-list");
@@ -1226,14 +1254,14 @@ function rSetups(signals){
     const totalSell = signals.filter(s=>s.direction==="BEARISH").length;
     const sess = getSessionQuality(signals);
     let reason = "";
-    if(!sess.ok) reason = `<br><small style="color:var(--Bitcoin)">⚠ ${sess.name} — low-quality session. Setups hidden.</small>`;
+    if(!sess.ok) reason = `<br><small style="color:var(--Bitcoin)">⚠ ${esc(sess.name)} — low-quality session. Setups hidden.</small>`;
     else if(Math.abs(totalBuy-totalSell)<5 && totalBuy>0) reason = `<br><small style="opacity:.5">Market is mixed — ${totalBuy} buy vs ${totalSell} sell signals.<br>No clear edge. Waiting for alignment.</small>`;
     else reason = `<br><small style="opacity:.5">Need ≥3 independent categories agreeing.<br>Try disabling filters above if market is active.</small>`;
-    list.innerHTML = `<div class="no-setups"><strong>No High-Quality Setups Yet</strong>${reason}</div>`;
+    setListHTML(list, `<div class="no-setups"><strong>No High-Quality Setups Yet</strong>${reason}</div>`);
     return;
   }
 
-  list.innerHTML = setups.map(su=>{
+  setListHTML(list, setups.map(su=>{
     const {tf, dir, grade, lead, confluence:cfl, session:sess, dirPct} = su;
     const dirCls = dir==="BUY"?"buy":"sell";
     const score = cfl.score;
@@ -1249,12 +1277,12 @@ function rSetups(signals){
     // Reason tags (only matched categories)
     const tags = cfl.reasons.slice(0,5).map(r=>{
       const meta = CAT_META[r.cat]||{label:r.cat,cls:"candle"};
-      return `<span class="reason-tag ${meta.cls}">${meta.label}</span>`;
+      return `<span class="reason-tag ${meta.cls}">${esc(meta.label)}</span>`;
     }).join("");
 
     // Session pill
     const sessPill = sess.ok
-      ? `<span class="reason-tag session">📍 ${sess.name.split("(")[0].trim()}</span>`
+      ? `<span class="reason-tag session">📍 ${esc(sess.name.split("(")[0].trim())}</span>`
       : "";
 
     const entry = parseFloat(lead.entry||0).toFixed(2);
@@ -1281,11 +1309,11 @@ function rSetups(signals){
 
     // News warning
     const newsBadge = su.newsRisk.risk
-      ? `<div class="setup-news">⚠ ${su.newsRisk.label}</div>` : "";
+      ? `<div class="setup-news">⚠ ${esc(su.newsRisk.label)}</div>` : "";
 
     // Key level badge
     const klBadge = su.keyLvl.hit
-      ? `<span class="keylevel-tag">📍 At ${su.keyLvl.name.slice(0,18)} (${su.keyLvl.dist}pip)</span>` : "";
+      ? `<span class="keylevel-tag">📍 At ${esc(su.keyLvl.name.slice(0,18))} (${su.keyLvl.dist}pip)</span>` : "";
 
     // Replay stats
     let replayHtml = "";
@@ -1302,8 +1330,8 @@ function rSetups(signals){
     return `<div class="setup-card grade-${grade}" onclick='clickS(${signalClickArgument(lead)})'>
       <div class="setup-r1">
         <span class="setup-dir ${dirCls}">${dir}</span>
-        <span class="setup-name">${lead.name}</span>
-        <span class="setup-tf">${tf}</span>
+        <span class="setup-name">${esc(lead.name)}</span>
+        <span class="setup-tf">${esc(tf)}</span>
         ${htfBadge}
         <span class="setup-grade ${grade}">${grade}</span>
         ${expiryBadge}
@@ -1326,21 +1354,24 @@ function rSetups(signals){
       </div>
       ${replayHtml}
     </div>`;
-  }).join("");
+  }).join(""));
 }
 
 // ── Canvas chart ─────────────────────────────────────────────
 let canvas,ctx;
 const PAD={top:20,right:58,bottom:28,left:6};
 const VOL_H=44,VOL_GAP=8;
+/* Round 76: canvas colours come from the design tokens, not hex literals
+   (the old neon palette survived here after the CSS was unified). */
+const PALETTE=(()=>{const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();return{green:g('--green'),red:g('--red'),amber:g('--amber'),blue:g('--blue'),cyan:g('--cyan'),bitcoin:g('--Bitcoin'),muted:g('--muted2')}||{}})();
 function initCanvas(){canvas=document.getElementById("cc");ctx=canvas.getContext("2d");resize();window.addEventListener("resize",()=>{resize();draw();});}
-function resize(){const a=document.getElementById("chart-area");canvas.width=a.clientWidth;canvas.height=a.clientHeight;canvas.style.width=a.clientWidth+"px";canvas.style.height=a.clientHeight+"px";}
+function resize(){const a=document.getElementById("chart-area");const dpr=window.devicePixelRatio||1;canvas.width=Math.round(a.clientWidth*dpr);canvas.height=Math.round(a.clientHeight*dpr);canvas.style.width=a.clientWidth+"px";canvas.style.height=a.clientHeight+"px";ctx.setTransform(dpr,0,0,dpr,0,0);}
 function emaC(v,s){let k=2/(s+1),e=v[0];return v.map(x=>{e=x*k+e*(1-k);return e;});}
 function draw(){
   if(!ctx)return;
   if(!G.candles||!G.candles.length){ctx.clearRect(0,0,canvas.width,canvas.height);const empty=document.getElementById("chart-empty");if(empty)empty.style.display="flex";return;}
   const empty=document.getElementById("chart-empty");if(empty)empty.style.display="none";
-  const data=G.candles,n=data.length,W=canvas.width,H=canvas.height;
+  const data=G.candles,n=data.length,W=canvas.clientWidth,H=canvas.clientHeight;
   ctx.fillStyle="#04060e";ctx.fillRect(0,0,W,H);
   const plotH=H-PAD.top-PAD.bottom-(G.showVol?VOL_H+VOL_GAP:0);
   const volY=PAD.top+plotH+VOL_GAP;
@@ -1357,8 +1388,8 @@ function draw(){
   for(let i=0;i<=5;i++){const y=PAD.top+i*(plotH/5);ctx.beginPath();ctx.moveTo(PAD.left,y);ctx.lineTo(W-PAD.right,y);ctx.stroke();const p=pMax-i*(pMax-pMin)/5;ctx.fillStyle="#9aa9bc";ctx.font="11px 'Cascadia Mono',Consolas,monospace";ctx.textAlign="left";ctx.fillText("$"+p.toFixed(0),W-PAD.right+3,y+3);}
   if(G.showVol){ctx.fillStyle="rgba(28,42,66,.3)";ctx.fillRect(PAD.left,volY,plotW,VOL_H);for(let i=0;i<n;i++){const x=xOf(i),yv=yVol(vols[i]),bw=Math.max(0.8,cW*0.8);ctx.fillStyle=closes[i]>=opens[i]?"rgba(0,224,150,.2)":"rgba(255,51,85,.2)";ctx.fillRect(x-bw/2,yv,bw,volY+VOL_H-yv);}const vma=emaC(vols,20);ctx.strokeStyle="rgba(240,180,41,.45)";ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<n;i++){const x=xOf(i),y=yVol(vma[i]);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();ctx.strokeStyle="rgba(28,42,66,.6)";ctx.lineWidth=0.5;ctx.beginPath();ctx.moveTo(PAD.left,volY);ctx.lineTo(W-PAD.right,volY);ctx.stroke();}
   if(G.showEMA){const e21=emaC(closes,21),e50=emaC(closes,50),e100=emaC(closes,100);[[e21,"#a78bfa","21"],[e50,"#8ac0ff","50"],[e100,"#ffca79","100"]].forEach(([e,col,lbl])=>{ctx.strokeStyle=col;ctx.lineWidth=1.1;ctx.beginPath();for(let i=8;i<n;i++){const x=xOf(i),y=yOf(e[i]);i===8?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();const ly=yOf(e[n-1]);if(ly>PAD.top+2&&ly<PAD.top+plotH-2){ctx.fillStyle=col;ctx.font="11px 'Cascadia Mono',Consolas,monospace";ctx.textAlign="left";ctx.fillText("E"+lbl,W-PAD.right+3,ly+3);}});document.getElementById("cst").textContent=G.cTF+" · "+n+" bars · $"+closes[n-1].toFixed(2)+" · E21:"+emaC(closes,21)[n-1].toFixed(0)+" E50:"+emaC(closes,50)[n-1].toFixed(0)+" E100:"+emaC(closes,100)[n-1].toFixed(0)+(PublicationGuard.state(G.rawState)?"":" · CACHED / view only");}else{document.getElementById("cst").textContent=G.cTF+" · "+n+" bars · $"+closes[n-1].toFixed(2)+(PublicationGuard.state(G.rawState)?"":" · CACHED / view only");}
-  if(G.showLvl&&G.sel){const dL=(price,col)=>{if(!price)return;const p=parseFloat(price),y=yOf(p);if(y<PAD.top||y>PAD.top+plotH)return;ctx.strokeStyle=col;ctx.lineWidth=1;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(PAD.left,y);ctx.lineTo(W-PAD.right,y);ctx.stroke();ctx.setLineDash([]);};dL(G.sel.entry,"#f0b429");dL(G.sel.tp,"#00e096");dL(G.sel.sl,"#ff3355");}
-  for(let i=0;i<n;i++){const x=xOf(i),o=yOf(opens[i]),cl=yOf(closes[i]),h=yOf(highs[i]),l=yOf(lows[i]),bull=closes[i]>=opens[i],col=bull?"#00e096":"#ff3355";ctx.strokeStyle=col;ctx.lineWidth=0.8;ctx.beginPath();ctx.moveTo(x,h);ctx.lineTo(x,l);ctx.stroke();const bTop=Math.min(o,cl),bH=Math.max(Math.abs(cl-o),1);ctx.fillStyle=bull?"rgba(0,224,150,.72)":"rgba(255,51,85,.72)";ctx.strokeStyle=col;ctx.lineWidth=0.6;ctx.fillRect(x-cW/2,bTop,cW,bH);ctx.strokeRect(x-cW/2,bTop,cW,bH);}
+  if(G.showLvl&&G.sel){const dL=(price,col)=>{if(!price)return;const p=parseFloat(price),y=yOf(p);if(y<PAD.top||y>PAD.top+plotH)return;ctx.strokeStyle=col;ctx.lineWidth=1;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(PAD.left,y);ctx.lineTo(W-PAD.right,y);ctx.stroke();ctx.setLineDash([]);};dL(G.sel.entry,PALETTE.bitcoin);dL(G.sel.tp,PALETTE.green);dL(G.sel.sl,PALETTE.red);}
+  for(let i=0;i<n;i++){const x=xOf(i),o=yOf(opens[i]),cl=yOf(closes[i]),h=yOf(highs[i]),l=yOf(lows[i]),bull=closes[i]>=opens[i],col=bull?PALETTE.green:PALETTE.red;ctx.strokeStyle=col;ctx.lineWidth=0.8;ctx.beginPath();ctx.moveTo(x,h);ctx.lineTo(x,l);ctx.stroke();const bTop=Math.min(o,cl),bH=Math.max(Math.abs(cl-o),1);ctx.fillStyle=bull?"rgba(136,221,186,.72)":"rgba(232,140,160,.72)";ctx.strokeStyle=col;ctx.lineWidth=0.6;ctx.fillRect(x-cW/2,bTop,cW,bH);ctx.strokeRect(x-cW/2,bTop,cW,bH);}
   ctx.fillStyle="#9aa9bc";ctx.font="11px 'Cascadia Mono',Consolas,monospace";ctx.textAlign="center";const step=Math.max(1,Math.floor(n/8));for(let i=step;i<n;i+=step){const x=xOf(i),t=data[i].t?data[i].t.slice(11,16):"";ctx.fillText(t,x,PAD.top+plotH+10);}
   const lastY=yOf(closes[n-1]);ctx.strokeStyle="rgba(255,202,121,.4)";ctx.lineWidth=0.7;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(PAD.left,lastY);ctx.lineTo(W-PAD.right,lastY);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="rgba(255,202,121,.9)";ctx.fillRect(W-PAD.right,lastY-7,PAD.right,14);ctx.fillStyle="#000";ctx.font="bold 11px 'Cascadia Mono',Consolas,monospace";ctx.textAlign="center";ctx.fillText("$"+closes[n-1].toFixed(1),W-PAD.right+PAD.right/2,lastY+3);
 }
@@ -1415,11 +1446,11 @@ function rSL(sigs){
   const seen=new Set(),uniq=[];
   filt.forEach(s=>{const k=s.name+s.direction+s.timeframe;if(!seen.has(k)){seen.add(k);uniq.push(s);}});
   document.getElementById("ssct").textContent=uniq.length+" signals";
-  if(!uniq.length){list.innerHTML="<div class='empty'>No signals · "+G.aTF+" · "+G.aStrat+"</div>";return;}
-  list.innerHTML=uniq.slice(0,30).map(s=>{
+  if(!uniq.length){setListHTML(list,"<div class='empty'>No signals · "+esc(G.aTF)+" · "+esc(G.aStrat)+"</div>");return;}
+  setListHTML(list,uniq.slice(0,30).map(s=>{
     const dir=s.direction==="BULLISH"?"buy":s.direction==="BEARISH"?"sell":"watch",cc=s.confidence>=80?"var(--green)":s.confidence>=70?"var(--Bitcoin)":"var(--red)",sp=isSt(s.name);
-    return "<div class='sc "+dir+(sp?" strat":"")+"' onclick='clickS("+signalClickArgument(s)+")'><div class='sc1'><span class='sbdg "+dir+"'>"+s.signal+"</span><span class='stf'>"+s.timeframe+"</span><span class='sname'>"+(sp?"★ ":"")+s.name+"</span><span class='scnf' style='color:"+cc+"'>score "+s.confidence+"</span></div><div class='sc2'><span>E:$"+parseFloat(s.entry||0).toFixed(2)+"</span><span class='r'>SL:$"+parseFloat(s.sl||0).toFixed(2)+"</span><span class='g'>TP:$"+parseFloat(s.tp||0).toFixed(2)+"</span><span style='color:var(--Bitcoin)'>1:"+(s.rr||"—")+"</span></div></div>";
-  }).join("");
+    return "<div class='sc "+dir+(sp?" strat":"")+"' onclick='clickS("+signalClickArgument(s)+")'><div class='sc1'><span class='sbdg "+dir+"'>"+esc(s.signal)+"</span><span class='stf'>"+esc(s.timeframe)+"</span><span class='sname'>"+(sp?"★ ":"")+esc(s.name)+"</span><span class='scnf' style='color:"+cc+"'>score "+s.confidence+"</span></div><div class='sc2'><span>E:$"+parseFloat(s.entry||0).toFixed(2)+"</span><span class='r'>SL:$"+parseFloat(s.sl||0).toFixed(2)+"</span><span class='g'>TP:$"+parseFloat(s.tp||0).toFixed(2)+"</span><span style='color:var(--Bitcoin)'>1:"+(s.rr||"—")+"</span></div></div>";
+  }).join(""));
 }
 
 function clearLiveSelection(){
@@ -1544,12 +1575,12 @@ async function exportAIText(btn){
     const data=await response.json();
     if(!data.ok)throw new Error(data.error||"Export failed");
     btn.textContent="✓ Saved to Desktop";
-    alert("Complete BTCUSD AI analysis exported to Desktop:\\n\\n"+data.path);
+    btn.title="Exported to "+data.path;
   }catch(error){
     btn.textContent="Export failed";
-    alert(error.message);
+    btn.title=error.message;
   }finally{
-    setTimeout(()=>{btn.disabled=false;btn.textContent=original},3500);
+    setTimeout(()=>{btn.disabled=false;btn.textContent=original;btn.removeAttribute("title")},6000);
   }
 }
 
@@ -1974,7 +2005,7 @@ function btRenderEquity(d){
       labels: vals.map((_,i) => i),
       datasets: [{
         data: vals,
-        borderColor: '#00e096',
+        borderColor: (typeof PALETTE!=="undefined"?PALETTE.green:"#88ddba"),
         borderWidth: 1.5,
         pointRadius: 0,
         tension: 0.3,

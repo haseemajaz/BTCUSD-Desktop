@@ -145,11 +145,22 @@ body{overflow:visible!important;width:100%;max-width:100%}.side{position:static!
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+/* Round 76 (Visual Bundle A): skip link in every view + forced-colors
+   survival. The link is visually hidden until focused, then pinned to
+   the top-left above all app chrome. */
+.skip-link{position:absolute;left:12px;top:-64px;z-index:300;background:var(--cyan,#8ac0ff);color:#051018;padding:10px 16px;border-radius:6px;font:700 14px var(--font-ui);text-decoration:none;transition:top .15s}
+.skip-link:focus{top:12px}
+@media (forced-colors: active){
+  :focus-visible{outline:2px solid Highlight;outline-offset:2px}
+  [aria-current="page"]{outline:2px solid Highlight;outline-offset:-2px}
+  .skip-link{border:1px solid ButtonText}
+}
 /* SHARED-DESIGN-TOKENS:END */
 </style>
 </head>
 <body>
-<nav class="app-navigation" aria-label="Application"><a class="app-brand" href="/workspace">BTCUSD Workspace</a><div class="app-routes"><a href="/workspace">Workspace</a><a href="/">Advanced analysis</a><a href="/radar" aria-current="page">Opportunity radar</a><a href="/terminal">Chart studio</a><a href="/backtest">Research</a></div></nav><main class="shell">
+<a class="skip-link" href="#main">Skip to main content</a>
+<nav class="app-navigation" aria-label="Application"><a class="app-brand" href="/workspace">BTCUSD Workspace</a><div class="app-routes"><a href="/workspace">Workspace</a><a href="/">Advanced analysis</a><a href="/radar" aria-current="page">Opportunity radar</a><a href="/terminal">Chart studio</a><a href="/backtest">Research</a></div></nav><main class="shell" id="main">
 <header class="mast"><div class="brand"><div class="mark">₿</div><div><span class="eyebrow">Research / no execution</span><strong>BTCUSD research · v3.9.102-btc</strong></div></div><div class="live"><i class="dot" id="liveDot"></i><span id="stamp">Connecting to scanner…</span></div></header>
 <section class="hero"><div class="heroCopy"><span class="eyebrow">Closed-candle research</span><h1>BTCUSD opportunity radar</h1><p class="subtitle">Tracks developing BTCUSD setups before confirmation across eight timeframes. Every item remains a research watchlist until its closed-candle trigger and all independent safety gates pass.</p><div class="actions"><button class="button primary" onclick="location.href='/terminal'">Open BTCUSD Chart Studio</button><button class="button" onclick="exportAI(this)">Export complete AI TXT</button><button class="button" onclick="refresh()">Refresh scan</button><button class="button" onclick="location.href='/'">Advanced analysis</button></div></div>
 <div class="statusPanel"><div class="statusTop"><div><span class="eyebrow">Closed-candle matrix</span><div class="statusValue" id="consensus">Awaiting scanner</div><div class="statusMeta" id="coverage">0 of 8 timeframes ready</div></div><div class="ring" id="ring"><span id="ringText">0%</span></div></div><div class="meter"><i id="meter"></i></div><div class="kpis"><div class="kpi"><span>Candidates</span><b id="kCandidates">0</b></div><div class="kpi"><span>Grade A/B</span><b id="kQuality">0</b></div><div class="kpi"><span>MTF clusters</span><b id="kClusters">0</b></div><div class="kpi"><span>Active FVGs</span><b id="kFvgs">0</b></div></div></div></section>
@@ -188,7 +199,7 @@ function radarStatus(){
  $("#liveDot").style.background=all?'var(--green)':'var(--amber)';
  renderCards();renderHeat();renderMomentum();renderSMC();renderClusters();renderZones();
 }
-async function exportAI(button){const label=button.textContent;button.disabled=true;button.textContent="Building export…";try{const r=await fetch("/api/export-ai-analysis",{method:"POST"}),d=await r.json();if(!d.ok)throw Error(d.error||"Export failed");button.textContent="✓ Saved";alert("Saved:\\n"+d.path)}catch(e){button.textContent="Export failed";alert(e.message)}finally{setTimeout(()=>{button.disabled=false;button.textContent=label},3000)}}
+async function exportAI(button){const label=button.textContent;button.disabled=true;button.textContent="Building export…";try{const r=await fetch("/api/export-ai-analysis",{method:"POST"}),d=await r.json();if(!d.ok)throw Error(d.error||"Export failed");button.textContent="✓ Saved";button.title="Saved to "+d.path}catch(e){button.textContent="Export failed";button.title=e.message}finally{setTimeout(()=>{button.disabled=false;button.textContent=label;button.removeAttribute("title")},6000)}}
 function updateRadarFilterStatus(shown,total,verified){
  const tf=$("#tfFilter").value,side=$("#sideFilter").value,grade=$("#gradeFilter").value;
  const active=[tf?`Timeframe: ${tf}`:"",side?`Direction: ${side}`:"",grade?`Grade: ${grade}`:""].filter(Boolean);
