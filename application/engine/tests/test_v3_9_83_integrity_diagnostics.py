@@ -86,18 +86,18 @@ class FullDiagnosticTests(unittest.TestCase):
     def manifest(self):
         (self.root/'a').write_bytes(b'a');(self.root/'MANIFEST_SHA256.txt').write_text(hashlib.sha256(b'a').hexdigest()+'  a\n')
     def test_obstructed_data_path_returns_all_failed_runtime_checks(self):
-        self.manifest();p=self.root/'data';p.write_text('preserve');r=ic.run_all(self.root);self.assertFalse(r['ok']);self.assertEqual(len(r['checks']),7);self.assertTrue(r['checks']['release_manifest']['ok'])
+        self.manifest();p=self.root/'data';p.write_text('preserve');r=ic.run_all(self.root);self.assertFalse(r['ok']);self.assertEqual(len(r['checks']),8);self.assertTrue(r['checks']['release_manifest']['ok'])
         for key in ('scanner_database','research_ledger','runtime_json','audit_chain'):self.assertFalse(r['checks'][key]['ok'],key)
         self.assertEqual(p.read_text(),'preserve')
     def test_expected_audit_initialization_error_does_not_abort_checks(self):
         self.manifest()
         with patch.object(ic,'AuditLogger',side_effect=PermissionError('controlled audit initialization failure')):r=ic.run_all(self.root)
-        self.assertFalse(r['ok']);self.assertEqual(len(r['checks']),7);self.assertIn('controlled audit initialization failure',r['checks']['audit_chain']['error']);self.assertTrue(r['checks']['runtime_json']['ok'])
+        self.assertFalse(r['ok']);self.assertEqual(len(r['checks']),8);self.assertIn('controlled audit initialization failure',r['checks']['audit_chain']['error']);self.assertTrue(r['checks']['runtime_json']['ok'])
     def test_one_expected_manifest_failure_does_not_skip_other_checks(self):
         with patch.object(ic,'verify_manifest',side_effect=OSError('controlled manifest failure')):r=ic.run_all(self.root)
-        self.assertFalse(r['ok']);self.assertEqual(len(r['checks']),7);self.assertFalse(r['checks']['release_manifest']['ok']);self.assertTrue(r['checks']['scanner_database']['ok'])
+        self.assertFalse(r['ok']);self.assertEqual(len(r['checks']),8);self.assertFalse(r['checks']['release_manifest']['ok']);self.assertTrue(r['checks']['scanner_database']['ok'])
     def test_full_valid_installation_and_strict_audit_chain(self):
-        self.manifest();r=ic.run_all(self.root);self.assertTrue(r['ok']);self.assertEqual(len(r['checks']),7);self.assertEqual(r['checks']['audit_chain']['checked'],0)
+        self.manifest();r=ic.run_all(self.root);self.assertTrue(r['ok']);self.assertEqual(len(r['checks']),8);self.assertEqual(r['checks']['audit_chain']['checked'],0)
         log=ic.AuditLogger(self.root/'data/audit_events.jsonl');log.write('probe',{'zero':0});self.assertTrue(ic.run_all(self.root)['ok']);p=self.root/'data/audit_events.jsonl';before=p.read_bytes();self.assertEqual(ic.run_all(self.root)['checks']['audit_chain']['checked'],1);self.assertEqual(p.read_bytes(),before)
     def test_main_prints_all_checks_and_returns_failure(self):
         self.manifest();(self.root/'data').write_text('obstruction');real_run=ic.run_all

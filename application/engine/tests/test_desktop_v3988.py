@@ -359,8 +359,13 @@ class DesktopIntegrationTests(unittest.TestCase):
             self.assertEqual(client.get('/desktop/health',base_url=base,headers={'X-Desktop-Secret':host.secret}).status_code,200)
             self.assertEqual(client.get('/desktop/health',base_url='http://attacker.invalid',headers={'X-Desktop-Secret':host.secret}).status_code,403)
             self.assertEqual(client.get('/desktop/bootstrap/wrong',base_url=base).status_code,403)
-            response=client.get('/desktop/bootstrap/'+host.secret,base_url=base)
+            response=client.get('/desktop/bootstrap/'+host.bootstrap_code,base_url=base)
             self.assertEqual(response.status_code,302);self.assertIn('HttpOnly',response.headers['Set-Cookie']);self.assertIn('SameSite=Strict',response.headers['Set-Cookie'])
+            # Round 76: the cookie is a distinct session secret — neither the
+            # bootstrap code nor the internal health secret — and the code is
+            # single-use.
+            self.assertNotIn(host.bootstrap_code,response.headers['Set-Cookie']);self.assertNotIn(host.secret,response.headers['Set-Cookie'])
+            self.assertEqual(client.get('/desktop/bootstrap/'+host.bootstrap_code,base_url=base).status_code,403)
             response=client.get('/',base_url=base);self.assertEqual(response.status_code,200);self.assertIn(b'DEMO execution only',response.data)
             self.assertEqual(client.get('/',base_url=base,headers={'Origin':'https://attacker.invalid'}).status_code,403)
             self.assertEqual(client.get('/desktop/execution-status',base_url=base).json['armed'],False)

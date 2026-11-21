@@ -167,6 +167,75 @@ def check_readme_round(label: str) -> None:
             "— fix the drift, then rebuild.")
 
 
+APP_MANIFEST_PATHS = (
+    "application/bootstrap.py",
+    "application/desktop_app.py",
+    "application/desktop_host.py",
+    "application/auto_trader.py",
+    "application/trade_setup.html",
+    "application/requirements-desktop.txt",
+    "RUN_BTCUSD.bat",
+)
+
+
+def regenerate_app_manifest() -> int:
+    """Hash the application layer into a repo-root manifest (Round 76).
+
+    The engine manifest never covered the launcher, the desktop shell or
+    the execution module — the trust path itself was unhashed. Paths are
+    repo-root-relative; integrity_check verifies this manifest too.
+    """
+    lines = []
+    for rel in APP_MANIFEST_PATHS:
+        path = ROOT / rel
+        if not path.is_file():
+            raise SystemExit(f"Application manifest source missing: {rel}")
+        lines.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {rel}")
+    (ROOT / "MANIFEST_SHA256.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return len(lines)
+
+
+def verify_app_manifest() -> None:
+    sys.path.insert(0, str(ENGINE))
+    import integrity_check
+
+    result = integrity_check.verify_manifest(ROOT)
+    if not result.get("ok"):
+        raise SystemExit(f"Application manifest verification failed: {result}")
+
+
+# Generated state must never ship (Round 76): the manifest deliberately
+# excludes it, so the ZIP must too — a build from a worked-in tree
+# previously packaged the builder's own databases, packets and logs.
+GENERATED_SUFFIXES = {".db", ".sqlite3", ".jsonl"}
+GENERATED_NAMES = {"last-good-workspace.json", "public_market_cache.json"}
+
+
+def _is_generated_state(rel: Path) -> bool:
+    parts = rel.parts
+    if parts[:2] == ("application", "engine") and len(parts) > 2:
+        if parts[2] == "logs":
+            return True
+        if parts[2] == "data" and not rel.name.endswith(".example.csv"):
+            return True
+    if rel.suffix in GENERATED_SUFFIXES:
+        return True
+    if rel.name in GENERATED_NAMES or rel.name.startswith("demo-risk-"):
+        return True
+    if rel.name.startswith("latest_") and rel.suffix == ".json":
+        return True
+    return False
+
+
+def audit_zip(target: Path) -> None:
+    """Fail the build if the finished ZIP contains generated state."""
+    with zipfile.ZipFile(target) as zf:
+        offenders = [name for name in zf.namelist()
+                     if _is_generated_state(Path(name))]
+    if offenders:
+        raise SystemExit(f"ZIP contains generated state: {offenders}")
+
+
 def build_zip(version: str, out_dir: Path, label: str) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / f"BTCUSD_Desktop_{label}_{version}.zip"
@@ -182,8 +251,11 @@ def build_zip(version: str, out_dir: Path, label: str) -> Path:
                 continue
             if rel.parts[0] == "dist":
                 continue
+            if _is_generated_state(rel):
+                continue
             zf.write(path, rel.as_posix())
             count += 1
+    audit_zip(target)
     print(f"Wrote {target} ({count} files, {target.stat().st_size / 1e6:.1f} MB)")
     return target
 
@@ -203,7 +275,10 @@ def main() -> int:
     write_build_stamp(args.label)
     entries = regenerate_engine_manifest()
     verify_engine_manifest()
-    print(f"Version {version}: engine manifest regenerated ({entries} entries) and verified.")
+    app_entries = regenerate_app_manifest()
+    verify_app_manifest()
+    print(f"Version {version}: engine manifest regenerated ({entries} entries) and verified; "
+          f"application manifest ({app_entries} entries) verified.")
     build_zip(version, Path(args.out), args.label)
     print("Reminder: run the full unittest suite and the browser checks before shipping.")
     return 0

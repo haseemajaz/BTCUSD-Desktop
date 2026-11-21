@@ -57,6 +57,15 @@ class DesktopHost:
         from flask import request, jsonify, make_response, redirect
         self.server, self.status = server, status
         self.secret = secrets.token_urlsafe(32)
+        # Round 76: three separate values for three separate jobs. `secret`
+        # is the process-internal health-check credential and never leaves
+        # the process. `bootstrap_code` travels once in the launch URL and
+        # is single-use. `session_secret` is what the browser actually
+        # holds as its cookie after the exchange — previously the URL token
+        # WAS the session cookie for the process's whole lifetime.
+        self.bootstrap_code = secrets.token_urlsafe(32)
+        self.session_secret = secrets.token_urlsafe(32)
+        self._bootstrap_used = False
         self.http = None
         self.thread = None
         self.started = False
@@ -69,10 +78,11 @@ class DesktopHost:
             return jsonify(self.status())
         @app.get('/desktop/bootstrap/<token>')
         def bootstrap(token):
-            if not safe_token_equal(token, self.secret):
+            if self._bootstrap_used or not safe_token_equal(token, self.bootstrap_code):
                 return 'Forbidden', 403
+            self._bootstrap_used = True
             response = make_response(redirect('/workspace'))
-            response.set_cookie('btcusd_desktop', self.secret, httponly=True, samesite='Strict', path='/')
+            response.set_cookie('btcusd_desktop', self.session_secret, httponly=True, samesite='Strict', path='/')
             response.headers['Cache-Control'] = 'no-store'
             return response
         def gate():
@@ -86,7 +96,7 @@ class DesktopHost:
             cookie = request.cookies.get('btcusd_desktop', '')
             private_health = (request.path == '/desktop/health'
                 and safe_token_equal(request.headers.get('X-Desktop-Secret', ''), self.secret))
-            if not private_health and not safe_token_equal(cookie, self.secret):
+            if not private_health and not safe_token_equal(cookie, self.session_secret):
                 return 'This service belongs to the desktop app', 403
             return None
         app.before_request_funcs.setdefault(None, []).insert(0, gate)
@@ -122,7 +132,7 @@ class DesktopHost:
             raise
         self.authority = f'127.0.0.1:{self.http.server_port}'
         self.origin = f'http://{self.authority}'
-        self.url = self.origin + '/desktop/bootstrap/' + self.secret
+        self.url = self.origin + '/desktop/bootstrap/' + self.bootstrap_code
 
     def start(self):
         if self.started:

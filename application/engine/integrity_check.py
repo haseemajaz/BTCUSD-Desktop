@@ -122,10 +122,25 @@ def _diagnostic(check):
         return {"ok": False, "error": str(exc)}
 
 
+def _verify_app_manifest(engine_root):
+    """Repo-root manifest covering the application layer (Round 76).
+
+    The engine manifest never covered the launcher, desktop shell or the
+    auto-trader module. The builder now writes a second manifest at the
+    package root; trees that predate it simply skip this check.
+    """
+    repo_root = engine_root.parent.parent
+    if not (repo_root / "MANIFEST_SHA256.txt").is_file():
+        return {"ok": True, "skipped": True,
+                "message": "application manifest not present in this tree"}
+    return verify_manifest(repo_root)
+
+
 def run_all(root=PROJECT_DIR):
     root = Path(root)
     checks = {
         "release_manifest": _diagnostic(lambda: verify_manifest(root)),
+        "application_manifest": _diagnostic(lambda: _verify_app_manifest(root)),
         "scanner_database": _diagnostic(lambda: verify_sqlite(root / "data" / "scanner.db")),
         "research_ledger": _diagnostic(lambda: verify_sqlite(root / "data" / "super_agent.db")),
         # Round 76: the paper book and the DEMO execution journal were not

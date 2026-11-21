@@ -289,6 +289,18 @@ def run(*, instance_owned=False):
             main = webview.create_window(WINDOW_TITLE, host.url,
                                          width=1440,height=950,min_size=(680,480))
             main.events.closing += on_closing
+            # Round 76: pin the WebView policy explicitly instead of relying
+            # on pywebview defaults surviving a future pin bump. Downloads
+            # off (the app never downloads), remote debugging off, external
+            # links to the system browser. ALLOW_FILE_URLS is deliberately
+            # left at its default pending a native pass — the trade-setup
+            # popup's local-asset behaviour can't be validated off Windows.
+            try:
+                webview.settings['ALLOW_DOWNLOADS'] = False
+                webview.settings['REMOTE_DEBUGGING_PORT'] = None
+                webview.settings['OPEN_EXTERNAL_LINKS_IN_BROWSER'] = True
+            except Exception as exc:
+                print(f'[Desktop] WebView settings pin skipped: {exc}')
             # Must stay on main thread; explicitly require WebView2, never fall
             # back to a browser or Internet Explorer renderer.
             webview.start(gui='edgechromium', menu=menus, private_mode=True,
