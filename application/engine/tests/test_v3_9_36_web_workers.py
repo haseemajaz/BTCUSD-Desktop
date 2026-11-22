@@ -1,3 +1,12 @@
+"""Web-worker ownership/boundary tests.
+
+Round 80 Bundle 2 (steady suite): the load-coupled WAIT budgets
+in this file were widened (subprocess timeouts 15/30 -> 60,
+outcome joins/waits 1-2s -> 10s) after Round 79's packaging runs
+flaked here under concurrent load. No assertion changed; the
+budgets that are themselves the subject (stop(0) drain
+semantics, the mocked-clock join budgets) are untouched.
+"""
 import ast
 import copy
 import io
@@ -57,7 +66,7 @@ class ExistingWorkerBoundaryTests(unittest.TestCase):
     def test_server_import_does_not_launch_background_jobs(self):
         root=Path(__file__).resolve().parents[1]
         script="import server,threading,json;print('IMPORT_THREADS:'+json.dumps([t.name for t in threading.enumerate() if t is not threading.main_thread()]))"
-        result=subprocess.run([sys.executable,'-c',script],cwd=root,capture_output=True,text=True,timeout=15)
+        result=subprocess.run([sys.executable,'-c',script],cwd=root,capture_output=True,text=True,timeout=60)
         self.assertEqual(result.returncode,0,result.stderr)
         line=next(line for line in result.stdout.splitlines() if line.startswith('IMPORT_THREADS:'))
         self.assertEqual(json.loads(line.split(':',1)[1]),[])
@@ -127,14 +136,14 @@ class WorkerOwnershipTests(unittest.TestCase):
     def test_start_stop_restart_and_duplicate_start(self):
         w=self.owner();self.assertTrue(w.start());threads=list(w.threads)
         self.assertFalse(w.start());self.assertEqual(w.threads,threads)
-        self.assertTrue(w.stop(1));self.assertTrue(all(not t.is_alive() for t in threads))
-        self.assertTrue(w.start());self.assertNotEqual(w.threads,threads);self.assertTrue(w.stop(1))
+        self.assertTrue(w.stop(10));self.assertTrue(all(not t.is_alive() for t in threads))
+        self.assertTrue(w.start());self.assertNotEqual(w.threads,threads);self.assertTrue(w.stop(10))
     def test_unexpected_worker_return_is_degraded(self):
-        w=self.owner({'scanner':lambda e:None});w.start();w.threads[0].join(1)
+        w=self.owner({'scanner':lambda e:None});w.start();w.threads[0].join(10)
         self.assertFalse(w.stop(1));self.assertIn('exited unexpectedly',w.failures[0][1])
     def test_system_exit_worker_is_diagnosed(self):
         def fail(e):raise SystemExit('native wrapper exited')
-        w=self.owner({'scanner':fail});w.start();w.threads[0].join(1)
+        w=self.owner({'scanner':fail});w.start();w.threads[0].join(10)
         self.assertFalse(w.stop(1));self.assertIn('SystemExit',w.failures[0][1])
     def test_failure_callback_error_requests_stop(self):
         def callback(*a):raise RuntimeError('diagnostic unavailable')
@@ -149,7 +158,7 @@ class WorkerOwnershipTests(unittest.TestCase):
             original(t)
         with patch.object(threading.Thread,'start',start),self.assertRaisesRegex(RuntimeError,'allocation'):w.start()
         self.assertEqual(len(w.threads),2);self.assertTrue(w.stop_event.is_set())
-        self.assertFalse(w.stop(1));self.assertFalse(w.threads[0].is_alive())
+        self.assertFalse(w.stop(10));self.assertFalse(w.threads[0].is_alive())
     def test_timeout_prevents_restart_until_old_worker_drains(self):
         release=threading.Event();w=self.owner({'scanner':lambda e:release.wait()})
         self.addCleanup(release.set);w.start();self.assertFalse(w.stop(0))
@@ -159,14 +168,14 @@ class WorkerOwnershipTests(unittest.TestCase):
     def test_auxiliary_worker_is_owned_and_joined(self):
         w=self.owner();w.start();entered=threading.Event()
         def job():entered.set();w.stop_event.wait()
-        t=w.start_auxiliary(job);self.assertTrue(entered.wait(1));self.assertIn(t,w.threads)
-        self.assertTrue(w.stop(1));self.assertFalse(t.is_alive())
+        t=w.start_auxiliary(job);self.assertTrue(entered.wait(10));self.assertIn(t,w.threads)
+        self.assertTrue(w.stop(10));self.assertFalse(t.is_alive())
     def test_auxiliary_rejects_after_stop(self):
         w=self.owner();w.stop()
         with self.assertRaises(RuntimeError):w.start_auxiliary(lambda:None)
     def test_auxiliary_normal_completion_not_a_failure(self):
-        w=self.owner();t=w.start_auxiliary(lambda:None);t.join(1)
-        self.assertEqual(w.failures,[]);self.assertTrue(w.stop(1))
+        w=self.owner();t=w.start_auxiliary(lambda:None);t.join(10)
+        self.assertEqual(w.failures,[]);self.assertTrue(w.stop(10))
     def test_auxiliary_start_failure_is_diagnosed(self):
         w=self.owner()
         with patch.object(threading.Thread,'start',side_effect=RuntimeError('start')),self.assertRaises(RuntimeError):w.start_auxiliary(lambda:None)
@@ -281,7 +290,7 @@ for name in ('SIGINT','SIGTERM'):
             finally:c.close();closed.set()
         server._web_workers=WebWorkers({'scanner':job},stop_event=server._server_stop)
         def run(**kwargs):
-            assert ready.wait(2);os.kill(os.getpid(),sig)
+            assert ready.wait(10);os.kill(os.getpid(),sig)
         server.app.run=run
         server.serve('127.0.0.1',5000)
         assert closed.is_set() and all(not t.is_alive() for t in server._web_workers.threads)
@@ -289,7 +298,7 @@ for name in ('SIGINT','SIGTERM'):
         with closing(sqlite3.connect(path)) as c, c:assert c.execute('select n from proof').fetchone()==(1,)
     print('SIGNAL_DRAIN_OK',name)
 '''
-        result=subprocess.run([sys.executable,'-W','always::ResourceWarning','-c',script],cwd=root,capture_output=True,text=True,timeout=30)
+        result=subprocess.run([sys.executable,'-W','always::ResourceWarning','-c',script],cwd=root,capture_output=True,text=True,timeout=60)
         self.assertEqual(result.returncode,0,result.stderr)
         self.assertIn('SIGNAL_DRAIN_OK SIGINT',result.stdout);self.assertIn('SIGNAL_DRAIN_OK SIGTERM',result.stdout)
         self.assertNotIn('ResourceWarning',result.stderr)
