@@ -24,6 +24,14 @@ hard-coded near-black text with accent fills that flip dark in
 light mode (3.22:1 and 2.89:1). They now use var(--on-accent);
 INLINE_ALLOWED starts empty — any dark structural literal in a
 static style attribute needs the same justification bar.
+
+Round 79 Bundle 5 extends it to the border family (border*,
+outline, box-shadow): the neutral structural greys mapped to
+--bdr/--bdr2, the bright blue focus/active family to --blue, and
+near-token chromatics to --amber/--green/--red. BORDER_ALLOWED
+keeps four muted semantic tints whose mid luminance reads in
+both themes by design (warning gold-brown, muted error red,
+workspace golds).
 """
 from __future__ import annotations
 
@@ -38,6 +46,9 @@ ALLOWED = {("#000", "color"), ("#1676df", "background"),
            ("#082536", "color")}
 
 INLINE_ALLOWED: set = set()
+
+BORDER_ALLOWED = {"#8a7047", "#b37180", "#d1a15e", "#d6ac68"}
+LAYOUT_CSS = ENGINE / "shared_layout.css"
 
 VIEWS = [ENGINE / "dashboard.html", ENGINE / "backtest.html",
          ENGINE / "radar.html", ENGINE / "workspace.html",
@@ -114,6 +125,31 @@ class InlineStyleLiteralTests(unittest.TestCase):
                             offenders.append(
                                 f"{path.name}: inline {prop}: {h}")
         self.assertEqual(offenders, [])
+
+
+class BorderLiteralTests(unittest.TestCase):
+    def _border_hexes(self):
+        found = {}
+        sources = [(p, _own_css(p.read_text(encoding="utf-8"))) for p in VIEWS]
+        sources.append((LAYOUT_CSS, LAYOUT_CSS.read_text(encoding="utf-8")))
+        for path, css in sources:
+            for prop, val in re.findall(
+                    r"(?<![-\w])(border[a-z-]*|outline|box-shadow)\s*:\s*([^;}]+)",
+                    css):
+                for h in re.findall(
+                        r"#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}(?![0-9a-fA-F])", val):
+                    found.setdefault(h.lower(), set()).add(path.name)
+        return found
+
+    def test_border_literals_are_tokens_or_allowlisted(self):
+        found = self._border_hexes()
+        offenders = {h: sorted(v) for h, v in found.items()
+                     if h not in BORDER_ALLOWED}
+        self.assertEqual(offenders, {})
+
+    def test_border_allowlist_is_not_stale(self):
+        found = self._border_hexes()
+        self.assertEqual(BORDER_ALLOWED - set(found), set())
 
 
 if __name__ == "__main__":

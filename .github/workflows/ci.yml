@@ -6,6 +6,10 @@
 # Round 77: both jobs run the same gates (ruff, token sync, JS syntax,
 # pip-audit), the Linux job also enforces the coverage floor, actions
 # are SHA-pinned, and the workflow runs with read-only permissions.
+# Round 79: the Windows job enforces the same coverage floors
+# (aggregate + per-file). Note for local runs: auditing a
+# requirements file cannot resolve the Windows-only MetaTrader5
+# pin on Linux — audit the installed environment there instead.
 name: ci
 
 on:
@@ -76,9 +80,15 @@ jobs:
         run: |
           python -m pip install ruff==0.17.6
           ruff check --select E9,F application/
-      - name: Run unit tests
+      - name: Run unit tests under coverage (Round 79: floors parity with Linux)
         working-directory: application/engine
-        run: python -m unittest discover -s tests -p "test_*.py"
+        run: |
+          python -m pip install coverage==7.17.4
+          coverage run --source=. --omit="tests/*,test_*.py" -m unittest discover -s tests -p "test_*.py"
+          coverage report --fail-under=75
+          coverage json -o $env:TEMP\coverage.json
+      - name: Per-file coverage floors for core modules (Round 78, parity Round 79)
+        run: python scripts/check_coverage_floors.py $env:TEMP\coverage.json
       - name: Audit dependencies (full desktop set; the wheels exist on Windows)
         run: |
           python -m pip install pip-audit==2.10.1

@@ -538,7 +538,7 @@
         place-items: center;
         width: 32px;
         height: 32px;
-        border: 1px solid #86bcff;
+        border: 1px solid var(--blue);
         background: var(--panel2);
         color: #b9d8ff;
         border-radius: 8px;
@@ -941,7 +941,7 @@
         min-height: 340px;
         resize: vertical;
         padding: 14px;
-        border: 1px solid #657e9c;
+        border: 1px solid var(--bdr);
         border-radius: 8px;
         background: var(--bg);
         color: var(--text);
@@ -1080,7 +1080,7 @@
       }
       .serviceRail span {
         padding-left: 12px;
-        border-left: 1px solid #4b6079;
+        border-left: 1px solid var(--bdr);
       }
       .serviceRail span:first-child {
         padding-left: 0;
@@ -1115,7 +1115,7 @@
         border-color: var(--muted2);
       }
       .mode.paper {
-        border-left: 3px solid #86bcff;
+        border-left: 3px solid var(--blue);
       }
       .modehead h2 {
         font-size: 16px;
@@ -1173,7 +1173,7 @@
         align-self: center;
       }
       #chartLayout {
-        border-color: #86bcff;
+        border-color: var(--blue);
         color: #d6e8ff;
         background: var(--panel2);
       }
@@ -1186,7 +1186,7 @@
       }
       .chartnote {
         padding: 12px 24px 20px;
-        border-top: 1px solid #304056;
+        border-top: 1px solid var(--bdr2);
         margin-top: 12px;
         line-height: 1.6;
       }
@@ -1269,7 +1269,7 @@
         margin: 16px -24px 0;
         padding: 16px 24px;
         justify-content: flex-start;
-        border-top: 1px solid #3e5067;
+        border-top: 1px solid var(--bdr);
         background: var(--bg1);
         gap: 8px;
       }
@@ -1281,7 +1281,7 @@
         border-color: var(--muted2);
       }
       #pauseHistory[aria-pressed="true"] {
-        border-color: #86bcff;
+        border-color: var(--blue);
       }
       .historyrefreshnote {
         padding: 12px 24px;
@@ -1332,7 +1332,7 @@
       }
       .selected-row [data-trade] {
         background: var(--panel2);
-        border-color: #86bcff;
+        border-color: var(--blue);
       }
       .selected-row [data-trade]::before {
         content: "› ";
@@ -1345,7 +1345,7 @@
         padding: 28px 24px;
       }
       footer {
-        border-top: 1px solid #3e5067;
+        border-top: 1px solid var(--bdr);
         padding-top: 16px;
         margin-top: 24px;
         max-width: 95ch;
@@ -1366,7 +1366,7 @@
         .serviceRail {
           grid-column: auto;
           border-top: 0;
-          border-left: 1px solid #4b6079;
+          border-left: 1px solid var(--bdr);
           padding: 0 0 0 20px;
         }
       }
@@ -1622,15 +1622,15 @@
 </style>
 <style id="merge-from-our-workspace-polish-round28">
 /* Paper review presentation: values, state and actions remain unchanged. */
-.tradebody .tradelevel{margin:8px 0;padding:12px 14px;border:1px solid #43566d;border-left:3px solid #8298b2;border-radius:8px;background:var(--bg3);align-items:center}
-.tradebody .tradelevel:nth-child(3){border-left-color:#86bcff}
-.tradebody .tradelevel:nth-child(4){border-left-color:#ff9b9e}
-.tradebody .tradelevel:nth-child(5){border-left-color:#89ddb0}
+.tradebody .tradelevel{margin:8px 0;padding:12px 14px;border:1px solid var(--bdr);border-left:3px solid var(--bdr);border-radius:8px;background:var(--bg3);align-items:center}
+.tradebody .tradelevel:nth-child(3){border-left-color:var(--blue)}
+.tradebody .tradelevel:nth-child(4){border-left-color:var(--red)}
+.tradebody .tradelevel:nth-child(5){border-left-color:var(--green)}
 .tradebody .tradelevel span{color:#c3d0e0}
 .tradebody .tradelevel strong{line-height:1.4}
-.tradebody .note{margin-top:16px;border:1px solid #43566d;background:var(--bg3)}
+.tradebody .note{margin-top:16px;border:1px solid var(--bdr);background:var(--bg3)}
 #historyRows .selected-row{background:var(--panel2)}
-#historyRows .selected-row td:first-child::after{content:"Selected for review";display:block;width:fit-content;max-width:100%;margin-top:6px;padding:2px 7px;border:1px solid #6e9ed0;border-radius:4px;color:#cee4ff;background:var(--panel2);font-size:14px;line-height:1.5;font-weight:600}
+#historyRows .selected-row td:first-child::after{content:"Selected for review";display:block;width:fit-content;max-width:100%;margin-top:6px;padding:2px 7px;border:1px solid var(--blue);border-radius:4px;color:#cee4ff;background:var(--panel2);font-size:14px;line-height:1.5;font-weight:600}
 #historyRows .selected-row [data-trade]{background:var(--panel2)}
 #historyRows tr:not(.selected-row):hover{background:var(--bg3)}
 #historyRows [data-trade]:focus-visible{outline-offset:2px}
