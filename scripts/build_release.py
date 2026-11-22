@@ -11,7 +11,7 @@ It will:
      engine tree and verify it with the project's own integrity_check.
   3. Zip the shippable package (no .git, no __pycache__, no .runtime,
      no tests' __pycache__) as BTCUSD_Desktop_<label>_<version>.zip
-     (--label defaults to Round78; it was hardcoded to Round74 before).
+     (--label defaults to Round79; it was hardcoded to Round74 before).
      Round 76 adds: the notices-vs-pins check, the README-round check, and
      the engine/_build.py stamp written before the manifest step.
   4. Print the test-count reminder: run the suite before shipping.
@@ -354,7 +354,7 @@ def build_zip(version: str, out_dir: Path, label: str) -> Path:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", default=str(ROOT / "dist"), help="output directory for the ZIP")
-    parser.add_argument("--label", default="Round78",
+    parser.add_argument("--label", default="Round79",
                         help="release label in the ZIP name (was hardcoded to Round74)")
     args = parser.parse_args()
 
