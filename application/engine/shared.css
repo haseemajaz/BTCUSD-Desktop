@@ -56,12 +56,22 @@
   --shadow:0 8px 24px rgba(0,0,0,.28);
   /* type */
   --font-ui:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  /* Round 81 Bundle 4: the type scale. Every font-size in view
+     and shared CSS is one of these steps (guard:
+     FontSizeTests); the one-off sizes (17/19/21/23/25/34px)
+     were folded to the nearest step, all within 2px. The old
+     --fs-1..--fs-5 ladder was removed in the same round: it
+     had zero usages anywhere (defined but never swept to -
+     which is how the literals accumulated). */
+  --fs-10:10px;--fs-11:11px;--fs-12:12px;--fs-13:13px;--fs-14:14px;
+  --fs-15:15px;--fs-16:16px;--fs-18:18px;--fs-20:20px;--fs-22:22px;
+  --fs-24:24px;--fs-26:26px;--fs-28:28px;--fs-30:30px;--fs-32:32px;
+  --fs-36:36px;
   --font-hud:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
   --font-mono:"Cascadia Mono","JetBrains Mono",Consolas,"Liberation Mono",monospace;
   --fu:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
   --fh:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
   --fm:"Cascadia Mono","JetBrains Mono",Consolas,"Liberation Mono",monospace;
-  --fs-1:14px; --fs-2:16px; --fs-3:20px; --fs-4:24px; --fs-5:32px;
   /* shape */
   --radius:8px; --radius-sm:6px; --radius-lg:12px;
 }
@@ -109,7 +119,7 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
 /* Round 76 (Visual Bundle A): skip link in every view + forced-colors
    survival. The link is visually hidden until focused, then pinned to
    the top-left above all app chrome. */
-.skip-link{position:absolute;left:12px;top:-64px;z-index:300;background:var(--cyan,#8ac0ff);color:var(--on-accent);padding:10px 16px;border-radius:6px;font:700 14px var(--font-ui);text-decoration:none;transition:top .15s}
+.skip-link{position:absolute;left:12px;top:-64px;z-index:300;background:var(--cyan,#8ac0ff);color:var(--on-accent);padding:10px 16px;border-radius:6px;font:700 var(--fs-14) var(--font-ui);text-decoration:none;transition:top .15s}
 .skip-link:focus{top:12px}
 @media (forced-colors: active){
   :focus-visible{outline:2px solid Highlight;outline-offset:2px}

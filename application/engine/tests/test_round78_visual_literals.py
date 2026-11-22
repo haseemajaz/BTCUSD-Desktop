@@ -203,5 +203,42 @@ class ColorLiteralTests(unittest.TestCase):
         self.assertEqual(COLOR_ALLOWED - set(found), set())
 
 
+FS_SCALE = {10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36}
+
+
+class FontSizeTests(unittest.TestCase):
+    """Round 81 Bundle 4: typography was the last unsystematized
+    visual family (7-17 distinct sizes per view). Every font
+    size in view/shared CSS is now a var(--fs-*) step of the
+    shared scale; the one-off sizes (17/19/21/23/25/34px) were
+    folded to the nearest step within 2px. Inline style=
+    attributes and JS-set sizes are outside this guard's scope,
+    as they are for the colour guard."""
+
+    def _sources(self):
+        sources = [(p, _own_css(p.read_text(encoding="utf-8"))) for p in VIEWS]
+        sources.append((LAYOUT_CSS, LAYOUT_CSS.read_text(encoding="utf-8")))
+        sources.append((SHARED_CSS, _shared_component_css()))
+        return sources
+
+    def test_no_literal_font_sizes(self):
+        offenders = []
+        for path, css in self._sources():
+            for m in re.finditer(r"font-size\s*:\s*([0-9.]+px)", css):
+                offenders.append((path.name, m.group(1)))
+            for m in re.finditer(r"(?<![-\w])font\s*:[^;{}]*?([0-9.]+px)", css):
+                offenders.append((path.name, "font:" + m.group(1)))
+        self.assertEqual(offenders, [])
+
+    def test_scale_matches_definitions_and_none_stale(self):
+        defined = {int(n) for n in re.findall(
+            r"--fs-(\d+)\s*:", SHARED_CSS.read_text(encoding="utf-8"))}
+        self.assertEqual(defined, FS_SCALE)
+        used = set()
+        for _path, css in self._sources():
+            used |= {int(n) for n in re.findall(r"var\(--fs-(\d+)\)", css)}
+        self.assertEqual(used, FS_SCALE)
+
+
 if __name__ == "__main__":
     unittest.main()
