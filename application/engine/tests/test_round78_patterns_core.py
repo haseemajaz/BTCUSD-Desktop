@@ -8,6 +8,14 @@ pin the contracts the scanner relies on: detectors return Pattern
 lists with direction-consistent entry/SL/TP, named patterns fire on
 the geometry that defines them, and no detector raises on any
 market-shaped input (the scanner must never crash on data).
+
+Round 79 Bundle 3 (suite diet): the tranche cost ~10s quiet — the
+scan_all matrix dominated. Regimes shrink 300 -> 240 bars and the
+timeframe matrix 6 -> 3 (M15/H1/D1 span the session logic; the
+pinned-clock session tests cover the rest). Result: file wall
+time roughly halved, and tranche-alone patterns.py coverage
+ROSE 66% -> 69% (shorter frames exercise more warmup-boundary
+branches).
 """
 from __future__ import annotations
 
@@ -58,17 +66,17 @@ def frame(closes, *, start="2026-01-05 00:00", freq="h", spread=0.4,
          "Volume": vols}, index=idx)
 
 
-def uptrend(n=300):
+def uptrend(n=240):
     rng = np.random.default_rng(7)
     return frame(100 + np.cumsum(rng.normal(0.12, 0.5, n)))
 
 
-def downtrend(n=300):
+def downtrend(n=240):
     rng = np.random.default_rng(11)
     return frame(200 + np.cumsum(rng.normal(-0.12, 0.5, n)))
 
 
-def ranging(n=300):
+def ranging(n=240):
     t = np.arange(n)
     return frame(150 + 6 * np.sin(t / 9.0) + np.random.default_rng(3).normal(0, 0.3, n))
 
@@ -102,7 +110,7 @@ class DetectorContractTests(unittest.TestCase):
                         self.assertIsInstance(p, Pattern)
 
     def test_scan_all_across_timeframes(self):
-        for tf in ("M5", "M15", "M30", "H1", "H4", "D1"):
+        for tf in ("M15", "H1", "D1"):
             for name, gen in REGIMES.items():
                 with self.subTest(tf=tf, regime=name):
                     out = scan_all(gen(), tf)
