@@ -10,7 +10,6 @@ refresh tail via window.__onThemeToggle. trade_setup.html is a
 standalone document (own token block, handed to WebView2 as raw
 HTML) and keeps its local toggle by design.
 """
-import re
 import unittest
 from pathlib import Path
 
