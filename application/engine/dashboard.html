@@ -489,6 +489,9 @@ body{overflow:visible!important;width:100%;max-width:100%}.side{position:static!
   --green:#88ddba; --green2:#72d4ad; --red:#ff939c; --red2:#ff647c;
   --Bitcoin:#ffca79; --amber:#ffca79; --blue:#8ac0ff; --cyan:#8ac0ff;
   --purple:#a78bfa; --violet:#a78bfa; --orange:#ffb58a;
+  /* text on accent fills (Round 79): dark on the bright dark-theme
+     accents; flips to white where the light theme darkens them */
+  --on-accent:#10151d;
   /* tints */
   --g3:#18332d; --r3:#34212a; --gd3:#30291d;
   --b2:rgba(138,192,255,.12); --p2:rgba(167,139,250,.12); --c2:rgba(138,192,255,.12);
@@ -531,6 +534,7 @@ body{overflow:visible!important;width:100%;max-width:100%}.side{position:static!
   --green:#096647; --green2:#096647; --red:#b52c45; --red2:#b52c45;
   --Bitcoin:#85530c; --amber:#85530c; --blue:#1767a6; --cyan:#1767a6;
   --purple:#7146a7; --violet:#7146a7; --orange:#9c4a08;
+  --on-accent:#ffffff;
   --g3:#dcefe6; --r3:#f7e3e7; --gd3:#f3ead3;
   --b2:rgba(23,103,166,.12); --p2:rgba(113,70,167,.12); --c2:rgba(23,103,166,.12);
   --osc-key-rsi:#7146a7; --osc-key-macd:#12677c; --osc-key-signal:#85530c;
@@ -575,8 +579,8 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
 <div id="top">
   <div class="logo">BTC/<span>USD</span></div>
   <a href="/backtest" style="font-size:14px;padding:3px 10px;border:1px solid var(--bdr);border-radius:3px;color:var(--Bitcoin);text-decoration:none;font-family:var(--font-ui);margin-left:10px;transition:all .18s" onmouseover="this.style.borderColor='var(--Bitcoin)'" onmouseout="this.style.borderColor='var(--bdr)'">Backtest & Analytics</a>
-  <a href="/terminal" style="font-size:14px;padding:4px 11px;border:1px solid var(--cyan);border-radius:3px;color:#051018;background:var(--cyan);text-decoration:none;font-family:var(--font-ui);font-weight:800;margin-left:8px">BTCUSD Chart Studio</a>
-  <button id="ai-export-btn" onclick="exportAIText(this)" style="font-size:14px;padding:4px 11px;border:1px solid var(--Bitcoin);border-radius:3px;background:var(--Bitcoin);color:#15120a;font-weight:700;font-family:var(--font-ui);margin-left:8px;cursor:pointer">Export AI TXT → Desktop</button>
+  <a href="/terminal" style="font-size:14px;padding:4px 11px;border:1px solid var(--cyan);border-radius:3px;color:var(--on-accent);background:var(--cyan);text-decoration:none;font-family:var(--font-ui);font-weight:800;margin-left:8px">BTCUSD Chart Studio</a>
+  <button id="ai-export-btn" onclick="exportAIText(this)" style="font-size:14px;padding:4px 11px;border:1px solid var(--Bitcoin);border-radius:3px;background:var(--Bitcoin);color:var(--on-accent);font-weight:700;font-family:var(--font-ui);margin-left:8px;cursor:pointer">Export AI TXT → Desktop</button>
   <div id="pb"><div id="pv">$-.--</div><div id="pc" style="color:var(--muted)">+0.00</div></div>
   <div class="vd"></div><div class="ts"><div class="tsl">Bid</div><div class="tsv" id="bv" style="color:var(--red)">--</div></div>
   <div class="vd"></div><div class="ts"><div class="tsl">Ask</div><div class="tsv" id="av" style="color:var(--green)">--</div></div>

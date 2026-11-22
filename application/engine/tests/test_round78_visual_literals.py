@@ -17,6 +17,13 @@ literal to be on the explicit allowlist:
 
 Anything else dark-literal in a structural declaration fails here
 and needs either a token mapping or a justified allowlist entry.
+
+Round 79 Bundle 1 extends the same rule to static inline styles:
+the Round 79 audit found the two dashboard accent buttons pairing
+hard-coded near-black text with accent fills that flip dark in
+light mode (3.22:1 and 2.89:1). They now use var(--on-accent);
+INLINE_ALLOWED starts empty — any dark structural literal in a
+static style attribute needs the same justification bar.
 """
 from __future__ import annotations
 
@@ -29,6 +36,8 @@ APP = ENGINE.parent
 
 ALLOWED = {("#000", "color"), ("#1676df", "background"),
            ("#082536", "color")}
+
+INLINE_ALLOWED: set = set()
 
 VIEWS = [ENGINE / "dashboard.html", ENGINE / "backtest.html",
          ENGINE / "radar.html", ENGINE / "workspace.html",
@@ -82,6 +91,29 @@ class DarkLiteralTests(unittest.TestCase):
                     if (h.lower(), kind) in ALLOWED:
                         seen.add((h.lower(), kind))
         self.assertEqual(seen, ALLOWED)
+
+
+class InlineStyleLiteralTests(unittest.TestCase):
+    def test_no_dark_structural_literals_in_static_inline_styles(self):
+        offenders = []
+        for path in VIEWS:
+            markup = path.read_text(encoding="utf-8")
+            markup = re.sub(r"<script[^>]*>.*?</script>", "", markup, flags=re.S)
+            markup = re.sub(r"<style[^>]*>.*?</style>", "", markup, flags=re.S)
+            for style in re.findall(r'style="([^"]*)"', markup):
+                for prop, val in re.findall(
+                        r"(?<![-\w])(background(?:-color)?|color)\s*:\s*([^;]+)",
+                        style):
+                    kind = ("background" if prop.startswith("background")
+                            else "color")
+                    for h in re.findall(
+                            r"#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}(?![0-9a-fA-F])",
+                            val):
+                        if (_lum(h) < 0.25
+                                and (h.lower(), kind) not in INLINE_ALLOWED):
+                            offenders.append(
+                                f"{path.name}: inline {prop}: {h}")
+        self.assertEqual(offenders, [])
 
 
 if __name__ == "__main__":
