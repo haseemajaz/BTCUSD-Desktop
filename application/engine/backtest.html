@@ -6,6 +6,7 @@
 <title>BTCUSD · Research</title>
 <script src="/publication-guard.js"></script>
 <script src="/backtest-shared.js"></script>
+<script src="/theme-shared.js"></script>
 <script src="/assets/chart-4.4.1.umd.js"></script>
 <style>
 :root{--bg0:#04060e;--bg1:#07090f;--bg2:#0c1020;--bg3:#111626;--bdr:#1c2a42;--bdr2:#243558;--green:#00e096;--g3:rgba(0,224,150,.1);--red:#ff3355;--r3:rgba(255,51,85,.1);--Bitcoin:#f0b429;--gd3:rgba(240,180,41,.1);--blue:#3dacff;--b2:rgba(61,172,255,.1);--purple:#9a6aef;--p2:rgba(154,106,239,.1);--cyan:#00c8e8;--c2:rgba(0,200,232,.1);--orange:#ff7830;--white:#dce8ff;--muted:#3d5070;--muted2:#5a7090;--fh:system-ui,-apple-system,"Segoe UI",sans-serif;--fm:Consolas,"Liberation Mono",monospace;--fu:system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -468,16 +469,13 @@ async function btFetchJSON(url,options={}){
 
 
 /* Round 76: chart colours read from the design tokens (see dashboard). */
-function readPalette(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();return{green:g('--green'),red:g('--red'),bitcoin:g('--Bitcoin')};}
 let PALETTE=readPalette();
 let btReportData=null;
-function toggleTheme(){
-  const light=document.documentElement.classList.toggle('light');
-  try{localStorage.setItem('btcusd_theme',light?'light':'dark')}catch(e){}
+window.__onThemeToggle=function(){
   PALETTE=readPalette();
-  if(window.Chart){const s=getComputedStyle(document.documentElement);Chart.defaults.color=s.getPropertyValue('--muted').trim();Chart.defaults.borderColor=s.getPropertyValue('--bdr').trim();}
+  themeChartDefaults();
   if(btReportData){const d=btReportData;renderEquity(d);if(d.monte_carlo)renderMC(d.monte_carlo);renderTypeChart(d.by_type||{});renderStratChart(d.by_strategy||{});}
-}
+};
 function stopPolling(){
   if(pollTimer!==null)clearTimeout(pollTimer);
   pollTimer=null;

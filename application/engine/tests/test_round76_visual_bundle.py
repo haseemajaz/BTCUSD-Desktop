@@ -97,12 +97,17 @@ class TestCanvasPaletteAndDpr(unittest.TestCase):
     def test_dashboard_palette_from_tokens(self):
         # Round 77: the palette is a refreshable readPalette() (theme
         # toggle re-reads it); the token-sourced invariant is unchanged.
-        self.assertIn("function readPalette()", self.dash)
+        # Round 80: readPalette() itself moved to the shared theme
+        # core (theme_shared.js); the dashboard loads it and keeps
+        # its PALETTE binding + registration.
+        theme = _read(ENGINE / "theme_shared.js")
+        self.assertIn("function readPalette()", theme)
+        self.assertIn('<script src="/theme-shared.js"></script>', self.dash)
         self.assertIn("let PALETTE=readPalette()", self.dash)
-        self.assertIn("getPropertyValue(k)", self.dash)
+        self.assertIn("getPropertyValue(k)", theme)
         self.assertIn("PALETTE.green", self.dash)
-        self.assertNotIn('"#00e096"', self.dash.split("function readPalette()")[1])
-        self.assertNotIn('"#ff3355"', self.dash.split("function readPalette()")[1])
+        self.assertNotIn('"#00e096"', theme.split("function readPalette()")[1])
+        self.assertNotIn('"#ff3355"', theme.split("function readPalette()")[1])
 
     def test_dashboard_dpr_scaling(self):
         self.assertIn("window.devicePixelRatio", self.dash)

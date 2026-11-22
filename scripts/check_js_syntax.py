@@ -25,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ENGINE = ROOT / "application" / "engine"
 HTML_FILES = sorted(ENGINE.glob("*.html")) + [ROOT / "application" / "trade_setup.html"]
-JS_FILES = [ENGINE / "publication_guard.js"]
+JS_FILES = [ENGINE / "publication_guard.js", ENGINE / "theme_shared.js"]
 SCRIPT_RE = re.compile(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", re.DOTALL | re.IGNORECASE)
 
 

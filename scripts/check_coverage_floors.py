@@ -23,7 +23,7 @@ from pathlib import Path
 
 FLOORS = {
     "patterns.py": 60.0,
-    "scanner.py": 60.0,
+    "scanner.py": 70.0,
     "mtf_engine.py": 90.0,
     "playbook_strategies.py": 90.0,
     "server.py": 80.0,

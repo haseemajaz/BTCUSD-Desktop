@@ -895,6 +895,7 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
 
 <script src="/publication-guard.js"></script>
 <script src="/backtest-shared.js"></script>
+<script src="/theme-shared.js"></script>
 <script>
 // Missing helper must fail closed without leaving initial live indicators active.
 globalThis.PublicationGuard ||= Object.freeze({mark:p=>p,gate:()=>false,packet:()=>false,state:()=>false,signal:()=>false,number:Number.isFinite,oscillator:()=>null,candles:()=>false});
@@ -1418,16 +1419,13 @@ const PAD={top:20,right:58,bottom:28,left:6};
 const VOL_H=44,VOL_GAP=8;
 /* Round 76: canvas colours come from the design tokens, not hex literals
    (the old neon palette survived here after the CSS was unified). */
-function readPalette(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();return{green:g('--green'),red:g('--red'),amber:g('--amber'),blue:g('--blue'),cyan:g('--cyan'),bitcoin:g('--Bitcoin'),muted:g('--muted2')};}
 let PALETTE=readPalette();
-function toggleTheme(){
-  const light=document.documentElement.classList.toggle('light');
-  try{localStorage.setItem('btcusd_theme',light?'light':'dark')}catch(e){}
+window.__onThemeToggle=function(){
   PALETTE=readPalette();
-  if(window.Chart){const s=getComputedStyle(document.documentElement);Chart.defaults.color=s.getPropertyValue('--muted').trim();Chart.defaults.borderColor=s.getPropertyValue('--bdr').trim();}
+  themeChartDefaults();
   draw();
   if(btLastResults){try{btRenderEquity(btLastResults);if(btLastResults.monte_carlo)btRenderMC(btLastResults.monte_carlo);}catch(e){}}
-}
+};
 function initCanvas(){canvas=document.getElementById("cc");ctx=canvas.getContext("2d");resize();window.addEventListener("resize",()=>{resize();draw();});}
 function resize(){const a=document.getElementById("chart-area");const dpr=window.devicePixelRatio||1;canvas.width=Math.round(a.clientWidth*dpr);canvas.height=Math.round(a.clientHeight*dpr);canvas.style.width=a.clientWidth+"px";canvas.style.height=a.clientHeight+"px";ctx.setTransform(dpr,0,0,dpr,0,0);}
 function emaC(v,s){let k=2/(s+1),e=v[0];return v.map(x=>{e=x*k+e*(1-k);return e;});}

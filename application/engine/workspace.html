@@ -2541,14 +2541,13 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
       </footer>
     </main>
     <script src="/publication-guard.js"></script>
+    <script src="/theme-shared.js"></script>
     <script>
       "use strict";
       globalThis.PublicationGuard ||= Object.freeze({mark:p=>p,gate:()=>false,packet:()=>false,state:()=>false,signal:()=>false,number:Number.isFinite,oscillator:()=>null,candles:()=>false});
-      function toggleTheme() {
-        const light = document.documentElement.classList.toggle("light");
-        try { localStorage.setItem("btcusd_theme", light ? "light" : "dark"); } catch (e) {}
+      window.__onThemeToggle = function () {
         if (typeof draw === "function") draw();
-      }
+      };
       const $ = (id) => document.getElementById(id),
         esc = (v) =>
           String(v ?? "").replace(

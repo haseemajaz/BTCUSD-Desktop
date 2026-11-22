@@ -481,7 +481,7 @@ def harden_response(response):
             "connect-src 'self'; font-src 'self' data:; object-src 'none'; "
             "base-uri 'self'; frame-ancestors 'self'; report-uri /csp-report"
         )
-    if request.path.startswith("/api/") or request.path in ("/publication-guard.js", "/backtest-shared.js"):
+    if request.path.startswith("/api/") or request.path in ("/publication-guard.js", "/backtest-shared.js", "/theme-shared.js"):
         response.headers["Cache-Control"] = "no-store, max-age=0"
     return response
 
@@ -515,6 +515,17 @@ def backtest_shared_script():
                         mimetype="application/javascript")
     except OSError:
         return Response("/* Backtest helpers unavailable. */", status=503,
+                        mimetype="application/javascript")
+
+
+@app.route("/theme-shared.js")
+def theme_shared_script():
+    """Serve the fixed shared theme core, never arbitrary paths."""
+    try:
+        return Response(_read_text_cached(BASE_DIR / "theme_shared.js"),
+                        mimetype="application/javascript")
+    except OSError:
+        return Response("/* Theme core unavailable. */", status=503,
                         mimetype="application/javascript")
 
 

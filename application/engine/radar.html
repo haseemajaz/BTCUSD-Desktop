@@ -224,6 +224,7 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
 <footer class="footer"><span>Research / shadow mode only · no automatic execution</span><span>Readiness and confluence are deterministic rankings, not probabilities of profit.</span></footer>
 </main>
 <script src="/publication-guard.js"></script>
+<script src="/theme-shared.js"></script>
 <script>
 // Missing helper must fail closed without leaving initial live indicators active.
 globalThis.PublicationGuard ||= Object.freeze({mark:p=>p,gate:()=>false,packet:()=>false,state:()=>false,signal:()=>false,number:Number.isFinite,oscillator:()=>null,candles:()=>false});
@@ -307,11 +308,9 @@ function renderSMC(){const frames=currentRadarPacket('smc').timeframes||{},order
 function renderMomentum(){const frames=currentRadarPacket('ma').timeframes||{},order=["M1","M5","M15","M30","H1","H4","D1","W1"],mtf=currentRadarPacket('ma').mtf_momentum||{};$("#momBias").textContent=`${mtf.bias||"WAIT"} · ${validNumber(mtf.alignment_pct)?numberLabel(mtf.alignment_pct)+"%":"alignment unavailable"}`;$("#momentum").innerHTML=order.map(tf=>{const x=frames[tf];if(!x)return `<div class="momCell mixed"><div class="momTop"><b>${tf}</b><b>WAIT</b></div><span>Unavailable</span></div>`;const bias=x.bias||"NEUTRAL",cls=bias==="BULLISH"?"bull":bias==="BEARISH"?"bear":"mixed",r=PublicationGuard.oscillator(x.rsi?.rsi_14);return `<div class="momCell ${cls}"><div class="momTop"><b>${tf} · ${esc(bias)}</b><b>RSI ${r===null?"—":r.toFixed(0)}</b></div><span>${esc(x.moving_averages?.state||"MIXED")} · MACD ${esc(x.macd?.state||"WAIT")}</span><span>ADX ${numberLabel(x.dmi_adx?.adx_14)} ${esc(x.dmi_adx?.strength||"WEAK")} · ${esc(x.volatility_bands?.regime||"NORMAL")}</span><span>VWAP ${esc(x.volume_weighted_averages?.price_vs_session_vwap||"WAIT")} · Stoch ${esc(x.rsi?.stochastic_rsi?.state||"MIXED")}</span><div class="rsiTrack"><i style="width:${(r??0)}%"></i></div></div>`}).join("")}
 function renderZones(){const frames=currentRadarPacket('fib').timeframes||{},rows=[];Object.entries(frames).forEach(([tf,x])=>{if(!x||typeof x!=='object'||Array.isArray(x))return;const f=x.fibonacci||{},g=x.nearest_actionable_fvg;if(g)rows.push({tf,name:`${g.inverted?"IFVG":g.type+" FVG"} · ${g.revisit_state||g.status}`,range:`${money(g.low)}–${money(g.high)}`,dist:validNumber(g.proximity_atr)&&g.proximity_atr>=0?g.proximity_atr:validNumber(g.distance_from_price)&&g.distance_from_price>=0&&validNumber(x.atr)&&x.atr>0?g.distance_from_price/x.atr:null,score:g.quality_score});if(f.ote_low)rows.push({tf,name:`${f.impulse_direction} OTE · ${f.price_location}`,range:`${money(f.ote_low)}–${money(f.ote_high)}`,dist:validNumber(f.distance_to_ote)&&f.distance_to_ote>=0&&validNumber(x.atr)&&x.atr>0?f.distance_to_ote/x.atr:null,score:x.setup_quality_score})});rows.sort((a,b)=>(a.dist??Infinity)-(b.dist??Infinity));$("#zones").innerHTML=rows.length?rows.slice(0,8).map(x=>`<div class="zone"><div><b>${esc(x.tf)} · ${esc(x.name)}</b><span>${esc(x.range)}</span></div><em>${numberLabel(x.dist,2)} ATR<br>Q${numberLabel(x.score)}</em></div>`).join(""):`<div class="empty" style="padding:28px 12px">Zone map waiting for data.</div>`}
 let refreshBusy=false;
-function toggleTheme(){
-  const light=document.documentElement.classList.toggle('light');
-  try{localStorage.setItem('btcusd_theme',light?'light':'dark')}catch(e){}
+window.__onThemeToggle=function(){
   refresh();
-}
+};
 async function refresh(){
  if(refreshBusy||document.visibilityState==="hidden")return;
  refreshBusy=true;const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
