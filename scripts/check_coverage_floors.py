@@ -9,6 +9,9 @@ listed core module drops below its floor, so the aggregate can no
 longer dilute a core regression. Floors sit a few points under the
 values measured when the floors were set (Round 78: patterns 64%,
 scanner 64%, mtf_engine 55%, playbook_strategies 56%, server 85%).
+Round 79 Bundle 2 covered the strategists (mtf_engine 100%,
+playbook_strategies 99% from the new tranche alone), so their
+floors rise to 90.
 """
 from __future__ import annotations
 
