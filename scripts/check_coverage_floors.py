@@ -11,7 +11,9 @@ values measured when the floors were set (Round 78: patterns 64%,
 scanner 64%, mtf_engine 55%, playbook_strategies 56%, server 85%).
 Round 79 Bundle 2 covered the strategists (mtf_engine 100%,
 playbook_strategies 99% from the new tranche alone), so their
-floors rise to 90.
+floors rise to 90. Round 80 Bundle 3 covered the scanner's own
+loop and CLI (scanner.py 64% -> 88% full-suite), so its floor
+rises to 70.
 """
 from __future__ import annotations
 
