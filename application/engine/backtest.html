@@ -318,7 +318,7 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
 <!-- LIVE PROGRESS BAR -->
 <div id="progress-wrap" aria-label="Backtest worker progress">
   <div class="prog-inner">
-    <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+    <div class="prog-track" id="prog-track" role="progressbar" aria-label="Backtest progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="prog-fill" id="prog-fill"></div></div>
     <div class="prog-pct" id="prog-pct">0%</div>
   </div>
   <div class="prog-msg" id="prog-msg" role="status" aria-live="polite">Starting...</div>
@@ -571,6 +571,7 @@ function showProgress(show){
 function updateProgress(d){
   const pct=d.progress||0;
   document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-track').setAttribute('aria-valuenow',String(pct));
   document.getElementById('prog-pct').textContent=pct+'%';
   document.getElementById('prog-msg').textContent=d.message||'';
   document.getElementById('top-status').textContent=d.message||'';
