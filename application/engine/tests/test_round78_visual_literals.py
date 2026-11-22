@@ -8,8 +8,8 @@ re-runs the audit's measurement and requires every remaining dark
 literal to be on the explicit allowlist:
 
 - #000 as text colour: black text on accent fills (buy/watch
-  badges) — the fills are theme-invariant saturated colours and the
-  pairing is deliberate in both themes.
+  badges) — retired in Round 80 Bundle 1, which moved those
+  badges to var(--on-accent) (better in both themes).
 - #1676df as background: radar's primary-button brand gradient
   stop; white text on it passes in both themes by design.
 - #082536 as text colour: near-black text on the trade-setup arm
@@ -32,6 +32,16 @@ near-token chromatics to --amber/--green/--red. BORDER_ALLOWED
 keeps four muted semantic tints whose mid luminance reads in
 both themes by design (warning gold-brown, muted error red,
 workspace golds).
+
+Round 80 Bundle 1 extends it to text colour itself: the Round 80
+audit classified every hex `color:` in page CSS against its
+effective background and found ~59 declarations at 1.0-1.7:1 in
+light mode with no :root.light override (the nav family that
+shared.css overrides was the only rescued group). All are now
+tokens (--text/--muted/--muted2/--blue/--amber/--green, and
+--on-accent for text on chromatic fills). COLOR_ALLOWED keeps
+the one theme-invariant pair: #082536 text on the trade-setup
+arm button's fixed bright-cyan fill.
 """
 from __future__ import annotations
 
@@ -42,12 +52,12 @@ from pathlib import Path
 ENGINE = Path(__file__).resolve().parent.parent
 APP = ENGINE.parent
 
-ALLOWED = {("#000", "color"), ("#1676df", "background"),
-           ("#082536", "color")}
+ALLOWED = {("#1676df", "background"), ("#082536", "color")}
 
 INLINE_ALLOWED: set = set()
 
 BORDER_ALLOWED = {"#8a7047", "#b37180", "#d1a15e", "#d6ac68"}
+COLOR_ALLOWED = {"#082536"}
 LAYOUT_CSS = ENGINE / "shared_layout.css"
 
 VIEWS = [ENGINE / "dashboard.html", ENGINE / "backtest.html",
@@ -150,6 +160,33 @@ class BorderLiteralTests(unittest.TestCase):
     def test_border_allowlist_is_not_stale(self):
         found = self._border_hexes()
         self.assertEqual(BORDER_ALLOWED - set(found), set())
+
+
+class ColorLiteralTests(unittest.TestCase):
+    def _color_hexes(self):
+        found = {}
+        sources = [(p, _own_css(p.read_text(encoding="utf-8"))) for p in VIEWS]
+        sources.append((LAYOUT_CSS, LAYOUT_CSS.read_text(encoding="utf-8")))
+        for path, css in sources:
+            for _sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+                cm = re.search(r"(?<![-\w])color\s*:\s*([^;]+)", body)
+                if not cm:
+                    continue
+                for h in re.findall(
+                        r"#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}(?![0-9a-fA-F])",
+                        cm.group(1)):
+                    found.setdefault(h.lower(), set()).add(path.name)
+        return found
+
+    def test_color_literals_are_tokens_or_allowlisted(self):
+        found = self._color_hexes()
+        offenders = {h: sorted(v) for h, v in found.items()
+                     if h not in COLOR_ALLOWED}
+        self.assertEqual(offenders, {})
+
+    def test_color_allowlist_is_not_stale(self):
+        found = self._color_hexes()
+        self.assertEqual(COLOR_ALLOWED - set(found), set())
 
 
 if __name__ == "__main__":
