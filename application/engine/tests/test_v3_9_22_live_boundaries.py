@@ -13,12 +13,26 @@ from unittest.mock import MagicMock, patch
 import pandas as pd
 import server
 from live_history import prepare_live_history
-from test_v3_9_21_live_history import candles
+from test_v3_9_21_live_history import candles, fresh_anchor
 
 NOW=datetime.now(timezone.utc)
 
+def _fresh_now(case):
+    """Round 81 Bundle 1: NOW has the same import-time aging
+    defect as FIXTURE_ANCHOR (see fresh_anchor); refresh it
+    per test and restore afterwards."""
+    global NOW
+    previous=NOW
+    case.addCleanup(_restore_now,previous)
+    NOW=datetime.now(timezone.utc)
+
+def _restore_now(value):
+    global NOW
+    NOW=value
+
 class LiveBoundaryTests(unittest.TestCase):
     def setUp(self):
+        fresh_anchor(self);_fresh_now(self)
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
         previous=copy.deepcopy(server.state)
         self.addCleanup(lambda:server.state.update(previous))
@@ -202,6 +216,8 @@ class LiveBoundaryTests(unittest.TestCase):
 class StopLoop(BaseException):pass
 
 class WebRecoveryTests(unittest.TestCase):
+    def setUp(self):
+        fresh_anchor(self);_fresh_now(self)
     def test_missing_and_stale_quotes_reconnect_and_clear_signals(self):
         for tick in [{},{'bid':100,'ask':101,'time':NOW-timedelta(seconds=100)}]:
             with self.subTest(tick=tick):
@@ -306,6 +322,8 @@ def native_class(extra=None):
 
 
 class NativeHistoryTests(unittest.TestCase):
+    def setUp(self):
+        fresh_anchor(self);_fresh_now(self)
     def test_native_refresh_unifies_overlap_and_quarantines_recent_gap(self):
         obj,env=native_class();obj.cfg.update(timeframes=['M1','H1'],htf_timeframes=['H1'])
         frames={'M1':candles().drop(candles().index[450]),'H1':candles('H1')}
@@ -374,6 +392,8 @@ class NativeHistoryTests(unittest.TestCase):
 
 
 class PacketEvidenceTests(unittest.TestCase):
+    def setUp(self):
+        fresh_anchor(self);_fresh_now(self)
     def test_stale_packet_is_not_ready_in_a_healthy_service(self):
         import time
         previous=copy.deepcopy(server.state);self.addCleanup(lambda:server.state.update(previous))

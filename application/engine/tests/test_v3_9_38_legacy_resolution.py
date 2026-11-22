@@ -25,6 +25,8 @@ def quote(width=.2,**kwargs):
 
 class LegacyResolutionTests(unittest.TestCase):
     def setUp(self):
+        from test_v3_9_21_live_history import fresh_anchor
+        fresh_anchor(self)
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
         p=patch.multiple(database,DB_PATH=Path(self.tmp.name)/'test.db',DATA_DIR=Path(self.tmp.name));p.start();self.addCleanup(p.stop)
         with redirect_stdout(io.StringIO()):database.init_db()

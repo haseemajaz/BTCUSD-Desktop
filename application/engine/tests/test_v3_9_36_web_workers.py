@@ -26,6 +26,8 @@ class StopWorker(BaseException):pass
 
 class ExistingWorkerBoundaryTests(unittest.TestCase):
     def setUp(self):
+        from test_v3_9_21_live_history import fresh_anchor
+        fresh_anchor(self)
         self.saved=copy.deepcopy(server.state)
         self.addCleanup(self.restore)
         if hasattr(server,'_server_stop'):server._server_stop.clear()

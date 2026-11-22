@@ -23,6 +23,26 @@ from analysis_export import build_export_snapshot
 
 FIXTURE_ANCHOR=pd.Timestamp.now(tz='UTC')
 
+def fresh_anchor(case):
+    """Round 81 Bundle 1: FIXTURE_ANCHOR is set once at import,
+    so in a long suite run the fixture candles age past the
+    production freshness gates before later tests execute
+    (diagnosed in the Round 81 audit: failure counts scaled
+    with run duration - 2 at 145s, 13 at 342s - and an aged
+    anchor reproduces the failures deterministically).
+    Re-anchor at each freshness-sensitive test's setup and
+    restore afterwards; the v3_9_71 pattern, hoisted here.
+    Tests that deliberately age the anchor patch it inside
+    the test and are unaffected."""
+    global FIXTURE_ANCHOR
+    previous=FIXTURE_ANCHOR
+    case.addCleanup(_restore_anchor,previous)
+    FIXTURE_ANCHOR=pd.Timestamp.now(tz='UTC')
+
+def _restore_anchor(value):
+    global FIXTURE_ANCHOR
+    FIXTURE_ANCHOR=value
+
 def candles(tf='M1', n=500):
     steps={'M1':'min','M5':'5min','M15':'15min','H1':'h'}
     step=pd.Timedelta(steps[tf] if steps[tf] not in {'min','h'} else '1'+steps[tf])
@@ -33,6 +53,8 @@ def candles(tf='M1', n=500):
 
 
 class LiveHistoryTests(unittest.TestCase):
+    def setUp(self):
+        fresh_anchor(self)
     def test_complete_history_is_unchanged(self):
         data=candles();selected,report=prepare_live_history(data,'M1')
         assert_frame_equal(selected,data);self.assertEqual(report['status'],'READY')
@@ -192,6 +214,8 @@ class StopCycle(BaseException):
 
 
 class WebScannerHistoryTests(unittest.TestCase):
+    def setUp(self):
+        fresh_anchor(self)
     def run_cycle(self,frames,account_hook=None,patterns=None,cycles=1,cycle_hook=None,vote_hook=None,detector_hook=None,persistence_hook=None,feed_hook=None):
         previous=copy.deepcopy(server.state);cache=copy.deepcopy(server.terminal_cache)
         self.addCleanup(lambda:server.state.update(previous))
