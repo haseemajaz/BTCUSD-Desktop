@@ -13,7 +13,9 @@ Round 79 Bundle 2 covered the strategists (mtf_engine 100%,
 playbook_strategies 99% from the new tranche alone), so their
 floors rise to 90. Round 80 Bundle 3 covered the scanner's own
 loop and CLI (scanner.py 64% -> 88% full-suite), so its floor
-rises to 70.
+rises to 70. Round 81 Bundle 3 covered the backtest core
+(backtest.py 74% -> 96% full-suite via the detector-seam
+tranche), so it joins the floors at 85.
 """
 from __future__ import annotations
 
@@ -27,6 +29,7 @@ FLOORS = {
     "mtf_engine.py": 90.0,
     "playbook_strategies.py": 90.0,
     "server.py": 80.0,
+    "backtest.py": 85.0,
 }
 
 

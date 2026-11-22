@@ -38,7 +38,11 @@ class FloorsScriptTests(unittest.TestCase):
         mod = _floors_module()
         data = _data(**{"patterns.py": 42.0, "scanner.py": 90.0,
                         "mtf_engine.py": 90.0, "playbook_strategies.py": 90.0,
-                        "server.py": 90.0})
+                        "server.py": 90.0,
+                        # Round 81: backtest.py joined FLOORS; a missing
+                        # entry is itself a violation, so the fixture
+                        # supplies it at a passing value.
+                        "backtest.py": 96.0})
         bad = mod.violations(data)
         self.assertEqual(len(bad), 1)
         self.assertIn("patterns.py", bad[0])
