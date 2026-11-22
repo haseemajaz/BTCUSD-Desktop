@@ -162,11 +162,25 @@ class BorderLiteralTests(unittest.TestCase):
         self.assertEqual(BORDER_ALLOWED - set(found), set())
 
 
+SHARED_CSS = ENGINE / "shared.css"
+
+
+def _shared_component_css():
+    """shared.css holds the token DEFINITIONS (legitimately hex,
+    in the :root blocks) and component rules in one file. Round
+    81: the colour guard covers the component rules - the
+    .skip-link's #051018-on-cyan pairing (3.22:1 in light)
+    survived three rounds in this blind spot."""
+    css = SHARED_CSS.read_text(encoding="utf-8")
+    return re.sub(r":root(?:\.light)?\s*\{[^{}]*\}", "", css)
+
+
 class ColorLiteralTests(unittest.TestCase):
     def _color_hexes(self):
         found = {}
         sources = [(p, _own_css(p.read_text(encoding="utf-8"))) for p in VIEWS]
         sources.append((LAYOUT_CSS, LAYOUT_CSS.read_text(encoding="utf-8")))
+        sources.append((SHARED_CSS, _shared_component_css()))
         for path, css in sources:
             for _sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
                 cm = re.search(r"(?<![-\w])color\s*:\s*([^;]+)", body)
