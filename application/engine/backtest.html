@@ -13,7 +13,7 @@
 *{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg0);color:var(--white);font-family:var(--fu);min-height:100vh;padding-bottom:40px}
 #topbar{background:var(--bg);border-bottom:1px solid var(--bdr2);display:flex;align-items:center;padding:0 20px;height:52px;gap:12px}
 .logo{font-family:var(--fh);font-size:var(--fs-14);font-weight:700;letter-spacing:4px;color:var(--Bitcoin)}
-.logo span{color:var(--white);opacity:.5}
+.logo span{color:var(--white);opacity:.5}:root.light .logo span{opacity:.75}
 .back-link{padding:4px 12px;border:1px solid var(--bdr);border-radius:3px;background:transparent;color:var(--muted);font-size:var(--fs-14);cursor:pointer;font-family:var(--fu);transition:all .18s;text-decoration:none;display:inline-block}
 .back-link:hover{color:var(--white);border-color:var(--bdr2)}
 #run-btn{padding:7px 22px;border:1px solid var(--green);border-radius:4px;background:var(--g3);color:var(--green);font-size:var(--fs-14);font-weight:600;cursor:pointer;font-family:var(--fu);transition:all .2s;margin-left:auto}
@@ -352,7 +352,7 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
   <!-- Results (hidden until loaded) -->
   <div id="results" style="display:none">
 <nav class="report-jumps" aria-label="Report sections"><a href="#report-summary">Summary</a><a href="#report-charts">Sample paths</a><a href="#report-strategies">Strategy table</a><a href="#report-context">Scanner context</a><a href="#report-regime">Recorded regime</a></nav>
-    <p id="run-coverage" style="color:var(--Bitcoin);font-size:14px"></p>
+    <p id="run-coverage" style="color:var(--Bitcoin);font-size:var(--fs-14)"></p>
 
     <section class="model-scope" aria-labelledby="scope-title">
       <h2 id="scope-title">Report assumptions</h2>

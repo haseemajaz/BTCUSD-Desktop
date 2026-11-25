@@ -211,9 +211,12 @@ class FontSizeTests(unittest.TestCase):
     visual family (7-17 distinct sizes per view). Every font
     size in view/shared CSS is now a var(--fs-*) step of the
     shared scale; the one-off sizes (17/19/21/23/25/34px) were
-    folded to the nearest step within 2px. Inline style=
-    attributes and JS-set sizes are outside this guard's scope,
-    as they are for the colour guard."""
+    folded to the nearest step within 2px. Round 82 Bundle 3
+    converted the remaining inline style= attributes and JS
+    template-string sizes in the views (dashboard 55, backtest
+    1 - all already on-scale values) and extended this guard
+    to them; JS chart-option fontSize properties remain
+    outside its scope."""
 
     def _sources(self):
         sources = [(p, _own_css(p.read_text(encoding="utf-8"))) for p in VIEWS]
@@ -227,6 +230,21 @@ class FontSizeTests(unittest.TestCase):
             for m in re.finditer(r"font-size\s*:\s*([0-9.]+px)", css):
                 offenders.append((path.name, m.group(1)))
             for m in re.finditer(r"(?<![-\w])font\s*:[^;{}]*?([0-9.]+px)", css):
+                offenders.append((path.name, "font:" + m.group(1)))
+        self.assertEqual(offenders, [])
+
+    def test_no_literal_font_sizes_inline_or_in_scripts(self):
+        # Everything outside <style> blocks: markup style=
+        # attributes and JS template strings.
+        offenders = []
+        for path in VIEWS:
+            text = path.read_text(encoding="utf-8")
+            body = re.sub(r"<style\b[^>]*>.*?</style>", "", text,
+                          flags=re.S | re.I)
+            for m in re.finditer(r"font-size\s*:\s*([0-9.]+px)", body):
+                offenders.append((path.name, m.group(1)))
+            for m in re.finditer(r"(?<![-\w])font\s*:[^;`\"']*?([0-9.]+px)",
+                                 body):
                 offenders.append((path.name, "font:" + m.group(1)))
         self.assertEqual(offenders, [])
 

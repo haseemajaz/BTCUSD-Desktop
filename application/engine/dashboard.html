@@ -10,7 +10,7 @@
 #app{display:grid;grid-template-rows:56px 30px 1fr 22px;height:100vh}
 #main{display:grid;grid-template-columns:286px 1fr 340px;overflow:hidden}
 #top{background:var(--bg);border-bottom:1px solid var(--bdr2);display:flex;align-items:center;padding:0 12px;z-index:20}
-.logo{font-family:var(--font-hud);font-size:var(--fs-14);font-weight:900;letter-spacing:4px;color:var(--Bitcoin);margin-right:16px;text-shadow:0 0 16px rgba(240,180,41,.3)}.logo span{color:var(--white);opacity:.5}
+.logo{font-family:var(--font-hud);font-size:var(--fs-14);font-weight:900;letter-spacing:4px;color:var(--Bitcoin);margin-right:16px;text-shadow:0 0 16px rgba(240,180,41,.3)}.logo span{color:var(--white);opacity:.5}:root.light .logo span{opacity:.75}
 #pb{display:flex;align-items:baseline;gap:8px;margin-right:16px}
 #pv{font-family:var(--font-hud);font-size:var(--fs-22);font-weight:700;color:var(--white);transition:color .25s}
 #pc{font-size:var(--fs-14);font-weight:600}
@@ -587,17 +587,17 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
 <div id="app">
 <div id="top">
   <div class="logo">BTC/<span>USD</span></div>
-  <a href="/backtest" style="font-size:14px;padding:3px 10px;border:1px solid var(--bdr);border-radius:3px;color:var(--Bitcoin);text-decoration:none;font-family:var(--font-ui);margin-left:10px;transition:all .18s" onmouseover="this.style.borderColor='var(--Bitcoin)'" onmouseout="this.style.borderColor='var(--bdr)'">Backtest & Analytics</a>
-  <a href="/terminal" style="font-size:14px;padding:4px 11px;border:1px solid var(--cyan);border-radius:3px;color:var(--on-accent);background:var(--cyan);text-decoration:none;font-family:var(--font-ui);font-weight:800;margin-left:8px">BTCUSD Chart Studio</a>
-  <button id="ai-export-btn" onclick="exportAIText(this)" style="font-size:14px;padding:4px 11px;border:1px solid var(--Bitcoin);border-radius:3px;background:var(--Bitcoin);color:var(--on-accent);font-weight:700;font-family:var(--font-ui);margin-left:8px;cursor:pointer">Export AI TXT → Desktop</button>
+  <a href="/backtest" style="font-size:var(--fs-14);padding:3px 10px;border:1px solid var(--bdr);border-radius:3px;color:var(--Bitcoin);text-decoration:none;font-family:var(--font-ui);margin-left:10px;transition:all .18s" onmouseover="this.style.borderColor='var(--Bitcoin)'" onmouseout="this.style.borderColor='var(--bdr)'">Backtest & Analytics</a>
+  <a href="/terminal" style="font-size:var(--fs-14);padding:4px 11px;border:1px solid var(--cyan);border-radius:3px;color:var(--on-accent);background:var(--cyan);text-decoration:none;font-family:var(--font-ui);font-weight:800;margin-left:8px">BTCUSD Chart Studio</a>
+  <button id="ai-export-btn" onclick="exportAIText(this)" style="font-size:var(--fs-14);padding:4px 11px;border:1px solid var(--Bitcoin);border-radius:3px;background:var(--Bitcoin);color:var(--on-accent);font-weight:700;font-family:var(--font-ui);margin-left:8px;cursor:pointer">Export AI TXT → Desktop</button>
   <div id="pb"><div id="pv">$-.--</div><div id="pc" style="color:var(--muted)">+0.00</div></div>
   <div class="vd"></div><div class="ts"><div class="tsl">Bid</div><div class="tsv" id="bv" style="color:var(--red)">--</div></div>
   <div class="vd"></div><div class="ts"><div class="tsl">Ask</div><div class="tsv" id="av" style="color:var(--green)">--</div></div>
   <div class="vd"></div><div class="ts"><div class="tsl">Spread</div><div class="tsv" id="spv">--</div></div>
-  <div class="vd"></div><div class="ts"><div class="tsl">Session</div><div class="tsv" id="sesv" style="color:var(--cyan);font-size:14px">--</div></div>
+  <div class="vd"></div><div class="ts"><div class="tsl">Session</div><div class="tsv" id="sesv" style="color:var(--cyan);font-size:var(--fs-14)">--</div></div>
   <div class="vd"></div><div class="ts" id="kz-block" style="min-width:70px">
     <div class="tsl">Killzone</div>
-    <div class="tsv" id="kzv" style="font-size:14px;color:var(--muted)">--</div>
+    <div class="tsv" id="kzv" style="font-size:var(--fs-14);color:var(--muted)">--</div>
   </div>
   <div class="vd"></div><div class="ts"><div class="tsl">Scans</div><div class="tsv" id="scv" style="color:var(--Bitcoin)">0</div></div>
   <div class="cw"><div id="dot"></div><div id="cl" role="status" aria-live="polite">Connecting...</div><div id="cts">--:--:--</div></div>
@@ -641,7 +641,7 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
       </div>
       <div class="cw2"><div class="crow"><span>Ranking score · not probability</span><span id="cnfp" style="color:var(--green)">0</span></div><div class="ctrack"><div class="cfill" id="cnfb" style="width:0%;background:var(--green)"></div></div></div>
       <div id="bnotes"></div>
-      <div id="bcontext" style="display:none;font-size:14px;color:#aaa;margin-top:4px;padding:4px 6px;background:rgba(255,255,255,0.04);border-radius:4px;line-height:1.5;max-height:52px;overflow:hidden"></div>
+      <div id="bcontext" style="display:none;font-size:var(--fs-14);color:#aaa;margin-top:4px;padding:4px 6px;background:rgba(255,255,255,0.04);border-radius:4px;line-height:1.5;max-height:52px;overflow:hidden"></div>
     </div>
     <div id="tftabs">
       <div class="tftab active" onclick="sL('ALL',this)">ALL<span class="tc" id="cA">0</span></div>
@@ -657,7 +657,7 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
   <div id="mid">
     <h2 class="visually-hidden">Chart &amp; analysis</h2>
     <div id="chart-hd">
-      <span style="font-size:14px;font-weight:700;color:var(--muted);letter-spacing:1px">CANDLESTICK CHART</span>
+      <span style="font-size:var(--fs-14);font-weight:700;color:var(--muted);letter-spacing:1px">CANDLESTICK CHART</span>
       <button class="ctb active" onclick="sC('M1',this)">M1</button>
       <button class="ctb" onclick="sC('M5',this)">M5</button>
       <button class="ctb" onclick="sC('M15',this)">M15</button>
@@ -671,7 +671,7 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
       <button class="togbtn on" id="tVol" onclick="tgVol(this)">Volume</button>
       <button class="togbtn" id="tLvl" onclick="tgLvl(this)">Trade Levels</button>
       <div id="cst">Loading chart...</div>
-      <span id="kbd-help" style="font-size:11px;color:var(--muted2)" title="Arrow keys move between the account panel tabs; Home/End jump to first/last; Escape dismisses the connection notice">Keys: ←→↑↓ tabs · Esc dismiss</span>
+      <span id="kbd-help" style="font-size:var(--fs-11);color:var(--muted2)" title="Arrow keys move between the account panel tabs; Home/End jump to first/last; Escape dismisses the connection notice">Keys: ←→↑↓ tabs · Esc dismiss</span>
     </div>
     <div id="chart-area">
       <div class="chart-empty" id="chart-empty">
@@ -770,25 +770,25 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
       <div id="bt-db-stats" style="display:flex;gap:4px;flex-wrap:wrap;padding:4px 12px;border-bottom:1px solid var(--bdr)"></div>
       <div id="bt-header" style="padding:8px 12px;border-bottom:1px solid var(--bdr);flex-shrink:0">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
-          <span style="font-size:14px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase;font-weight:700">Stored Setup Analytics</span>
-          <button id="bt-run-btn" onclick="btLoadResults()" style="margin-left:auto;padding:3px 12px;border:1px solid var(--green);border-radius:3px;background:var(--g3);color:var(--green);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;font-family:var(--font-ui)">↺ Refresh</button>
+          <span style="font-size:var(--fs-14);letter-spacing:2px;color:var(--cyan);text-transform:uppercase;font-weight:700">Stored Setup Analytics</span>
+          <button id="bt-run-btn" onclick="btLoadResults()" style="margin-left:auto;padding:3px 12px;border:1px solid var(--green);border-radius:3px;background:var(--g3);color:var(--green);font-size:var(--fs-14);font-weight:600;cursor:pointer;transition:all .2s;font-family:var(--font-ui)">↺ Refresh</button>
         </div>
-        <div style="font-size:14px;color:var(--muted2);line-height:1.5">Displays validated stored modeled WIN/LOSS outcomes. This panel does not run a new backtest or show broker fills.</div>
+        <div style="font-size:var(--fs-14);color:var(--muted2);line-height:1.5">Displays validated stored modeled WIN/LOSS outcomes. This panel does not run a new backtest or show broker fills.</div>
       </div>
       <!-- Progress -->
       <div id="bt-prog-wrap" style="display:none;padding:8px 12px;border-bottom:1px solid var(--bdr);flex-shrink:0">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
           <div style="flex:1;height:3px;background:var(--bdr);border-radius:2px"><div id="bt-prog-fill" style="height:100%;border-radius:2px;background:var(--green);width:0%;transition:width .4s"></div></div>
-          <span id="bt-prog-pct" style="font-size:14px;color:var(--green);font-family:var(--font-mono);min-width:28px">0%</span>
+          <span id="bt-prog-pct" style="font-size:var(--fs-14);color:var(--green);font-family:var(--font-mono);min-width:28px">0%</span>
         </div>
-        <div id="bt-prog-msg" style="font-size:14px;color:var(--muted2)">Starting...</div>
+        <div id="bt-prog-msg" style="font-size:var(--fs-14);color:var(--muted2)">Starting...</div>
       </div>
       <!-- Results area -->
       <div id="bt-results" style="flex:1;overflow-y:auto;padding:8px 10px">
         <div id="bt-idle" style="padding:20px 8px;text-align:center;color:var(--muted)">
-          <div style="font-size:28px;margin-bottom:8px">📊</div>
-          <div style="font-size:14px;color:var(--muted2);margin-bottom:4px;font-weight:600">No results yet</div>
-          <div style="font-size:14px;line-height:1.6">Refresh to view validated stored WIN/LOSS outcomes.<br><br>This panel does not launch a new backtest; use the separate Backtest &amp; Analytics page.</div>
+          <div style="font-size:var(--fs-28);margin-bottom:8px">📊</div>
+          <div style="font-size:var(--fs-14);color:var(--muted2);margin-bottom:4px;font-weight:600">No results yet</div>
+          <div style="font-size:var(--fs-14);line-height:1.6">Refresh to view validated stored WIN/LOSS outcomes.<br><br>This panel does not launch a new backtest; use the separate Backtest &amp; Analytics page.</div>
         </div>
         <div id="bt-data" style="display:none">
           <p id="bt-chart-warning" role="status" hidden style="padding:10px;border:1px solid var(--Bitcoin);border-radius:6px;color:var(--Bitcoin);margin-bottom:10px">Local chart library unavailable. Numeric records remain visible; retry Refresh.</p>
@@ -823,32 +823,32 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
           </div>
           <!-- Equity curve mini chart -->
           <div style="background:var(--bg2);border-radius:5px;padding:10px;border:1px solid var(--bdr);margin-bottom:10px">
-            <div style="font-size:14px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Equity Curve (R)</div>
+            <div style="font-size:var(--fs-14);letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Equity Curve (R)</div>
             <div style="position:relative;height:90px"><canvas id="bt-eq-canvas" role="img" aria-label="Backtest equity curve chart. Summary figures are shown in text next to the chart."></canvas></div>
           </div>
           <!-- Monte Carlo mini -->
           <div style="background:var(--bg2);border-radius:5px;padding:10px;border:1px solid var(--bdr);margin-bottom:10px">
-            <div style="font-size:14px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Monte Carlo — 200 simulations</div>
+            <div style="font-size:var(--fs-14);letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Monte Carlo — 200 simulations</div>
             <div style="position:relative;height:80px"><canvas id="bt-mc-canvas" role="img" aria-label="Monte Carlo simulation chart. Summary figures are shown in text next to the chart."></canvas></div>
-            <div id="bt-mc-note" style="font-size:14px;color:var(--muted2);margin-top:6px;line-height:1.5"></div>
+            <div id="bt-mc-note" style="font-size:var(--fs-14);color:var(--muted2);margin-top:6px;line-height:1.5"></div>
           </div>
           <!-- Strategy breakdown -->
-          <div style="font-size:14px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Strategy Breakdown</div>
+          <div style="font-size:var(--fs-14);letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Strategy Breakdown</div>
           <div id="bt-strat-list"></div>
-          <div style="font-size:14px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:8px 0 5px">By Grade</div>
+          <div style="font-size:var(--fs-14);letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:8px 0 5px">By Grade</div>
           <div id="bt-grade-section" style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px"></div>
-          <div style="font-size:14px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:5px">By Timeframe</div>
+          <div style="font-size:var(--fs-14);letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:5px">By Timeframe</div>
           <div id="bt-tf-section" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px"></div>
-          <div style="font-size:14px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:5px">Recent Trades</div>
+          <div style="font-size:var(--fs-14);letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:5px">Recent Trades</div>
           <div style="background:var(--bg2);border-radius:5px;padding:8px 10px;border:1px solid var(--bdr);margin-bottom:8px"><div id="bt-trades-list"></div></div>
-          <div id="bt-export-msg" style="display:none;font-size:14px;padding:3px 7px;border-radius:3px;background:var(--g3);margin-bottom:4px"></div>
+          <div id="bt-export-msg" style="display:none;font-size:var(--fs-14);padding:3px 7px;border-radius:3px;background:var(--g3);margin-bottom:4px"></div>
           <!-- Regime -->
-          <div style="font-size:14px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:8px 0 6px">Recorded Market Regime</div>
+          <div style="font-size:var(--fs-14);letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:8px 0 6px">Recorded Market Regime</div>
           <div id="bt-regime-list"></div>
-          <div style="margin-top:10px;padding:8px;background:var(--gd3);border:1px solid rgba(240,180,41,.2);border-radius:4px;font-size:14px;color:var(--muted2);line-height:1.5">
+          <div style="margin-top:10px;padding:8px;background:var(--gd3);border:1px solid rgba(240,180,41,.2);border-radius:4px;font-size:var(--fs-14);color:var(--muted2);line-height:1.5">
             <span style="color:var(--Bitcoin)">⚠ Reminder:</span> Stored modeled outcomes are not broker fills or a newly run backtest; past patterns do not guarantee future results.
           </div>
-          <div id="bt-generated" style="font-size:14px;color:var(--muted);margin-top:6px;text-align:right"></div>
+          <div id="bt-generated" style="font-size:var(--fs-14);color:var(--muted);margin-top:6px;text-align:right"></div>
         </div>
       </div>
     </div>
@@ -886,9 +886,9 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
 
 <div id="diag-panel">
   <div class="diag-box" role="dialog" aria-modal="true" aria-labelledby="diag-title" aria-describedby="diag-msg">
-    <div style="font-size:36px;margin-bottom:10px" id="diag-icon">🔌</div>
-    <div style="font-family:var(--font-hud);font-size:14px;font-weight:700;letter-spacing:2px;color:var(--Bitcoin);margin-bottom:8px" id="diag-title">MT5 NOT CONNECTED</div>
-    <div style="font-size:14px;color:var(--muted2);line-height:1.7;margin-bottom:14px" id="diag-msg" tabindex="0">Scanner is running but cannot reach MetaTrader 5.</div>
+    <div style="font-size:var(--fs-36);margin-bottom:10px" id="diag-icon">🔌</div>
+    <div style="font-family:var(--font-hud);font-size:var(--fs-14);font-weight:700;letter-spacing:2px;color:var(--Bitcoin);margin-bottom:8px" id="diag-title">MT5 NOT CONNECTED</div>
+    <div style="font-size:var(--fs-14);color:var(--muted2);line-height:1.7;margin-bottom:14px" id="diag-msg" tabindex="0">Scanner is running but cannot reach MetaTrader 5.</div>
     <div id="diag-steps-heading">Connection checks <span>· scroll if needed</span></div>
     <div style="background:var(--bg3);border-radius:6px;padding:14px;margin-bottom:14px;border:1px solid var(--bdr)" id="diag-steps" role="region" aria-labelledby="diag-steps-heading" tabindex="0">
       <div class="diag-step"><div class="diag-num">1</div><div>Open <strong>MetaTrader 5</strong> and log into your broker account</div></div>
@@ -896,8 +896,8 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
       <div class="diag-step"><div class="diag-num">3</div><div>If MT5 is connected, wait for a <strong>complete, fresh scan</strong>. Demo execution has separate permission checks.</div></div>
       <div class="diag-step"><div class="diag-num">4</div><div>The scanner retries <strong>automatically while running</strong>. Retry delays can vary.</div></div>
     </div>
-    <div style="font-size:14px;color:var(--muted);font-family:var(--font-mono);margin-bottom:14px" id="diag-retry"></div>
-    <button onclick="dismissConnectionNotice()" style="padding:7px 20px;border:1px solid var(--bdr);border-radius:4px;background:transparent;color:var(--muted);font-size:14px;cursor:pointer">Dismiss</button>
+    <div style="font-size:var(--fs-14);color:var(--muted);font-family:var(--font-mono);margin-bottom:14px" id="diag-retry"></div>
+    <button onclick="dismissConnectionNotice()" style="padding:7px 20px;border:1px solid var(--bdr);border-radius:4px;background:transparent;color:var(--muted);font-size:var(--fs-14);cursor:pointer">Dismiss</button>
   </div>
 </div>
 <div id="eb"></div>
@@ -1387,9 +1387,9 @@ function rSetups(signals){
       const wc = rp.win_rate >= 55 ? "var(--green)" : rp.win_rate >= 45 ? "var(--Bitcoin)" : "var(--red)";
       replayHtml = `<div class="replay-row">📊 Similar setups: <span class="replay-stat" style="color:${wc}">${rp.win_rate}% WR</span><span class="replay-stat">${rp.total} trades</span><span class="replay-stat" style="color:${rp.total_r>=0?"var(--green)":"var(--red)"}">${rp.total_r>=0?"+":""}${rp.total_r}R total</span></div>`;
     } else if(su.replay && su.replay.total > 0){
-      replayHtml = `<div class="replay-row" style="font-size:14px;color:var(--muted)">📊 ${su.replay.total} similar trade(s) in backtest — too few for stats</div>`;
+      replayHtml = `<div class="replay-row" style="font-size:var(--fs-14);color:var(--muted)">📊 ${su.replay.total} similar trade(s) in backtest — too few for stats</div>`;
     } else {
-      replayHtml = `<div class="replay-row" style="font-size:14px;color:var(--muted)">📊 No backtest data yet — run more scans to build history</div>`;
+      replayHtml = `<div class="replay-row" style="font-size:var(--fs-14);color:var(--muted)">📊 No backtest data yet — run more scans to build history</div>`;
     }
 
     return `<div class="setup-card grade-${grade}" onclick='clickS(${signalClickArgument(lead)})'>
@@ -1403,7 +1403,7 @@ function rSetups(signals){
       </div>
       ${newsBadge}
       <div class="setup-r2">
-        <span style="font-size:14px;color:var(--muted);margin-right:2px">Conf:</span>
+        <span style="font-size:var(--fs-14);color:var(--muted);margin-right:2px">Conf:</span>
         ${dots}
         <span class="conf-label">${score}/${max}</span>
         <span class="conf-score" style="color:${score>=6?"var(--green)":score>=4?"var(--Bitcoin)":"var(--muted2)"}">
@@ -1873,10 +1873,10 @@ function btError(msg){
   document.getElementById('bt-data').style.display = 'none';
   document.getElementById('bt-idle').style.display = 'block';
   document.getElementById('bt-idle').innerHTML =
-    '<div style="font-size:20px;margin-bottom:8px">⚠️</div>' +
-    '<div style="font-size:14px;color:var(--red);margin-bottom:6px;font-weight:600">Stored analytics unavailable</div>' +
-    '<div style="font-size:14px;color:var(--muted2);line-height:1.5">' + btEscape(msg) + '</div>' +
-    '<button onclick="btLoadResults()" style="margin-top:10px;padding:4px 14px;border:1px solid var(--green);border-radius:3px;background:var(--g3);color:var(--green);font-size:14px;cursor:pointer">Retry</button>';
+    '<div style="font-size:var(--fs-20);margin-bottom:8px">⚠️</div>' +
+    '<div style="font-size:var(--fs-14);color:var(--red);margin-bottom:6px;font-weight:600">Stored analytics unavailable</div>' +
+    '<div style="font-size:var(--fs-14);color:var(--muted2);line-height:1.5">' + btEscape(msg) + '</div>' +
+    '<button onclick="btLoadResults()" style="margin-top:10px;padding:4px 14px;border:1px solid var(--green);border-radius:3px;background:var(--g3);color:var(--green);font-size:var(--fs-14);cursor:pointer">Retry</button>';
 }
 
 async function btLoadResults(){
@@ -1972,8 +1972,8 @@ function btRenderGrades(grades){
     const d=grades[g];
     if(!d||!Number.isSafeInteger(d.total)||d.total<0||!Number.isFinite(d.win_rate)||d.win_rate<0||d.win_rate>100||!Number.isFinite(d.total_r))throw new Error('Invalid stored grade metrics');
     const wr=d.win_rate,wc=wr>=55?'var(--green)':wr>=45?'var(--Bitcoin)':'var(--red)';
-    return '<div class="bt-stat" style="border-left:2px solid '+gc[g]+'"><div class="bt-stat-l">Grade '+g+'</div><div class="bt-stat-v" style="color:'+wc+'">'+btEscape(wr)+'%</div><div style="font-size:14px;color:var(--muted)">'+btEscape(d.total)+' trades · '+btEscape((d.total_r>=0?'+':'')+d.total_r)+'R</div></div>';
-  }).join('')||'<div style="font-size:14px;color:var(--muted)">No grade breakdown available.</div>';
+    return '<div class="bt-stat" style="border-left:2px solid '+gc[g]+'"><div class="bt-stat-l">Grade '+g+'</div><div class="bt-stat-v" style="color:'+wc+'">'+btEscape(wr)+'%</div><div style="font-size:var(--fs-14);color:var(--muted)">'+btEscape(d.total)+' trades · '+btEscape((d.total_r>=0?'+':'')+d.total_r)+'R</div></div>';
+  }).join('')||'<div style="font-size:var(--fs-14);color:var(--muted)">No grade breakdown available.</div>';
 }
 
 function btRenderTF(tfs){
@@ -1984,8 +1984,8 @@ function btRenderTF(tfs){
     const d=tfs[tf];
     if(!d||!Number.isSafeInteger(d.total)||d.total<0||!Number.isFinite(d.win_rate)||d.win_rate<0||d.win_rate>100||!Number.isFinite(d.total_r))throw new Error('Invalid stored timeframe metrics');
     const wr=d.win_rate,wc=wr>=55?'var(--green)':wr>=45?'var(--Bitcoin)':'var(--red)';
-    return '<div class="bt-stat"><div class="bt-stat-l">'+tf+'</div><div class="bt-stat-v" style="color:'+wc+'">'+btEscape(wr)+'%</div><div style="font-size:14px;color:var(--muted)">'+btEscape(d.total)+' · '+btEscape((d.total_r>=0?'+':'')+d.total_r)+'R</div></div>';
-  }).join('')||'<div style="font-size:14px;color:var(--muted)">No timeframe breakdown available.</div>';
+    return '<div class="bt-stat"><div class="bt-stat-l">'+tf+'</div><div class="bt-stat-v" style="color:'+wc+'">'+btEscape(wr)+'%</div><div style="font-size:var(--fs-14);color:var(--muted)">'+btEscape(d.total)+' · '+btEscape((d.total_r>=0?'+':'')+d.total_r)+'R</div></div>';
+  }).join('')||'<div style="font-size:var(--fs-14);color:var(--muted)">No timeframe breakdown available.</div>';
 }
 
 function btRenderRecentTrades(trades){
@@ -1998,13 +1998,13 @@ function btRenderRecentTrades(trades){
     const gc=t.grade==='A'?'var(--green)':t.grade==='B'?'var(--Bitcoin)':'var(--muted2)';
     const dc=t.direction==='BUY'?'buy':'sell';
     return '<div class="bt-strat-row">'+
-      '<div style="min-width:18px;font-size:14px;color:'+gc+';font-weight:700">'+btEscape(t.grade)+'</div>'+
-      '<div class="sbdg '+dc+'" style="font-size:14px;padding:1px 4px">'+btEscape(t.direction)+'</div>'+
-      '<div style="flex:1;font-size:14px;color:var(--white)">'+btEscape(t.name.length>18?t.name.slice(0,18)+'…':t.name)+'</div>'+
-      '<div style="font-size:14px;color:var(--cyan);font-family:var(--font-mono)">'+btEscape(t.timeframe)+'</div>'+
-      '<div style="font-size:14px;font-weight:700;color:'+oc+';min-width:36px;text-align:right">'+
+      '<div style="min-width:18px;font-size:var(--fs-14);color:'+gc+';font-weight:700">'+btEscape(t.grade)+'</div>'+
+      '<div class="sbdg '+dc+'" style="font-size:var(--fs-14);padding:1px 4px">'+btEscape(t.direction)+'</div>'+
+      '<div style="flex:1;font-size:var(--fs-14);color:var(--white)">'+btEscape(t.name.length>18?t.name.slice(0,18)+'…':t.name)+'</div>'+
+      '<div style="font-size:var(--fs-14);color:var(--cyan);font-family:var(--font-mono)">'+btEscape(t.timeframe)+'</div>'+
+      '<div style="font-size:var(--fs-14);font-weight:700;color:'+oc+';min-width:36px;text-align:right">'+
         (t.outcome==='pending'?'⏳':btEscape((t.pnl_r>=0?'+':'')+t.pnl_r)+'R')+'</div></div>';
-  }).join('')||'<div style="font-size:14px;color:var(--muted)">No recent stored outcomes.</div>';
+  }).join('')||'<div style="font-size:var(--fs-14);color:var(--muted)">No recent stored outcomes.</div>';
 }
 
 
@@ -2130,7 +2130,7 @@ function btRenderStrategies(bs){
   const el = document.getElementById('bt-strat-list');
   if(!bs||typeof bs!=='object'||Array.isArray(bs))throw new Error('Invalid stored strategies');
   const entries = Object.entries(bs);
-  if(!entries.length){ el.innerHTML = '<div style="font-size:14px;color:var(--muted);padding:6px 0">No strategy data yet.</div>'; return; }
+  if(!entries.length){ el.innerHTML = '<div style="font-size:var(--fs-14);color:var(--muted);padding:6px 0">No strategy data yet.</div>'; return; }
 
   el.innerHTML = '<div style="background:var(--bg2);border-radius:5px;padding:8px 10px;border:1px solid var(--bdr);margin-bottom:8px">' +
     entries.map(([name, s]) => {
@@ -2144,7 +2144,7 @@ function btRenderStrategies(bs){
         <div class="bt-strat-name" title="${btEscape(name)}">${btEscape(name.length>24?name.slice(0,24)+'…':name)}</div>
         <div class="bt-strat-bar-wrap"><div class="bt-strat-bar" style="width:${wr}%;background:${wc}"></div></div>
         <div class="bt-strat-wr" style="color:${wc}">${wr}%</div>
-        <div style="font-size:14px;color:${rc};min-width:32px;text-align:right;font-family:var(--font-mono)">${s.total_r>=0?'+':''}${s.total_r}R</div>
+        <div style="font-size:var(--fs-14);color:${rc};min-width:32px;text-align:right;font-family:var(--font-mono)">${s.total_r>=0?'+':''}${s.total_r}R</div>
         <div class="bt-verdict" style="color:${vc};border-color:${vc}">${verdict}</div>
       </div>`;
     }).join('') + '</div>';
@@ -2154,10 +2154,10 @@ function btRenderRegime(data,recommendations){
   return btRenderRegimeInto(data,recommendations,{
     container:'bt-regime-list',pill:'bt-pill',card:'bt-regime-card',
     tf:'bt-regime-tf',name:'bt-regime-name',desc:'bt-regime-desc',
-    metricsOpen:'<div style="font-size:14px;color:var(--muted2)">',
-    bestLabel:'<div style="font-size:14px">Best strategies (recorded)</div>',
-    avoidLabel:'<div style="font-size:14px">Avoid (recorded regime)</div>',
-    empty:'<div style="font-size:14px;color:var(--muted)">No recorded regime data.</div>'});
+    metricsOpen:'<div style="font-size:var(--fs-14);color:var(--muted2)">',
+    bestLabel:'<div style="font-size:var(--fs-14)">Best strategies (recorded)</div>',
+    avoidLabel:'<div style="font-size:var(--fs-14)">Avoid (recorded regime)</div>',
+    empty:'<div style="font-size:var(--fs-14);color:var(--muted)">No recorded regime data.</div>'});
 }
 
 // Auto-load results if already available (from a previous run)
