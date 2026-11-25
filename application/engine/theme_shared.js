@@ -7,7 +7,16 @@
 function readPalette(){
   const s=getComputedStyle(document.documentElement);
   const g=function(k){return s.getPropertyValue(k).trim();};
-  return{green:g('--green'),red:g('--red'),amber:g('--amber'),blue:g('--blue'),cyan:g('--cyan'),bitcoin:g('--Bitcoin'),muted:g('--muted2')};
+  return{green:g('--green'),red:g('--red'),amber:g('--amber'),blue:g('--blue'),cyan:g('--cyan'),bitcoin:g('--Bitcoin'),muted:g('--muted2'),bg0:g('--bg0'),purple:g('--purple'),onAccent:g('--on-accent'),grid:g('--chart-line'),chipHtf:g('--chip-htf'),chartUp:g('--chart-up'),chartDown:g('--chart-down'),candleDown:g('--candle-down')};
+}
+/* rgba() form of a #rrggbb palette colour (Round 83): canvas code that
+   needs an alpha variant of a token colour derives it from the palette
+   instead of carrying a frozen rgba literal. */
+function paletteRgba(hex,alpha){
+  const m=/^#([0-9a-fA-F]{6})$/.exec(String(hex||'').trim());
+  if(!m)return hex;
+  const n=parseInt(m[1],16);
+  return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+alpha+')';
 }
 function themeChartDefaults(){
   if(window.Chart){const s=getComputedStyle(document.documentElement);Chart.defaults.color=s.getPropertyValue('--muted').trim();Chart.defaults.borderColor=s.getPropertyValue('--bdr').trim();}

@@ -226,6 +226,17 @@ body:has(#progress-wrap.active) #idle-msg{display:none}
   --green:#88ddba; --green2:#72d4ad; --red:#ff939c; --red2:#ff647c;
   --Bitcoin:#ffca79; --amber:#ffca79; --blue:#8ac0ff; --cyan:#8ac0ff;
   --purple:#a78bfa; --violet:#a78bfa; --orange:#ffb58a;
+  /* category + canvas identity colours (Round 83): dashboard pattern
+     chips and the hand-rolled canvas chart read these via classes /
+     readPalette() instead of inline literals. Identity colours are the
+     same in both themes; --chart-grid is theme-split. */
+  --chip-kz:#ff9d4d; --chip-kz-bg:rgba(255,157,77,.08);
+  --chip-fib:#c8f078; --chip-fib-bg:rgba(200,240,120,.07);
+  --chip-htf:#f0b429; --chip-htf-bg:rgba(240,180,41,.08);
+  --chip-htf-line:rgba(240,180,41,.2);
+  --chip-prob:#ff6b9d; --chip-prob-bg:rgba(255,107,157,.07);
+  --chart-up:#00e096; --chart-down:#ff3355; --candle-down:#e88ca0;
+  --chart-line:#1c2a42; --glass:rgba(255,255,255,.04);
   /* text on accent fills (Round 79): dark on the bright dark-theme
      accents; flips to white where the light theme darkens them */
   --on-accent:#10151d;
@@ -281,6 +292,13 @@ body:has(#progress-wrap.active) #idle-msg{display:none}
   --green:#096647; --green2:#096647; --red:#b52c45; --red2:#b52c45;
   --Bitcoin:#85530c; --amber:#85530c; --blue:#1767a6; --cyan:#1767a6;
   --purple:#7146a7; --violet:#7146a7; --orange:#9c4a08;
+  --chip-kz:#ff9d4d; --chip-kz-bg:rgba(255,157,77,.08);
+  --chip-fib:#c8f078; --chip-fib-bg:rgba(200,240,120,.07);
+  --chip-htf:#f0b429; --chip-htf-bg:rgba(240,180,41,.08);
+  --chip-htf-line:rgba(240,180,41,.2);
+  --chip-prob:#ff6b9d; --chip-prob-bg:rgba(255,107,157,.07);
+  --chart-up:#00e096; --chart-down:#ff3355; --candle-down:#e88ca0;
+  --chart-line:#c3cedd; --glass:rgba(23,34,52,.04);
   --on-accent:#ffffff;
   --g3:#dcefe6; --r3:#f7e3e7; --gd3:#f3ead3;
   --b2:rgba(23,103,166,.12); --p2:rgba(113,70,167,.12); --c2:rgba(23,103,166,.12);

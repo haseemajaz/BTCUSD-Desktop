@@ -71,7 +71,7 @@
 #pbar{display:flex;gap:4px;padding:5px 12px;background:var(--bg1);border-top:1px solid var(--bdr);align-items:center;overflow-x:auto;flex-shrink:0}
 .pp{padding:2px 8px;border-radius:10px;font-size:var(--fs-14);font-weight:600;border:1px solid;white-space:nowrap}
 .pp.s1{color:var(--blue);border-color:var(--blue);background:var(--b2)}.pp.s2{color:var(--orange);border-color:var(--orange);background:rgba(255,120,48,.08)}.pp.s3{color:var(--purple);border-color:var(--purple);background:var(--p2)}.pp.s4{color:var(--cyan);border-color:var(--cyan);background:var(--c2)}
-.pp.ch{color:var(--Bitcoin);border-color:var(--Bitcoin);background:var(--gd3)}.pp.ca{color:var(--blue);border-color:var(--blue);background:var(--b2)}.pp.sr{color:var(--purple);border-color:var(--purple);background:var(--p2)}.pp.sm{color:var(--cyan);border-color:var(--cyan);background:var(--c2)}.pp.in{color:var(--green);border-color:var(--green);background:rgba(144,212,168,.07)}.pp.bw{color:var(--orange);border-color:var(--orange);background:rgba(255,120,48,.07)}.pp.vo{color:var(--green);border-color:var(--green);background:var(--g3)}.pp.se{color:var(--amber);border-color:var(--amber);background:rgba(255,200,64,.07)}
+.pp.ch{color:var(--Bitcoin);border-color:var(--Bitcoin);background:var(--gd3)}.pp.ca{color:var(--blue);border-color:var(--blue);background:var(--b2)}.pp.sr{color:var(--purple);border-color:var(--purple);background:var(--p2)}.pp.sm{color:var(--cyan);border-color:var(--cyan);background:var(--c2)}.pp.in{color:var(--green);border-color:var(--green);background:rgba(144,212,168,.07)}.pp.bw{color:var(--orange);border-color:var(--orange);background:rgba(255,120,48,.07)}.pp.vo{color:var(--green);border-color:var(--green);background:var(--g3)}.pp.se{color:var(--amber);border-color:var(--amber);background:rgba(255,200,64,.07)}.pp.kz{color:var(--chip-kz);border-color:var(--chip-kz);background:var(--chip-kz-bg)}.pp.fb{color:var(--chip-fib);border-color:var(--chip-fib);background:var(--chip-fib-bg)}.pp.hf{color:var(--chip-htf);border-color:var(--chip-htf);background:var(--chip-htf-bg)}.pp.pb{color:var(--chip-prob);border-color:var(--chip-prob);background:var(--chip-prob-bg)}
 #ptot{margin-left:auto;font-size:var(--fs-14);color:var(--muted);white-space:nowrap;flex-shrink:0}
 
 /* ── RIGHT PANEL ─────────────────────────────────────────── */
@@ -489,6 +489,17 @@ body{overflow:visible!important;width:100%;max-width:100%}.side{position:static!
   --green:#88ddba; --green2:#72d4ad; --red:#ff939c; --red2:#ff647c;
   --Bitcoin:#ffca79; --amber:#ffca79; --blue:#8ac0ff; --cyan:#8ac0ff;
   --purple:#a78bfa; --violet:#a78bfa; --orange:#ffb58a;
+  /* category + canvas identity colours (Round 83): dashboard pattern
+     chips and the hand-rolled canvas chart read these via classes /
+     readPalette() instead of inline literals. Identity colours are the
+     same in both themes; --chart-grid is theme-split. */
+  --chip-kz:#ff9d4d; --chip-kz-bg:rgba(255,157,77,.08);
+  --chip-fib:#c8f078; --chip-fib-bg:rgba(200,240,120,.07);
+  --chip-htf:#f0b429; --chip-htf-bg:rgba(240,180,41,.08);
+  --chip-htf-line:rgba(240,180,41,.2);
+  --chip-prob:#ff6b9d; --chip-prob-bg:rgba(255,107,157,.07);
+  --chart-up:#00e096; --chart-down:#ff3355; --candle-down:#e88ca0;
+  --chart-line:#1c2a42; --glass:rgba(255,255,255,.04);
   /* text on accent fills (Round 79): dark on the bright dark-theme
      accents; flips to white where the light theme darkens them */
   --on-accent:#10151d;
@@ -544,6 +555,13 @@ body{overflow:visible!important;width:100%;max-width:100%}.side{position:static!
   --green:#096647; --green2:#096647; --red:#b52c45; --red2:#b52c45;
   --Bitcoin:#85530c; --amber:#85530c; --blue:#1767a6; --cyan:#1767a6;
   --purple:#7146a7; --violet:#7146a7; --orange:#9c4a08;
+  --chip-kz:#ff9d4d; --chip-kz-bg:rgba(255,157,77,.08);
+  --chip-fib:#c8f078; --chip-fib-bg:rgba(200,240,120,.07);
+  --chip-htf:#f0b429; --chip-htf-bg:rgba(240,180,41,.08);
+  --chip-htf-line:rgba(240,180,41,.2);
+  --chip-prob:#ff6b9d; --chip-prob-bg:rgba(255,107,157,.07);
+  --chart-up:#00e096; --chart-down:#ff3355; --candle-down:#e88ca0;
+  --chart-line:#c3cedd; --glass:rgba(23,34,52,.04);
   --on-accent:#ffffff;
   --g3:#dcefe6; --r3:#f7e3e7; --gd3:#f3ead3;
   --b2:rgba(23,103,166,.12); --p2:rgba(113,70,167,.12); --c2:rgba(23,103,166,.12);
@@ -641,7 +659,7 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
       </div>
       <div class="cw2"><div class="crow"><span>Ranking score · not probability</span><span id="cnfp" style="color:var(--green)">0</span></div><div class="ctrack"><div class="cfill" id="cnfb" style="width:0%;background:var(--green)"></div></div></div>
       <div id="bnotes"></div>
-      <div id="bcontext" style="display:none;font-size:var(--fs-14);color:#aaa;margin-top:4px;padding:4px 6px;background:rgba(255,255,255,0.04);border-radius:4px;line-height:1.5;max-height:52px;overflow:hidden"></div>
+      <div id="bcontext" style="display:none;font-size:var(--fs-14);color:var(--muted);margin-top:4px;padding:4px 6px;background:var(--glass);border-radius:4px;line-height:1.5;max-height:52px;overflow:hidden"></div>
     </div>
     <div id="tftabs">
       <div class="tftab active" onclick="sL('ALL',this)">ALL<span class="tc" id="cA">0</span></div>
@@ -702,10 +720,10 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
       <div class="pp bw">BW <span id="p-bw">0</span></div>
       <div class="pp vo">VOL <span id="p-vo">0</span></div>
       <div class="pp se">SESSION <span id="p-se">0</span></div>
-      <div class="pp" style="color:#ff9d4d;border-color:#ff9d4d;background:rgba(255,157,77,.08)">KZ <span id="p-kz">0</span></div>
-      <div class="pp" style="color:#c8f078;border-color:#c8f078;background:rgba(200,240,120,.07)">FIB <span id="p-fib">0</span></div>
-      <div class="pp" style="color:#f0b429;border-color:#f0b429;background:rgba(240,180,41,.08)">HTF <span id="p-htf">0</span></div>
-      <div class="pp" style="color:#ff6b9d;border-color:#ff6b9d;background:rgba(255,107,157,.07)">PROB <span id="p-prob">0</span></div>
+      <div class="pp kz">KZ <span id="p-kz">0</span></div>
+      <div class="pp fb">FIB <span id="p-fib">0</span></div>
+      <div class="pp hf">HTF <span id="p-htf">0</span></div>
+      <div class="pp pb">PROB <span id="p-prob">0</span></div>
       <div id="ptot">Total: 0</div>
     </div>
   </div>
@@ -845,7 +863,7 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
           <!-- Regime -->
           <div style="font-size:var(--fs-14);letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:8px 0 6px">Recorded Market Regime</div>
           <div id="bt-regime-list"></div>
-          <div style="margin-top:10px;padding:8px;background:var(--gd3);border:1px solid rgba(240,180,41,.2);border-radius:4px;font-size:var(--fs-14);color:var(--muted2);line-height:1.5">
+          <div style="margin-top:10px;padding:8px;background:var(--gd3);border:1px solid var(--chip-htf-line);border-radius:4px;font-size:var(--fs-14);color:var(--muted2);line-height:1.5">
             <span style="color:var(--Bitcoin)">⚠ Reminder:</span> Stored modeled outcomes are not broker fills or a newly run backtest; past patterns do not guarantee future results.
           </div>
           <div id="bt-generated" style="font-size:var(--fs-14);color:var(--muted);margin-top:6px;text-align:right"></div>
@@ -1443,7 +1461,7 @@ function draw(){
   if(!G.candles||!G.candles.length){ctx.clearRect(0,0,canvas.width,canvas.height);const empty=document.getElementById("chart-empty");if(empty)empty.style.display="flex";return;}
   const empty=document.getElementById("chart-empty");if(empty)empty.style.display="none";
   const data=G.candles,n=data.length,W=canvas.clientWidth,H=canvas.clientHeight;
-  ctx.fillStyle="#04060e";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=PALETTE.bg0;ctx.fillRect(0,0,W,H);
   const plotH=H-PAD.top-PAD.bottom-(G.showVol?VOL_H+VOL_GAP:0);
   const volY=PAD.top+plotH+VOL_GAP;
   const opens=data.map(c=>c.o),closes=data.map(c=>c.c),highs=data.map(c=>c.h),lows=data.map(c=>c.l),vols=data.map(c=>c.v||0);
@@ -1455,14 +1473,14 @@ function draw(){
   const yOf=p=>PAD.top+(1-(p-pMin)/(pMax-pMin))*plotH;
   const yVol=v=>{const mx=Math.max(...vols)||1;return volY+VOL_H-v/mx*VOL_H*0.88;};
   const cW=Math.max(0.8,plotW/n*0.72);
-  ctx.strokeStyle="rgba(28,42,66,.8)";ctx.lineWidth=0.5;
-  for(let i=0;i<=5;i++){const y=PAD.top+i*(plotH/5);ctx.beginPath();ctx.moveTo(PAD.left,y);ctx.lineTo(W-PAD.right,y);ctx.stroke();const p=pMax-i*(pMax-pMin)/5;ctx.fillStyle="#9aa9bc";ctx.font="11px 'Cascadia Mono',Consolas,monospace";ctx.textAlign="left";ctx.fillText("$"+p.toFixed(0),W-PAD.right+3,y+3);}
-  if(G.showVol){ctx.fillStyle="rgba(28,42,66,.3)";ctx.fillRect(PAD.left,volY,plotW,VOL_H);for(let i=0;i<n;i++){const x=xOf(i),yv=yVol(vols[i]),bw=Math.max(0.8,cW*0.8);ctx.fillStyle=closes[i]>=opens[i]?"rgba(0,224,150,.2)":"rgba(255,51,85,.2)";ctx.fillRect(x-bw/2,yv,bw,volY+VOL_H-yv);}const vma=emaC(vols,20);ctx.strokeStyle="rgba(240,180,41,.45)";ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<n;i++){const x=xOf(i),y=yVol(vma[i]);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();ctx.strokeStyle="rgba(28,42,66,.6)";ctx.lineWidth=0.5;ctx.beginPath();ctx.moveTo(PAD.left,volY);ctx.lineTo(W-PAD.right,volY);ctx.stroke();}
-  if(G.showEMA){const e21=emaC(closes,21),e50=emaC(closes,50),e100=emaC(closes,100);[[e21,"#a78bfa","21"],[e50,"#8ac0ff","50"],[e100,"#ffca79","100"]].forEach(([e,col,lbl])=>{ctx.strokeStyle=col;ctx.lineWidth=1.1;ctx.beginPath();for(let i=8;i<n;i++){const x=xOf(i),y=yOf(e[i]);i===8?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();const ly=yOf(e[n-1]);if(ly>PAD.top+2&&ly<PAD.top+plotH-2){ctx.fillStyle=col;ctx.font="11px 'Cascadia Mono',Consolas,monospace";ctx.textAlign="left";ctx.fillText("E"+lbl,W-PAD.right+3,ly+3);}});document.getElementById("cst").textContent=G.cTF+" · "+n+" bars · $"+closes[n-1].toFixed(2)+" · E21:"+emaC(closes,21)[n-1].toFixed(0)+" E50:"+emaC(closes,50)[n-1].toFixed(0)+" E100:"+emaC(closes,100)[n-1].toFixed(0)+(PublicationGuard.state(G.rawState)?"":" · CACHED / view only");}else{document.getElementById("cst").textContent=G.cTF+" · "+n+" bars · $"+closes[n-1].toFixed(2)+(PublicationGuard.state(G.rawState)?"":" · CACHED / view only");}
+  ctx.strokeStyle=paletteRgba(PALETTE.grid,.8);ctx.lineWidth=0.5;
+  for(let i=0;i<=5;i++){const y=PAD.top+i*(plotH/5);ctx.beginPath();ctx.moveTo(PAD.left,y);ctx.lineTo(W-PAD.right,y);ctx.stroke();const p=pMax-i*(pMax-pMin)/5;ctx.fillStyle=PALETTE.muted;ctx.font="11px 'Cascadia Mono',Consolas,monospace";ctx.textAlign="left";ctx.fillText("$"+p.toFixed(0),W-PAD.right+3,y+3);}
+  if(G.showVol){ctx.fillStyle=paletteRgba(PALETTE.grid,.3);ctx.fillRect(PAD.left,volY,plotW,VOL_H);for(let i=0;i<n;i++){const x=xOf(i),yv=yVol(vols[i]),bw=Math.max(0.8,cW*0.8);ctx.fillStyle=closes[i]>=opens[i]?paletteRgba(PALETTE.chartUp,.2):paletteRgba(PALETTE.chartDown,.2);ctx.fillRect(x-bw/2,yv,bw,volY+VOL_H-yv);}const vma=emaC(vols,20);ctx.strokeStyle=paletteRgba(PALETTE.chipHtf,.45);ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<n;i++){const x=xOf(i),y=yVol(vma[i]);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();ctx.strokeStyle=paletteRgba(PALETTE.grid,.6);ctx.lineWidth=0.5;ctx.beginPath();ctx.moveTo(PAD.left,volY);ctx.lineTo(W-PAD.right,volY);ctx.stroke();}
+  if(G.showEMA){const e21=emaC(closes,21),e50=emaC(closes,50),e100=emaC(closes,100);[[e21,PALETTE.purple,"21"],[e50,PALETTE.blue,"50"],[e100,PALETTE.amber,"100"]].forEach(([e,col,lbl])=>{ctx.strokeStyle=col;ctx.lineWidth=1.1;ctx.beginPath();for(let i=8;i<n;i++){const x=xOf(i),y=yOf(e[i]);i===8?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();const ly=yOf(e[n-1]);if(ly>PAD.top+2&&ly<PAD.top+plotH-2){ctx.fillStyle=col;ctx.font="11px 'Cascadia Mono',Consolas,monospace";ctx.textAlign="left";ctx.fillText("E"+lbl,W-PAD.right+3,ly+3);}});document.getElementById("cst").textContent=G.cTF+" · "+n+" bars · $"+closes[n-1].toFixed(2)+" · E21:"+emaC(closes,21)[n-1].toFixed(0)+" E50:"+emaC(closes,50)[n-1].toFixed(0)+" E100:"+emaC(closes,100)[n-1].toFixed(0)+(PublicationGuard.state(G.rawState)?"":" · CACHED / view only");}else{document.getElementById("cst").textContent=G.cTF+" · "+n+" bars · $"+closes[n-1].toFixed(2)+(PublicationGuard.state(G.rawState)?"":" · CACHED / view only");}
   if(G.showLvl&&G.sel){const dL=(price,col)=>{if(!price)return;const p=parseFloat(price),y=yOf(p);if(y<PAD.top||y>PAD.top+plotH)return;ctx.strokeStyle=col;ctx.lineWidth=1;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(PAD.left,y);ctx.lineTo(W-PAD.right,y);ctx.stroke();ctx.setLineDash([]);};dL(G.sel.entry,PALETTE.bitcoin);dL(G.sel.tp,PALETTE.green);dL(G.sel.sl,PALETTE.red);}
-  for(let i=0;i<n;i++){const x=xOf(i),o=yOf(opens[i]),cl=yOf(closes[i]),h=yOf(highs[i]),l=yOf(lows[i]),bull=closes[i]>=opens[i],col=bull?PALETTE.green:PALETTE.red;ctx.strokeStyle=col;ctx.lineWidth=0.8;ctx.beginPath();ctx.moveTo(x,h);ctx.lineTo(x,l);ctx.stroke();const bTop=Math.min(o,cl),bH=Math.max(Math.abs(cl-o),1);ctx.fillStyle=bull?"rgba(136,221,186,.72)":"rgba(232,140,160,.72)";ctx.strokeStyle=col;ctx.lineWidth=0.6;ctx.fillRect(x-cW/2,bTop,cW,bH);ctx.strokeRect(x-cW/2,bTop,cW,bH);}
-  ctx.fillStyle="#9aa9bc";ctx.font="11px 'Cascadia Mono',Consolas,monospace";ctx.textAlign="center";const step=Math.max(1,Math.floor(n/8));for(let i=step;i<n;i+=step){const x=xOf(i),t=data[i].t?data[i].t.slice(11,16):"";ctx.fillText(t,x,PAD.top+plotH+10);}
-  const lastY=yOf(closes[n-1]);ctx.strokeStyle="rgba(255,202,121,.4)";ctx.lineWidth=0.7;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(PAD.left,lastY);ctx.lineTo(W-PAD.right,lastY);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="rgba(255,202,121,.9)";ctx.fillRect(W-PAD.right,lastY-7,PAD.right,14);ctx.fillStyle="#000";ctx.font="bold 11px 'Cascadia Mono',Consolas,monospace";ctx.textAlign="center";ctx.fillText("$"+closes[n-1].toFixed(1),W-PAD.right+PAD.right/2,lastY+3);
+  for(let i=0;i<n;i++){const x=xOf(i),o=yOf(opens[i]),cl=yOf(closes[i]),h=yOf(highs[i]),l=yOf(lows[i]),bull=closes[i]>=opens[i],col=bull?PALETTE.green:PALETTE.red;ctx.strokeStyle=col;ctx.lineWidth=0.8;ctx.beginPath();ctx.moveTo(x,h);ctx.lineTo(x,l);ctx.stroke();const bTop=Math.min(o,cl),bH=Math.max(Math.abs(cl-o),1);ctx.fillStyle=bull?paletteRgba(PALETTE.green,.72):paletteRgba(PALETTE.candleDown,.72);ctx.strokeStyle=col;ctx.lineWidth=0.6;ctx.fillRect(x-cW/2,bTop,cW,bH);ctx.strokeRect(x-cW/2,bTop,cW,bH);}
+  ctx.fillStyle=PALETTE.muted;ctx.font="11px 'Cascadia Mono',Consolas,monospace";ctx.textAlign="center";const step=Math.max(1,Math.floor(n/8));for(let i=step;i<n;i+=step){const x=xOf(i),t=data[i].t?data[i].t.slice(11,16):"";ctx.fillText(t,x,PAD.top+plotH+10);}
+  const lastY=yOf(closes[n-1]);ctx.strokeStyle=paletteRgba(PALETTE.bitcoin,.4);ctx.lineWidth=0.7;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(PAD.left,lastY);ctx.lineTo(W-PAD.right,lastY);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=paletteRgba(PALETTE.bitcoin,.9);ctx.fillRect(W-PAD.right,lastY-7,PAD.right,14);ctx.fillStyle=PALETTE.onAccent;ctx.font="bold 11px 'Cascadia Mono',Consolas,monospace";ctx.textAlign="center";ctx.fillText("$"+closes[n-1].toFixed(1),W-PAD.right+PAD.right/2,lastY+3);
 }
 
 // ── Render top bar ────────────────────────────────────────────
