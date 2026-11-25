@@ -11,6 +11,14 @@ from unittest.mock import patch
 from audit_log import AuditLogger
 from risk_manager import RiskConfig, RiskManager
 
+# Round 82 hardening: results are collected AFTER join_workers has
+# confirmed every worker exited 0, so this budget only waits for
+# the spawn queue's feeder delivery, never for work. Under heavy
+# machine contention that flush lagged past the old 5s and failed
+# green workers (R81 pre-aged run); 20s matches the join budget.
+# No assertion depends on this value.
+RESULT_TIMEOUT = 20
+
 
 class SlowAuditLogger(AuditLogger):
     def _read_last_hash(self):
@@ -82,7 +90,7 @@ class ProcessLockTests(unittest.TestCase):
             for worker in workers:
                 worker.start()
             self.join_workers(workers)
-            results = [queue.get(timeout=5) for _ in workers]
+            results = [queue.get(timeout=RESULT_TIMEOUT) for _ in workers]
             queue.close()
             self.assertEqual(json.loads(path.read_text())['day_start_equity'], 10000)
             self.assertFalse(next(approved for equity, approved, _, _ in results if equity == 8000))
@@ -98,7 +106,7 @@ class ProcessLockTests(unittest.TestCase):
             for worker in workers:
                 worker.start()
             self.join_workers(workers)
-            results = [queue.get(timeout=5) for _ in workers]
+            results = [queue.get(timeout=RESULT_TIMEOUT) for _ in workers]
             queue.close()
             anchor = json.loads(path.read_text())['day_start_equity']
             for equity, approved, reason, observed_anchor in results:
