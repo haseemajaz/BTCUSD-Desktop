@@ -205,6 +205,9 @@ def check_readme_round(label: str) -> None:
 def check_ruff() -> None:
     """Run the E9,F gate where releases are actually cut (Round 77).
 
+    Round 83: the gate also covers scripts/ — the repo's own tooling
+    carried two live F401s outside the old application/-only scope.
+
     CI has the same step but has never run; Round 76 shipped an F821
     (server.py DB-guard logger) that only CI would have caught. If ruff
     is not installed the build warns loudly instead of passing silently.
@@ -224,8 +227,9 @@ def check_ruff() -> None:
     if cmd is None:
         print("WARNING: ruff not found — the E9,F gate did NOT run for this build.")
         return
-    result = subprocess.run(cmd + ["check", "--select", "E9,F", "application/"],
-                            cwd=ROOT, capture_output=True, text=True)
+    result = subprocess.run(
+        cmd + ["check", "--select", "E9,F", "application/", "scripts/"],
+        cwd=ROOT, capture_output=True, text=True)
     if result.returncode != 0:
         raise SystemExit(f"ruff E9,F gate failed:\n{result.stdout}{result.stderr}")
 

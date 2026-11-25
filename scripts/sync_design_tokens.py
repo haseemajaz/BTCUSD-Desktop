@@ -16,7 +16,6 @@ Idempotent: re-running replaces the marked block.
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
