@@ -16,6 +16,9 @@ loop and CLI (scanner.py 64% -> 88% full-suite), so its floor
 rises to 70. Round 81 Bundle 3 covered the backtest core
 (backtest.py 74% -> 96% full-suite via the detector-seam
 tranche), so it joins the floors at 85.
+Round 82 Bundle 1 covered the playbook detectors with
+structured price paths (patterns.py 72% -> 93% full-suite), so
+its floor rises to 70.
 """
 from __future__ import annotations
 
@@ -24,7 +27,7 @@ import sys
 from pathlib import Path
 
 FLOORS = {
-    "patterns.py": 60.0,
+    "patterns.py": 70.0,
     "scanner.py": 70.0,
     "mtf_engine.py": 90.0,
     "playbook_strategies.py": 90.0,
