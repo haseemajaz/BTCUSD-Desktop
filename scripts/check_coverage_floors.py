@@ -33,7 +33,9 @@ FLOORS = {
     "scanner.py": 70.0,
     "mtf_engine.py": 90.0,
     "playbook_strategies.py": 90.0,
-    "server.py": 80.0,
+    "server.py": 85.0,  # Round 83: raised from 80 after the confluence-
+                        # helper + route-arm tranche (85.3% at the R82
+                        # baseline with those arms unhit).
     "backtest.py": 85.0,
     "alerts.py": 70.0,
     "asian_studies.py": 70.0,
