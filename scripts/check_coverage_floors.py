@@ -37,6 +37,10 @@ FLOORS = {
     "backtest.py": 85.0,
     "alerts.py": 70.0,
     "asian_studies.py": 70.0,
+    # Round 83: trade_radar.py (69.6% at the Round 82 baseline, the last
+    # sub-80 engine module) joins at 70 after its scan-branch tranche
+    # (98% with the radar test files alone).
+    "trade_radar.py": 70.0,
 }
 
 
