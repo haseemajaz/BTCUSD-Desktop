@@ -18,7 +18,9 @@ rises to 70. Round 81 Bundle 3 covered the backtest core
 tranche), so it joins the floors at 85.
 Round 82 Bundle 1 covered the playbook detectors with
 structured price paths (patterns.py 72% -> 93% full-suite), so
-its floor rises to 70.
+its floor rises to 70. Round 82 Bundle 2 closed the sub-80
+club: alerts.py (76%) and asian_studies.py (73%) join the
+floors at 70.
 """
 from __future__ import annotations
 
@@ -33,6 +35,8 @@ FLOORS = {
     "playbook_strategies.py": 90.0,
     "server.py": 80.0,
     "backtest.py": 85.0,
+    "alerts.py": 70.0,
+    "asian_studies.py": 70.0,
 }
 
 

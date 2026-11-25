@@ -42,7 +42,10 @@ class FloorsScriptTests(unittest.TestCase):
                         # Round 81: backtest.py joined FLOORS; a missing
                         # entry is itself a violation, so the fixture
                         # supplies it at a passing value.
-                        "backtest.py": 96.0})
+                        "backtest.py": 96.0,
+                        # Round 82: alerts.py and asian_studies.py
+                        # joined FLOORS the same way.
+                        "alerts.py": 90.0, "asian_studies.py": 90.0})
         bad = mod.violations(data)
         self.assertEqual(len(bad), 1)
         self.assertIn("patterns.py", bad[0])
