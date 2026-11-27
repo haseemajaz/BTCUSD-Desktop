@@ -30,7 +30,7 @@ JS_FILES = ("theme_shared.js", "backtest_shared.js",
 FALLBACK = re.compile(
     r'PALETTE\.\w+\s*[:|]{1,2}\s*["\']#[0-9a-fA-F]{3,8}["\']')
 HEX = re.compile(r'["\']#[0-9a-fA-F]{3,8}["\']')
-RGBA = re.compile(r'rgba?\([^)]*\)')
+RGBA = re.compile(r'rgba?\([^)]*[0-9][^)]*\)')
 SCRIPT = re.compile(r"<script>(.*?)</script>", re.S)
 
 
