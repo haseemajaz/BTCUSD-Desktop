@@ -163,10 +163,14 @@ class BuilderGateTests(unittest.TestCase):
 
 class DashboardFixTests(unittest.TestCase):
     def test_chart_defaults_use_token_values(self):
+        # Round 84: the per-render hard-coded defaults (dark values
+        # stomping the theme in light mode) were replaced by the
+        # shared themeChartDefaults() token read.
         text = (ENGINE / "dashboard.html").read_text(encoding="utf-8")
         self.assertNotIn("Chart.defaults.color = '#3d5070'", text)
         self.assertNotIn("Chart.defaults.borderColor = '#1c2a42'", text)
-        self.assertIn("Chart.defaults.color = '#b3c2d2'", text)
+        self.assertNotIn("Chart.defaults.color = '#b3c2d2'", text)
+        self.assertIn("themeChartDefaults();", text)
 
     def test_dead_functions_removed(self):
         text = (ENGINE / "dashboard.html").read_text(encoding="utf-8")

@@ -22,7 +22,6 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-import analysis_export
 from analysis_export import (
     _candles, _signal_rows, build_export_snapshot, desktop_directory,
     export_latest_to_desktop, validate_export_snapshot)

@@ -65,7 +65,7 @@ class BootstrapFrontendTests(unittest.TestCase):
             if not re.search(r'^function '+f+r'\(',text,re.M):continue
             functions.append(extract_function(text,f))
         fixture={'sample_curves':[[100,100],[100,101],[100,1000]],'p5':100,'p50':101,'p95':1000,'prob_profit':50,'prob_ruin':25,'n_simulations':3,'historical_trades':3,'block_size':1}
-        setup='''let rendered;let btMcChart=null,mcChart=null;const elements={};const document={getElementById(id){return elements[id]||(elements[id]={innerHTML:'',style:{},getContext(){return {}}});}};class Chart{constructor(ctx,cfg){rendered=cfg;}destroy(){}};const window={Chart};'''
+        setup='''let rendered;let btMcChart=null,mcChart=null;const elements={};const document={getElementById(id){return elements[id]||(elements[id]={innerHTML:'',style:{},getContext(){return {}}});}};class Chart{constructor(ctx,cfg){rendered=cfg;}destroy(){}};const window={Chart};const PALETTE={blue:'#8ac0ff',bitcoin:'#f0b429',grid:'#1c2a42',green:'#88ddba',muted:'#7893ad',candleDown:'#e88ca0'};const paletteRgba=(hex,a)=>{const n=parseInt(String(hex).slice(1),16);return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')'};const themeChartDefaults=()=>{};'''
         script=setup+'\n'+'\n'.join(functions)+'\nconst mc='+json.dumps(fixture)+';\n'+body.replace('RENDER',name)
         result=run_node(script,timeout=30)
         self.assertEqual(result.returncode,0,result.stderr)

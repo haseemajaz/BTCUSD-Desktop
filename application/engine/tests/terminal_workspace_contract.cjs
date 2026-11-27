@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('node:assert/strict');
 const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'market_terminal.html'),'utf8');
 function source(name){const from=html.indexOf('function '+name+'(');assert(from>=0);const to=html.indexOf('\nfunction ',from+1);return html.slice(from,to<0?undefined:to)}
-const sandbox={Date,Number,Array,Object,JSON,C:{all:[],drawings:[],pending:null}};vm.createContext(sandbox);vm.runInContext(source('normalizeDrawing'),sandbox);const normalize=sandbox.normalizeDrawing;let checks=0;
+const sandbox={Date,Number,Array,Object,JSON,C:{all:[],drawings:[],pending:null}};vm.createContext(sandbox);const colorConsts=html.match(/const DRAW_COLOR='#[0-9a-f]+',FIB_COLOR='#[0-9a-f]+';/);assert(colorConsts,'stored-data colour constants present');vm.runInContext(colorConsts[0],sandbox);vm.runInContext(source('normalizeDrawing'),sandbox);const normalize=sandbox.normalizeDrawing;let checks=0;
 function eq(actual,expected){assert.deepEqual(JSON.parse(JSON.stringify(actual)),expected);checks++}
 function yes(v){assert(v);checks++}
 for(const v of [null,[],1,'bad',true,{}, {type:'unknown'}])eq(normalize(v),null);
