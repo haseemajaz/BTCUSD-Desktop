@@ -15,8 +15,11 @@ converted views plus the shared JS files and trade_setup:
   (typeof PALETTE!=="undefined" ? PALETTE.x : "#darkvalue"), whose
   literal only renders when theme_shared.js itself failed to load.
 
-market_terminal.html is Bundle 5's scope and joins this guard when
-its palette is single-sourced.
+market_terminal.html joined in Bundle 5: its only remaining hexes
+are the stored-data colour keys (THEME_COLOR_TOKENS keys and the
+DRAW_COLOR/FIB_COLOR definitions — drawings persist the dark hex and
+themeColor() translates via the --chart-* tokens), which this guard
+strips before scanning.
 """
 import re
 import unittest
@@ -24,7 +27,10 @@ from pathlib import Path
 
 ENGINE = Path(__file__).resolve().parent.parent
 HTML_VIEWS = ("dashboard.html", "backtest.html", "radar.html",
-              "workspace.html")
+              "workspace.html", "market_terminal.html")
+DATA_KEYS = re.compile(
+    r"const THEME_COLOR_TOKENS=\{[^}]*\};"
+    r"|const DRAW_COLOR='#[0-9a-fA-F]+',FIB_COLOR='#[0-9a-fA-F]+';")
 JS_FILES = ("theme_shared.js", "backtest_shared.js",
             "publication_guard.js")
 FALLBACK = re.compile(
@@ -44,6 +50,8 @@ class JsColourLiteralTests(unittest.TestCase):
         for name in HTML_VIEWS:
             scripts = "\n".join(
                 SCRIPT.findall((ENGINE / name).read_text()))
+            if name == "market_terminal.html":
+                scripts = DATA_KEYS.sub("", scripts)
             self.assertEqual(violations(scripts), [], name)
 
     def test_shared_js_files_have_no_colour_literals(self):
