@@ -494,7 +494,7 @@ body{overflow:visible!important;width:100%;max-width:100%}.side{position:static!
   --chart-line:#1c2a42; --glass:rgba(255,255,255,.04);
   /* text on accent fills (Round 79): dark on the bright dark-theme
      accents; flips to white where the light theme darkens them */
-  --on-accent:#10151d;
+  --on-accent:#10151d; --on-red:#ffffff;
   /* tints */
   --g3:#18332d; --r3:#34212a; --gd3:#30291d;
   --b2:rgba(138,192,255,.12); --p2:rgba(167,139,250,.12); --c2:rgba(138,192,255,.12);
@@ -554,7 +554,7 @@ body{overflow:visible!important;width:100%;max-width:100%}.side{position:static!
   --chip-prob:#ff6b9d; --chip-prob-bg:rgba(255,107,157,.07);
   --chart-up:#00e096; --chart-down:#ff3355; --candle-down:#e88ca0;
   --chart-line:#c3cedd; --glass:rgba(23,34,52,.04);
-  --on-accent:#ffffff;
+  --on-accent:#ffffff; --on-red:#ffffff;
   --g3:#dcefe6; --r3:#f7e3e7; --gd3:#f3ead3;
   --b2:rgba(23,103,166,.12); --p2:rgba(113,70,167,.12); --c2:rgba(23,103,166,.12);
   --osc-key-rsi:#7146a7; --osc-key-macd:#12677c; --osc-key-signal:#85530c;
@@ -944,7 +944,7 @@ function mS(n,s){if(s==="ALL")return true;return(SM[s]||[]).some(k=>n.includes(k
 function isSt(n){return["Resistance-Flip","Support-Flip","Consolidation Breakout","EMA Trend Pullback","Stop-Hunt Reversal"].some(k=>n.includes(k));}
 function sLbl(n){
   if(n.includes("Resistance-Flip")||n.includes("Support-Flip"))return["S/R FLIP","var(--blue)","var(--b2)"];
-  if(n.includes("Consolidation Breakout"))return["BREAKOUT","var(--orange)","rgba(255,120,48,.15)"];
+  if(n.includes("Consolidation Breakout"))return["BREAKOUT","var(--orange)",paletteRgba(PALETTE.orange,.15)];
   if(n.includes("EMA Trend Pullback"))return["EMA CONT.","var(--purple)","var(--p2)"];
   if(n.includes("Stop-Hunt Reversal"))return["STOP-HUNT","var(--cyan)","var(--c2)"];
   return["PATTERN","var(--muted)","var(--bg4)"];
@@ -1569,7 +1569,7 @@ function clickS(s){
     if(s.context && s.context.length > 10){
       const gradeM = s.context.match(/Grade ([ABC])/);
       const grade = gradeM ? gradeM[1] : "";
-      const gradeC = grade==="A" ? "#00ff88" : grade==="B" ? "#ffd700" : "#888";
+      const gradeC = grade==="A" ? PALETTE.chartUp : grade==="B" ? PALETTE.bitcoin : PALETTE.muted;
       const shortCtx = s.context.replace(/\[20-BAR CONTEXT \| /,"").replace(/\]/,"");
       ctxEl.innerHTML = "<span style='color:"+gradeC+";font-weight:bold'>Grade "+grade+"</span> &nbsp;" + shortCtx.substring(0,160);
       ctxEl.style.display="block";
@@ -1595,7 +1595,7 @@ function rSP(sigs){
   if(!ss.length){panel.innerHTML="<div class='ns'>No active setups detected.<br><small style='opacity:.5'>Scanning for: S/R Flip Retest · Consolidation Breakout<br>EMA Trend Continuation · Stop-Hunt Reversal</small></div>";return;}
   panel.innerHTML=ss.slice(0,6).map(s=>{
     const dir=s.direction==="BULLISH"?"buy":"sell",dc=dir==="buy"?"var(--green)":"var(--red)",[sl,sc,sb]=sLbl(s.name);
-    return"<div class='sit' onclick='clickS("+signalClickArgument(s)+")'><div class='sit-h'><div class='snum' style='background:"+sb+";color:"+sc+"'>"+sl.split(" ")[0].slice(0,3)+"</div><div class='stit' style='color:"+dc+"'>"+s.signal+" — "+s.name+"</div><div class='ssbdg' style='background:"+(dir==="buy"?"var(--green)":"var(--red)")+";color:"+(dir==="buy"?"#000":"#fff")+"'>"+dir.toUpperCase()+"</div></div><div class='sdet'>"+(s.notes||"").substring(0,130)+"...</div><span class='srr'>["+s.timeframe+"] · 1:"+s.rr+" raw R:R · score "+s.confidence+"</span></div>";
+    return"<div class='sit' onclick='clickS("+signalClickArgument(s)+")'><div class='sit-h'><div class='snum' style='background:"+sb+";color:"+sc+"'>"+sl.split(" ")[0].slice(0,3)+"</div><div class='stit' style='color:"+dc+"'>"+s.signal+" — "+s.name+"</div><div class='ssbdg' style='background:"+(dir==="buy"?"var(--green)":"var(--red)")+";color:"+(dir==="buy"?PALETTE.onAccent:PALETTE.onRed)+"'>"+dir.toUpperCase()+"</div></div><div class='sdet'>"+(s.notes||"").substring(0,130)+"...</div><span class='srr'>["+s.timeframe+"] · 1:"+s.rr+" raw R:R · score "+s.confidence+"</span></div>";
   }).join("");
 }
 
@@ -2051,8 +2051,7 @@ function btRenderEquity(d){
   const ctx = document.getElementById('bt-eq-canvas');
   if(!ctx) return;
   if(btEqChart){ btEqChart.destroy(); btEqChart = null; }
-  Chart.defaults.color = '#b3c2d2';
-  Chart.defaults.borderColor = '#5b7a99';
+  themeChartDefaults();
   btEqChart = new Chart(ctx.getContext('2d'), {
     type: 'line',
     data: {
@@ -2066,8 +2065,8 @@ function btRenderEquity(d){
         fill: true,
         backgroundColor: (c) => {
           const g = c.chart.ctx.createLinearGradient(0,0,0,90);
-          g.addColorStop(0,'rgba(0,224,150,.18)');
-          g.addColorStop(1,'rgba(0,224,150,0)');
+          g.addColorStop(0,paletteRgba(PALETTE.chartUp,.18));
+          g.addColorStop(1,paletteRgba(PALETTE.chartUp,0));
           return g;
         }
       }]
@@ -2079,7 +2078,7 @@ function btRenderEquity(d){
       scales: {
         x: { display: false },
         y: {
-          grid: { color: 'rgba(28,42,66,.8)' },
+          grid: { color: paletteRgba(PALETTE.grid,.8) },
           ticks: { callback: v => v + 'R', font: { family: 'Cascadia Mono', size: 11 } }
         }
       }
@@ -2099,7 +2098,7 @@ function btRenderMC(mc){
   const labels = curves[0].map((_,i) => i);
   const datasets = curves.map((c,i) => ({
     data: c,
-    borderColor: 'rgba(61,172,255,' + (0.06 + i * 0.05) + ')',
+    borderColor: paletteRgba(PALETTE.blue,0.06 + i * 0.05),
     borderWidth: 1,
     pointRadius: 0,
     tension: 0.3,
@@ -2108,7 +2107,7 @@ function btRenderMC(mc){
   datasets.push({
     data: medians,
     label: 'Displayed-path median',
-    borderColor: '#f0b429',
+    borderColor: PALETTE.bitcoin,
     borderWidth: 2,
     pointRadius: 0,
     tension: 0.3,
@@ -2128,7 +2127,7 @@ function btRenderMC(mc){
       scales: {
         x: { display: false },
         y: {
-          grid: { color: 'rgba(28,42,66,.8)' },
+          grid: { color: paletteRgba(PALETTE.grid,.8) },
           ticks: { callback: v => '$' + v.toLocaleString(), font: { family: 'Cascadia Mono', size: 11 } }
         }
       }

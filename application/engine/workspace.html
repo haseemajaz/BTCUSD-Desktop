@@ -1902,7 +1902,7 @@
   --chart-line:#1c2a42; --glass:rgba(255,255,255,.04);
   /* text on accent fills (Round 79): dark on the bright dark-theme
      accents; flips to white where the light theme darkens them */
-  --on-accent:#10151d;
+  --on-accent:#10151d; --on-red:#ffffff;
   /* tints */
   --g3:#18332d; --r3:#34212a; --gd3:#30291d;
   --b2:rgba(138,192,255,.12); --p2:rgba(167,139,250,.12); --c2:rgba(138,192,255,.12);
@@ -1962,7 +1962,7 @@
   --chip-prob:#ff6b9d; --chip-prob-bg:rgba(255,107,157,.07);
   --chart-up:#00e096; --chart-down:#ff3355; --candle-down:#e88ca0;
   --chart-line:#c3cedd; --glass:rgba(23,34,52,.04);
-  --on-accent:#ffffff;
+  --on-accent:#ffffff; --on-red:#ffffff;
   --g3:#dcefe6; --r3:#f7e3e7; --gd3:#f3ead3;
   --b2:rgba(23,103,166,.12); --p2:rgba(113,70,167,.12); --c2:rgba(23,103,166,.12);
   --osc-key-rsi:#7146a7; --osc-key-macd:#12677c; --osc-key-signal:#85530c;
@@ -4061,9 +4061,10 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
           bottom = h - (stackedTimes ? 56 : 35),
           step = plot / rows.length,
           y = (v) => top + ((hi - v) / (hi - lo)) * (bottom - top);
+        const cs=getComputedStyle(document.documentElement),cGrid=cs.getPropertyValue("--bdr2").trim(),cText=cs.getPropertyValue("--muted").trim(),cUp=cs.getPropertyValue("--green").trim(),cDown=cs.getPropertyValue("--red").trim(),cBlue=cs.getPropertyValue("--blue").trim(),cAmber=cs.getPropertyValue("--amber").trim();
         ctx.font = "14px system-ui";
-        ctx.strokeStyle = "#3c4d62";
-        ctx.fillStyle = "#b0bed0";
+        ctx.strokeStyle = cGrid;
+        ctx.fillStyle = cText;
         for (let i = 0; i <= 4; i++) {
           const val = lo + ((hi - lo) * i) / 4,
             yy = y(val);
@@ -4075,7 +4076,7 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
         }
         rows.forEach((r, i) => {
           const x = left + (i + 0.5) * step;
-          ctx.strokeStyle = ctx.fillStyle = r.c >= r.o ? "#89ddb0" : "#ff9b9e";
+          ctx.strokeStyle = ctx.fillStyle = r.c >= r.o ? cUp : cDown;
           ctx.beginPath();
           ctx.moveTo(x, y(r.h));
           ctx.lineTo(x, y(r.l));
@@ -4087,16 +4088,16 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
             Math.max(1, Math.abs(y(r.o) - y(r.c))),
           );
         });
-        ctx.fillStyle = "#b0bed0";
+        ctx.fillStyle = cText;
         ctx.fillText(firstTime, left, stackedTimes ? h - 28 : h - 8);
         ctx.textAlign = "right";
         ctx.fillText(lastTime, w - right, h - 8);
         ctx.textAlign = "left";
         if (overlay) {
           [
-            ["entry", "ENTRY", "#86bcff"],
-            ["sl", "SL", "#ff9b9e"],
-            ["tp", "TP", "#89ddb0"],
+            ["entry", "ENTRY", cBlue],
+            ["sl", "SL", cDown],
+            ["tp", "TP", cUp],
           ].forEach(([key, label, color]) => {
             const yy = y(overlay[key]);
             ctx.strokeStyle = ctx.fillStyle = color;
@@ -4117,8 +4118,8 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
             );
           });
           const points = [
-            ["opened_utc", "entry", "E", "#86bcff"],
-            ["closed_utc", "exit_price", "X", "#ffd085"],
+            ["opened_utc", "entry", "E", cBlue],
+            ["closed_utc", "exit_price", "X", cAmber],
           ];
           for (const [date, key, text, color] of points) {
             const mapped = paperMarker(rows, overlay, date, key);

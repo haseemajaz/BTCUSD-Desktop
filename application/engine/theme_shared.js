@@ -7,7 +7,7 @@
 function readPalette(){
   const s=getComputedStyle(document.documentElement);
   const g=function(k){return s.getPropertyValue(k).trim();};
-  return{green:g('--green'),red:g('--red'),amber:g('--amber'),blue:g('--blue'),cyan:g('--cyan'),bitcoin:g('--Bitcoin'),muted:g('--muted2'),bg0:g('--bg0'),purple:g('--purple'),onAccent:g('--on-accent'),grid:g('--chart-line'),chipHtf:g('--chip-htf'),chartUp:g('--chart-up'),chartDown:g('--chart-down'),candleDown:g('--candle-down')};
+  return{green:g('--green'),red:g('--red'),amber:g('--amber'),blue:g('--blue'),cyan:g('--cyan'),bitcoin:g('--Bitcoin'),muted:g('--muted2'),bg0:g('--bg0'),purple:g('--purple'),onAccent:g('--on-accent'),orange:g('--orange'),onRed:g('--on-red'),grid:g('--chart-line'),chipHtf:g('--chip-htf'),chartUp:g('--chart-up'),chartDown:g('--chart-down'),candleDown:g('--candle-down')};
 }
 /* rgba() form of a #rrggbb palette colour (Round 83): canvas code that
    needs an alpha variant of a token colour derives it from the palette

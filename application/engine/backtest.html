@@ -238,7 +238,7 @@ body:has(#progress-wrap.active) #idle-msg{display:none}
   --chart-line:#1c2a42; --glass:rgba(255,255,255,.04);
   /* text on accent fills (Round 79): dark on the bright dark-theme
      accents; flips to white where the light theme darkens them */
-  --on-accent:#10151d;
+  --on-accent:#10151d; --on-red:#ffffff;
   /* tints */
   --g3:#18332d; --r3:#34212a; --gd3:#30291d;
   --b2:rgba(138,192,255,.12); --p2:rgba(167,139,250,.12); --c2:rgba(138,192,255,.12);
@@ -298,7 +298,7 @@ body:has(#progress-wrap.active) #idle-msg{display:none}
   --chip-prob:#ff6b9d; --chip-prob-bg:rgba(255,107,157,.07);
   --chart-up:#00e096; --chart-down:#ff3355; --candle-down:#e88ca0;
   --chart-line:#c3cedd; --glass:rgba(23,34,52,.04);
-  --on-accent:#ffffff;
+  --on-accent:#ffffff; --on-red:#ffffff;
   --g3:#dcefe6; --r3:#f7e3e7; --gd3:#f3ead3;
   --b2:rgba(23,103,166,.12); --p2:rgba(113,70,167,.12); --c2:rgba(23,103,166,.12);
   --osc-key-rsi:#7146a7; --osc-key-macd:#12677c; --osc-key-signal:#85530c;
@@ -474,7 +474,7 @@ th[aria-sort="descending"] .th-sort::after{content:" ↓"}
 const ConfluenceGuard=globalThis.PublicationGuard||{mark:p=>p,gate:()=>false,signal:()=>false};
 let eqChart=null, mcChart=null, typeChart=null, stratChart=null;
 let pollTimer=null,pollBusy=false,btUiGeneration=0,resultRequest=0,startBusy=false;
-if(window.Chart){Chart.defaults.color='#b3c2d2'; Chart.defaults.borderColor='#5b7a99';}
+themeChartDefaults();
 
 // ── Backtest runner ──────────────────────────────────────────
 // A deadline bounds headers AND JSON-body parsing, even if abort is ignored.
@@ -748,9 +748,9 @@ function renderEquity(d){
   eqChart=new Chart(document.getElementById('eq-chart').getContext('2d'),{
     type:'line',
     data:{labels:vals.map((_,i)=>i+1),datasets:[{data:vals,borderColor:(typeof PALETTE!=="undefined"?PALETTE.green:"#88ddba"),borderWidth:1.5,pointRadius:0,tension:0,fill:true,
-      backgroundColor:(c)=>{const g=c.chart.ctx.createLinearGradient(0,0,0,180);g.addColorStop(0,'rgba(136,221,186,.18)');g.addColorStop(1,'rgba(136,221,186,0)');return g;}}]},
+      backgroundColor:(c)=>{const g=c.chart.ctx.createLinearGradient(0,0,0,180);g.addColorStop(0,paletteRgba(PALETTE.green,.18));g.addColorStop(1,paletteRgba(PALETTE.green,0));return g;}}]},
     options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},
-      scales:{x:{title:{display:true,text:'Displayed outcome index'},ticks:{maxTicksLimit:5,font:{family:'system-ui',size:14}}},y:{grid:{color:'rgba(120,147,173,.25)'},ticks:{callback:v=>v+'R',font:{family:'system-ui',size:14}}}}}
+      scales:{x:{title:{display:true,text:'Displayed outcome index'},ticks:{maxTicksLimit:5,font:{family:'system-ui',size:14}}},y:{grid:{color:paletteRgba(PALETTE.muted,.25)},ticks:{callback:v=>v+'R',font:{family:'system-ui',size:14}}}}}
   });
 }
 
@@ -767,13 +767,13 @@ function renderMC(mc){
   if(!curves.length||!window.Chart)return;
   document.getElementById('mc-fallback').style.display='none';document.getElementById('mc-chart').style.visibility='visible';
   const labels=curves[0].map((_,i)=>i);
-  const datasets=curves.map((c,i)=>({data:c,borderColor:'rgba(138,192,255,'+Math.min(0.85,0.55+i*0.05)+')',borderWidth:1,pointRadius:0,tension:.3,fill:false}));
+  const datasets=curves.map((c,i)=>({data:c,borderColor:paletteRgba(PALETTE.blue,Math.min(0.85,0.55+i*0.05)),borderWidth:1,pointRadius:0,tension:.3,fill:false}));
   datasets.push({data:medians,borderColor:(typeof PALETTE!=="undefined"?PALETTE.bitcoin:"#f0b429"),borderWidth:2.5,pointRadius:0,tension:.3,fill:false,label:'Displayed-path median'});
   if(mcChart) mcChart.destroy();
   mcChart=new Chart(document.getElementById('mc-chart').getContext('2d'),{
     type:'line',data:{labels,datasets},
     options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},
-      scales:{x:{display:false},y:{grid:{color:'rgba(120,147,173,.25)'},ticks:{callback:v=>'$'+v.toLocaleString(),font:{family:'system-ui',size:14}}}}}
+      scales:{x:{display:false},y:{grid:{color:paletteRgba(PALETTE.muted,.25)},ticks:{callback:v=>'$'+v.toLocaleString(),font:{family:'system-ui',size:14}}}}}
   });
 }
 
@@ -830,13 +830,13 @@ function renderTypeChart(bt){
   fallback.style.display=available?'none':'flex';canvas.style.visibility=available?'visible':'hidden';
   if(!available)return;
   if(!vals.every(v=>Number.isFinite(v)&&v>=0&&v<=100))throw new Error('Invalid type win rate');
-  const colors=vals.map(v=>v>=55?'rgba(136,221,186,.7)':v>=45?'rgba(240,180,41,.7)':'rgba(232,140,160,.7)');
+  const colors=vals.map(v=>v>=55?paletteRgba(PALETTE.green,.7):v>=45?paletteRgba(PALETTE.bitcoin,.7):paletteRgba(PALETTE.candleDown,.7));
   if(typeChart) typeChart.destroy();
   typeChart=new Chart(document.getElementById('type-chart').getContext('2d'),{
     type:'bar',data:{labels,datasets:[{data:vals,backgroundColor:colors,borderRadius:3,borderSkipped:false}]},
     options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},
       scales:{x:{ticks:{font:{family:'system-ui',size:14}}},
-              y:{min:0,max:100,grid:{color:'rgba(120,147,173,.25)'},ticks:{callback:v=>v+'%',font:{family:'system-ui',size:14}}}}}
+              y:{min:0,max:100,grid:{color:paletteRgba(PALETTE.muted,.25)},ticks:{callback:v=>v+'%',font:{family:'system-ui',size:14}}}}}
   });
 }
 
@@ -849,12 +849,12 @@ function renderStratChart(bs){
   const labels=top10.map(([n])=>n.length>22?n.slice(0,22)+'...':n);
   const vals=top10.map(([,s])=>s?.win_rate);
   if(!vals.every(v=>Number.isFinite(v)&&v>=0&&v<=100))throw new Error('Invalid strategy win rate');
-  const colors=vals.map(v=>v>=55?'rgba(136,221,186,.7)':v>=45?'rgba(240,180,41,.7)':'rgba(232,140,160,.7)');
+  const colors=vals.map(v=>v>=55?paletteRgba(PALETTE.green,.7):v>=45?paletteRgba(PALETTE.bitcoin,.7):paletteRgba(PALETTE.candleDown,.7));
   if(stratChart) stratChart.destroy();
   stratChart=new Chart(document.getElementById('strat-chart').getContext('2d'),{
     type:'bar',data:{labels,datasets:[{data:vals,backgroundColor:colors,borderRadius:3,borderSkipped:false}]},
     options:{responsive:true,maintainAspectRatio:false,animation:false,indexAxis:'y',plugins:{legend:{display:false}},
-      scales:{x:{min:0,max:100,grid:{color:'rgba(120,147,173,.25)'},ticks:{callback:v=>v+'%',font:{family:'system-ui',size:14}}},
+      scales:{x:{min:0,max:100,grid:{color:paletteRgba(PALETTE.muted,.25)},ticks:{callback:v=>v+'%',font:{family:'system-ui',size:14}}},
               y:{ticks:{font:{family:'system-ui',size:14}}}}}
   });
 }
