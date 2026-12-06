@@ -78,7 +78,7 @@ class EntryQualificationTests(unittest.TestCase):
     def test_candle_detector_does_not_relabel_old_pattern_as_current(self):
         idx = pd.date_range("2026-01-01", periods=12, freq="min", tz="UTC")
         rows = []
-        for i in range(12):
+        for _i in range(12):
             rows.append({"Open": 100.0, "High": 101.0, "Low": 99.0,
                          "Close": 100.2, "Volume": 10})
         # Old bullish engulfing at index 5; latest candle is ordinary.

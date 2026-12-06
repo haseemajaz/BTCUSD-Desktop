@@ -143,7 +143,7 @@ class BorderLiteralTests(unittest.TestCase):
         sources = [(p, _own_css(p.read_text(encoding="utf-8"))) for p in VIEWS]
         sources.append((LAYOUT_CSS, LAYOUT_CSS.read_text(encoding="utf-8")))
         for path, css in sources:
-            for prop, val in re.findall(
+            for _prop, val in re.findall(
                     r"(?<![-\w])(border[a-z-]*|outline|box-shadow)\s*:\s*([^;}]+)",
                     css):
                 for h in re.findall(

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, asdict
 import math
+from itertools import pairwise
 from pathlib import Path
 from runtime_utils import atomic_json_write, finite_number, strict_json_read
 
@@ -40,7 +41,7 @@ class BinnedCalibrator:
         if (
             len(self.edges) < 2
             or not all(math.isfinite(x) for x in self.edges)
-            or any(a >= b for a, b in zip(self.edges, self.edges[1:]))
+            or any(a >= b for a, b in pairwise(self.edges))
             or not math.isfinite(self.prior_wins)
             or not math.isfinite(self.prior_total)
             or self.prior_total <= 0
@@ -119,7 +120,7 @@ class BinnedCalibrator:
                 raise ValueError("Invalid calibration row")
             normalized.append({"confidence": confidence, "won": bool(won)})
         candidate_bins = []
-        for low, high in zip(config.edges[:-1], config.edges[1:]):
+        for low, high in pairwise(config.edges):
             selected = [
                 r for r in normalized
                 if low <= r["confidence"] < high

@@ -52,7 +52,7 @@ class SingleInstance:
                 fcntl.flock(self.handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except Exception:
             self.handle.close();self.handle = None
-            raise RuntimeError('BTCUSD is already running, or its instance lock is unavailable. Close the earlier app first.')
+            raise RuntimeError('BTCUSD is already running, or its instance lock is unavailable. Close the earlier app first.') from None
         return self
 
     def __exit__(self, *exc):

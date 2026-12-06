@@ -12,10 +12,8 @@ untested by design.
 """
 import sys
 import tempfile
-import threading
 import unittest
 from pathlib import Path
-from types import SimpleNamespace as NS
 
 APP = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(APP))

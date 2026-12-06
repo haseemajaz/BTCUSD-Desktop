@@ -93,7 +93,7 @@ def verify_runtime_json(data_dir):
             info = data_dir.stat()
         except FileNotFoundError:
             if data_dir.is_symlink():
-                raise ValueError("Runtime data path is a broken symbolic link")
+                raise ValueError("Runtime data path is a broken symbolic link") from None
             return {"ok": True, "checked": 0, "failures": []}
         if not stat.S_ISDIR(info.st_mode):
             raise ValueError("Runtime data path is not a directory")

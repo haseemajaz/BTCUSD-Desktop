@@ -333,7 +333,7 @@ class ResearchLineageAuditTests(unittest.TestCase):
     def test_bootstrap_event_sequence_is_exit_chronological(self):
         first=run(frame([(100,103,99.5,102)]))[0]
         trades=[copy.deepcopy(first) for _ in range(3)]
-        for i,(trade,value) in enumerate(zip(trades,[2,-1,1])):
+        for i,(trade,value) in enumerate(zip(trades,[2,-1,1],strict=True)):
             trade.exit_time=pd.Timestamp('2025-01-01T01:00:00Z')+pd.Timedelta(hours=i)
             trade.pnl_r=trade.pnl_cash=value
         kwargs=dict(n_simulations=4,n_trades=8,block_size=3,seed=7)

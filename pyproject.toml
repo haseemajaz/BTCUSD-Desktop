@@ -20,7 +20,7 @@ line-length = 120
 [tool.ruff.lint]
 # Conservative starter set: syntax errors and undefined names only.
 # Widen deliberately; do not mass-reformat the engine to satisfy style rules.
-select = ["E9", "F"]
+select = ["E9", "F", "B904", "B905", "B007"]
 
 [tool.unittest]
 # Documented for humans and CI; unittest itself reads no config.

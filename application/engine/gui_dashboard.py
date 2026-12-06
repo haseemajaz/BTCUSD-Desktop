@@ -341,7 +341,7 @@ class GUIDashboard:
                                   style="Dark.Treeview", selectmode="browse")
 
         widths = [60, 45, 200, 55, 85, 85, 85, 50]
-        for col, hdr, w in zip(cols, headers, widths):
+        for col, hdr, w in zip(cols, headers, widths, strict=True):
             self.tree.heading(col, text=hdr)
             self.tree.column(col, width=w, anchor="center" if col in ("sig","tf","conf","rr") else "e")
 

@@ -16,7 +16,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
-from types import ModuleType, SimpleNamespace as NS
+from types import ModuleType
 from unittest.mock import patch
 
 ENGINE = Path(__file__).resolve().parent.parent

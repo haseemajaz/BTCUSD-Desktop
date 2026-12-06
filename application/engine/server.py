@@ -1795,7 +1795,7 @@ def scanner_loop(stop_event=None):
                     filtered_scan_results, web_htf_bias
                 )
 
-                for tf, patterns in filtered_scan_results.items():
+                for _tf, patterns in filtered_scan_results.items():
                     for p in patterns:
                         if p.confidence >= 68:
                             if web_vote.side != p.signal or web_news.blocked:

@@ -451,7 +451,7 @@ class EventBacktester:
             except (TypeError, ValueError, KeyError, OverflowError):
                 self.rejections["invalid_dynamic_spread"] += 1
                 if required_for_open_trade:
-                    raise ValueError("Invalid spread during an open trade; research run aborted")
+                    raise ValueError("Invalid spread during an open trade; research run aborted") from None
                 return None
             if not math.isfinite(candidate) or candidate < 0:
                 self.rejections["invalid_dynamic_spread"] += 1

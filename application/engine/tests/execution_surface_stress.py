@@ -20,7 +20,7 @@ def run(seed=3919, histories=300):
     pairs, compared=0, 0
     for _ in range(histories):
         rows=[]; previous=rng.uniform(1000,50000)
-        for i in range(8):
+        for _i in range(8):
             opn=previous*(1+rng.uniform(-.015,.015))
             close=opn*(1+rng.uniform(-.01,.01))
             high=max(opn,close)*(1+rng.uniform(0,.01))
@@ -47,7 +47,7 @@ def run(seed=3919, histories=300):
             b=EventBacktester(BacktestConfig(**settings,bar_price_basis='bid')).run(bid,signals)
             assert len(a)==len(b), (side,len(a),len(b))
             pairs+=1
-            for first,second in zip(a,b):
+            for first,second in zip(a,b,strict=True):
                 assert first.exit_reason==second.exit_reason
                 assert first.exit_time==second.exit_time
                 assert first.holding_bars==second.holding_bars

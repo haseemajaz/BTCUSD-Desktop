@@ -493,7 +493,7 @@ class TradeLedger:
                 mfe, mae = float(trade["mfe_r"] or 0), float(trade["mae_r"] or 0)
             except (TypeError, ValueError):
                 if status != "ERROR":
-                    raise ValueError("Stored paper-trade excursions are invalid")
+                    raise ValueError("Stored paper-trade excursions are invalid") from None
                 mfe = mae = 0
             if status != "ERROR":
                 entry, stop, target = map(float, (trade["entry"], trade["stop_loss"], trade["take_profit"]))

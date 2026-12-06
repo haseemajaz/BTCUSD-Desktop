@@ -104,7 +104,7 @@ class NewsGate:
                 continue
             if len(values) != len(headers):
                 raise ValueError(f"News-calendar CSV row {line} has incorrect width")
-            row = dict(zip(headers, values))
+            row = dict(zip(headers, values, strict=True))
             try:
                 when = aware_utc(datetime.fromisoformat(
                     row["time_utc"].strip().replace("Z", "+00:00")),

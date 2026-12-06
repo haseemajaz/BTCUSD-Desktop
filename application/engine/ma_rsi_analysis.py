@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+from itertools import pairwise
 from datetime import datetime, timezone
 from runtime_utils import atomic_json_write
 import math
@@ -171,9 +172,9 @@ def _ma_state(close,atr):
     values.update({f"sma_{p}":round(float(s.iloc[-1]),2) for p,s in smas.items()})
     current=float(close.iloc[-1])
     bull_stack=all(float(emas[a].iloc[-1])>float(emas[b].iloc[-1])
-                   for a,b in zip(EMA_PERIODS,EMA_PERIODS[1:]))
+                   for a,b in pairwise(EMA_PERIODS))
     bear_stack=all(float(emas[a].iloc[-1])<float(emas[b].iloc[-1])
-                   for a,b in zip(EMA_PERIODS,EMA_PERIODS[1:]))
+                   for a,b in pairwise(EMA_PERIODS))
     ribbon=[float(emas[p].iloc[-1]) for p in (8,13,21,34)]
     width=(max(ribbon)-min(ribbon))/max(atr,1e-9)
     compression=width<=0.35

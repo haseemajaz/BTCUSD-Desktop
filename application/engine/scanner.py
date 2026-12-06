@@ -687,7 +687,7 @@ class BTCUSDScanner:
                 self._print_status(tick, htf_bias, regime, kz_active, kz_name, confluence)
 
                 # Alert grade A/B only
-                for tf, patterns in filtered.items():
+                for tf, patterns in filtered.items():  # noqa: B007 — target name pinned by AST-extraction tests (v3_9_20/v3_9_35)
                     if getattr(self, "_shutdown_requested", False):
                         break
                     for p in patterns:

@@ -74,7 +74,7 @@ def vote(results: dict, min_groups=2) -> VoteResult:
         raise ValueError("Minimum evidence groups must be a finite positive integer")
     evidence = {"BUY": {}, "SELL": {}}
     for rows in evidence_records(results).values():
-        for side, group, confidence, strength in rows:
+        for side, group, _confidence, strength in rows:
             evidence[side][group] = max(evidence[side].get(group, 0), strength)
     buy = sum(evidence["BUY"].values())
     sell = sum(evidence["SELL"].values())

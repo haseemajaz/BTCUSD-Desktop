@@ -42,7 +42,7 @@ class DesktopOwnershipTests(unittest.TestCase):
     def test_matrix_nested_packet_mutation_does_not_change_owner(self):
         key=next(iter(self.data[6]['frames']));old=self.obj._candle_matrix['frames'][key]['score'];self.data[6]['frames'][key]['score']=777.;self.assertEqual(self.obj._candle_matrix['frames'][key]['score'],old)
     def test_all_packets_and_nested_signal_are_distinct_from_caller(self):
-        for owner,source in zip((self.obj._tick,self.obj._scan_res,self.obj._account,self.obj._ctx_map,self.obj._intelligence,self.obj._radar,self.obj._candle_matrix),self.data):self.assertIsNot(owner,source)
+        for owner,source in zip((self.obj._tick,self.obj._scan_res,self.obj._account,self.obj._ctx_map,self.obj._intelligence,self.obj._radar,self.obj._candle_matrix),self.data,strict=True):self.assertIsNot(owner,source)
         self.assertIsNot(self.obj._scan_res['M15'][0],self.data[1]['M15'][0])
     def test_update_does_not_mutate_caller_objects(self):
         before=copy.deepcopy(self.data);self.obj.update(*self.data);self.assertEqual(self.data,before)

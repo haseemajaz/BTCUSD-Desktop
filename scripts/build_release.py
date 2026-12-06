@@ -225,13 +225,13 @@ def check_ruff() -> None:
         if probe.returncode == 0:
             cmd = [sys.executable, "-m", "ruff"]
     if cmd is None:
-        print("WARNING: ruff not found — the E9,F gate did NOT run for this build.")
+        print("WARNING: ruff not found — the lint gate did NOT run for this build.")
         return
     result = subprocess.run(
-        cmd + ["check", "--select", "E9,F", "application/", "scripts/"],
+        cmd + ["check", "--select", "E9,F,B904,B905,B007", "application/", "scripts/"],
         cwd=ROOT, capture_output=True, text=True)
     if result.returncode != 0:
-        raise SystemExit(f"ruff E9,F gate failed:\n{result.stdout}{result.stderr}")
+        raise SystemExit(f"ruff gate failed:\n{result.stdout}{result.stderr}")
 
 
 APP_MANIFEST_PATHS = (

@@ -66,7 +66,7 @@ def latest_context_row(path, as_of, max_age):
                 continue
             if len(fields) != len(header):
                 raise ValueError(f"Context CSV row {line} has incorrect width")
-            row = dict(zip(header, (field.strip() for field in fields)))
+            row = dict(zip(header, (field.strip() for field in fields), strict=True))
             try:
                 when = aware_utc(datetime.fromisoformat(
                     row["time_utc"].replace("Z", "+00:00")), "Context timestamp")
