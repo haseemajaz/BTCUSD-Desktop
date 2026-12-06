@@ -83,10 +83,25 @@ working as designed.
 
 ## Verification
 
-- Full suite in-tree and from the shipped ZIP's clean extraction:
-  see the delivery figures (3,425 baseline + 44 new tests).
-- Integrity manifests verified from the extraction; coverage floors
-  checked with the shipped checker.
+- **3,465 tests OK** in-tree and from the shipped ZIP's clean
+  extraction (3,425 baseline + 40 new: 4 surfaces, 12 desktop_app,
+  8 small tools, 16 scanner). ZIP: 741 files, sha256
+  `4bc6fec0…a848`, two builds byte-identical. Integrity OK from the
+  extraction (root 7, engine 298). All coverage floors pass; total
+  coverage **96.5%** (from 96.2%).
+- Measured moves: scanner.py 87.9% → **97.5%** (well past the
+  audit's ~91–92% estimate — the alert pipeline was most of the
+  residue); check_coverage_floors.py 59.4% → 96.9%; logutil.py →
+  100%; public_data_check.py → 100%; diagnose_mt5_history.py
+  25.9% → 92.6%; desktop_app.py 70.8% → 72.7% (below the audit's
+  ~78–80% estimate — the GUI-bound run() body weighs more than the
+  testable slice; reported as measured).
+- Fallout caught by the extraction run: the diagnose missing-MT5
+  test passed standalone but failed in the full suite, because
+  test_mt5_feed_safety installs a stub MetaTrader5 in sys.modules
+  that lets mt5_feed import. The test now forces the mt5_feed
+  import failure via sys.modules and is hermetic in any order;
+  the package was rebuilt after the fix.
 - Ruff gates (builder + widened selection) pass; JS syntax gate
   passes; design-token sync re-run.
 - Not run (unchanged, user-gated): Playwright/Chromium, CI (no git
