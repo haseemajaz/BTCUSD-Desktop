@@ -85,10 +85,10 @@ working as designed.
 
 - **3,465 tests OK** in-tree and from the shipped ZIP's clean
   extraction (3,425 baseline + 40 new: 4 surfaces, 12 desktop_app,
-  8 small tools, 16 scanner). ZIP: 741 files, sha256
-  `4bc6fec0…a848`, two builds byte-identical. Integrity OK from the
-  extraction (root 7, engine 298). All coverage floors pass; total
-  coverage **96.5%** (from 96.2%).
+  8 small tools, 16 scanner). ZIP: 741 files, two builds
+  byte-identical (hash in the accompanying .sha256 file). Integrity
+  OK from the extraction (root 7, engine 298). All coverage floors
+  pass; total coverage **96.5%** (from 96.2%).
 - Measured moves: scanner.py 87.9% → **97.5%** (well past the
   audit's ~91–92% estimate — the alert pipeline was most of the
   residue); check_coverage_floors.py 59.4% → 96.9%; logutil.py →
