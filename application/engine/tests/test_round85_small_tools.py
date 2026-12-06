@@ -127,7 +127,11 @@ class PublicDataCheckTests(unittest.TestCase):
 class DiagnoseHistoryTests(unittest.TestCase):
     def test_missing_mt5_exits_with_code_2(self):
         import diagnose_mt5_history
-        with patch.object(sys, "argv", ["diagnose"]):
+        # Hermetic: another suite file installs a stub MetaTrader5 in
+        # sys.modules, which would let mt5_feed import. Forcing the
+        # mt5_feed entry to None makes the import fail deterministically.
+        with patch.dict(sys.modules, {"mt5_feed": None}), \
+                patch.object(sys, "argv", ["diagnose"]):
             with self.assertRaises(SystemExit) as ctx:
                 diagnose_mt5_history.main()
         self.assertEqual(ctx.exception.code, 2)
