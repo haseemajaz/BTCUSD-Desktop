@@ -5,7 +5,7 @@ This checklist has **not** been completed in the Linux build environment. It is 
 ## Installation and app shell
 
 - [ ] Extract to a path with spaces and, separately, non-ASCII characters.
-- [ ] Python 3.12/3.11 64-bit and Python Launcher detection work.
+- [ ] Python 3.12 64-bit and Python Launcher detection work (3.11 is not supported — the pinned numpy/scipy ship no 3.11 wheels, Round 86).
 - [ ] Cancel first-run dependency consent: no app/session starts.
 - [ ] First accepted install writes only private environment/setup logs; next launch reuses it.
 - [ ] With WebView2 present, one native app window opens; no Chrome/Edge tab opens.

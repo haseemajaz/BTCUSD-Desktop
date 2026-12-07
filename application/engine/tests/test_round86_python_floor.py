@@ -50,6 +50,20 @@ class FloorSurfaceTests(unittest.TestCase):
             self.assertNotIn("3.11 or 3.12", text, doc.name)
             self.assertNotIn("3.12 or 3.11", text, doc.name)
 
+    def test_acceptance_checklist_current_section_is_312_only(self):
+        # Round 87: the live acceptance checklist escaped the Round 86
+        # sweep. Its current Installation section must be 3.12-only;
+        # the cumulative "continue prior rounds" addenda deeper in
+        # the file describe earlier rounds' scope and are history.
+        text = (ROOT / "documentation"
+                / "LOCAL_DEMO_ACCEPTANCE.md").read_text()
+        start = text.index("## Installation and app shell")
+        end = text.index("\n## ", start)
+        section = text[start:end]
+        self.assertIn("Python 3.12 64-bit", section)
+        self.assertNotIn("3.11 64-bit", section)
+        self.assertNotIn("3.12/3.11", section)
+
     def test_requirements_header_names_the_reason(self):
         text = (ENGINE / "requirements.txt").read_text()
         self.assertIn("CPython 3.12", text)
