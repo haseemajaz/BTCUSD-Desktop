@@ -12,7 +12,7 @@ This is a Python application with a Windows launcher, **not a standalone compile
 
 ### Prerequisites
 
-- 64-bit Windows with **64-bit Python 3.12 or 3.11**, installed with the Python Launcher (`py`).
+- 64-bit Windows with **64-bit Python 3.12**, installed with the Python Launcher (`py`).
 - Microsoft Edge **WebView2 Runtime**. The app explicitly requires that renderer; it will not fall back to Internet Explorer or an external browser.
 - MetaTrader 5 desktop installed, running, and already signed in to the intended account. The app does not collect/store your broker password.
 - First setup needs internet access to download dependencies from PyPI. Setup asks permission, creates `.runtime/venv`, and installs there, not globally. Later launches normally reuse that environment.

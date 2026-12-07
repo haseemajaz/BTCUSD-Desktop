@@ -55,14 +55,15 @@ jobs:
           pip-audit -r /tmp/req-linux.txt --desc
 
   test-windows:
-    # The target platform: Python 3.11 + 3.12, full pinned requirements
+    # The target platform: Python 3.12 (the pinned numpy/scipy have
+    # no 3.11 wheels — Round 86), full pinned requirements
     # including the MetaTrader5 wheel. MT5 itself is not installed, so
     # tests exercise the engine's offline/mocked paths only — native
     # acceptance stays with documentation/LOCAL_DEMO_ACCEPTANCE.md.
     runs-on: windows-latest
     strategy:
       matrix:
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.12"]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/setup-python@8d9ed9ac5c53483de85588cdf95a591a75ab9f55 # v5.5.0

@@ -1,7 +1,8 @@
 # BTCUSD Desktop engine dependencies — PINNED (Round 74, Foundations).
 # Before Round 74 these were open floors (e.g. pandas>=2.0) and bootstrap
 # installed whatever PyPI served that day: two installs could differ.
-# Every version below was verified to exist on PyPI for CPython 3.11/3.12
+# Every version below was verified to exist on PyPI for CPython 3.12
+# (numpy/scipy no longer ship 3.11 wheels — Round 86; 3.12 is the floor)
 # (MetaTrader5/win10toast as win_amd64 wheels). Bump deliberately, in one
 # commit, after running the full test suite — see documentation/COMPLETE_PACKAGE_ROUND74.md.
 MetaTrader5==5.0.4424

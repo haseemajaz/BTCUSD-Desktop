@@ -47,9 +47,27 @@ sys.exit(1 if mismatched else 0)
 '''
 
 
+# Round 86: the pinned numpy/scipy have no CPython 3.11 wheels, so
+# 3.12 is the only supported interpreter — enforced here, in
+# RUN_BTCUSD.bat, in CI, and in pyproject (guard:
+# tests/test_round86_python_floor.py). This program runs inside an
+# existing venv and exits non-zero when the venv's interpreter is
+# not 3.12 (e.g. a venv built under 3.11 by an older release).
+_VENV_VERSION_CHECK = (
+    "import sys; sys.exit(0 if sys.version_info[:2] == (3, 12) else 3)"
+)
+
+
+def venv_interpreter_supported(python) -> bool:
+    check = subprocess.run(
+        [str(python), '-c', _VENV_VERSION_CHECK],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+    return check.returncode == 0
+
+
 def main():
-    if os.name != 'nt' or platform.architecture()[0] != '64bit' or sys.version_info[:2] not in {(3,11),(3,12)}:
-        raise RuntimeError('Use 64-bit Windows Python 3.11 or 3.12')
+    if os.name != 'nt' or platform.architecture()[0] != '64bit' or sys.version_info[:2] != (3, 12):
+        raise RuntimeError('Use 64-bit Windows Python 3.12')
     sys.path.insert(0, str(APP))
     from desktop_app import SingleInstance
     RUNTIME.mkdir(exist_ok=True)
@@ -65,6 +83,12 @@ def main():
                 venv.EnvBuilder(with_pip=True).create(VENV)
                 install = True
             else:
+                if not venv_interpreter_supported(python):
+                    raise RuntimeError(
+                        'The private environment under .runtime was built '
+                        'with an unsupported Python version. Delete the '
+                        '.runtime folder and run again so it can be '
+                        'rebuilt with Python 3.12.')
                 check = subprocess.run([str(python), '-c', 'import flask, flask_cors, numpy, pandas, scipy, MetaTrader5, webview'],
                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
                 install = check.returncode != 0

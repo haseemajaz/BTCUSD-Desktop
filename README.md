@@ -13,7 +13,7 @@ accounts are blocked; the app always starts **DISARMED**.
 
 Read **`documentation/START_HERE.md`** first. Short version: extract to a
 new writable local folder, double-click **`RUN_BTCUSD.bat`**. You need
-64-bit Windows, Python 3.11 or 3.12 (with the `py` launcher), the Edge
+64-bit Windows, Python 3.12 (with the `py` launcher), the Edge
 WebView2 Runtime, and MT5 installed, running and signed in. First run
 asks permission, creates a private `.runtime/venv`, and installs the
 pinned dependencies from PyPI — no global installs, no EXE.

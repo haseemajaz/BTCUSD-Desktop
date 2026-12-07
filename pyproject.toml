@@ -11,10 +11,10 @@ version = "3.9.102"
 description = "BTCUSD research, paper-trading and guarded DEMO execution desktop terminal for MetaTrader 5"
 readme = "README.md"
 license = { text = "Proprietary — see LICENSE" }
-requires-python = ">=3.11,<3.13"
+requires-python = ">=3.12,<3.13"
 
 [tool.ruff]
-target-version = "py311"
+target-version = "py312"
 line-length = 120
 
 [tool.ruff.lint]
