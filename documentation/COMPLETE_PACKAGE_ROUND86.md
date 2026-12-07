@@ -52,11 +52,19 @@ states; view_radar's candidate-row and matrix renderers and main().
 
 ## Verification
 
-- Full suite in-tree and from the shipped ZIP's clean extraction:
-  see the delivery figures (3,465 baseline + new tests).
-- Integrity manifests verified from the extraction; coverage floors
-  checked with the shipped checker; ruff gates pass; JS syntax
-  gate passes.
+- **3,499 tests OK** from the shipped ZIP's clean extraction
+  (3,465 baseline + 34 new: 8 floor, 3 contrast/rider, 23 cluster).
+  ZIP: 745 files, two builds byte-identical (hash in the
+  accompanying .sha256 file). Integrity OK from the extraction
+  (root 7, engine 301). All coverage floors pass; total coverage
+  **96.6%** (from 96.5%).
+- Measured moves: bitcoin_native.py 87.0% → **97.4%**,
+  risk_manager.py 87.2% → **95.0%**, view_radar.py 87.8% →
+  **97.6%** — the sub-90 engine cluster is closed; the remaining
+  sub-90 files are the by-design set (server __main__, Tkinter
+  GUI, desktop run(), tooling).
+- Ruff gates pass; JS syntax gate passes; design-token sync
+  unchanged.
 - Not run (unchanged, user-gated): Playwright/Chromium, CI (no git
   remote — and its 3.11 job would have failed at install until this
   round), Windows/WebView2/MT5 native acceptance. The bat and
