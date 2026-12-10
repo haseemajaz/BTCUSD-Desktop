@@ -6,7 +6,7 @@
 # (MetaTrader5/win10toast as win_amd64 wheels). Bump deliberately, in one
 # commit, after running the full test suite — see documentation/COMPLETE_PACKAGE_ROUND74.md.
 MetaTrader5==5.0.4424
-pandas==3.1.1
+pandas==3.1.2
 numpy==2.5.5
 scipy==1.18.1
 Flask==3.1.3

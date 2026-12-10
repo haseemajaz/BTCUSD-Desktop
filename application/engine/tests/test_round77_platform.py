@@ -31,7 +31,7 @@ def _builder():
 class PinTests(unittest.TestCase):
     def test_modernised_pins(self):
         req = (ENGINE / "requirements.txt").read_text(encoding="utf-8")
-        for pin in ("pandas==3.1.1", "numpy==2.5.5", "scipy==1.18.1",
+        for pin in ("pandas==3.1.2", "numpy==2.5.5", "scipy==1.18.1",
                     "Flask==3.1.3", "flask-cors==6.0.5"):
             self.assertIn(pin, req)
         self.assertNotIn("pandas==2.2.3", req)
