@@ -33,7 +33,7 @@ application/
   engine/                 analysis engine, HTML views, tests
     _version.py           THE version — import it, never re-type it
     shared.css            THE design tokens — see scripts/sync_design_tokens.py
-    server.py             Flask app (34 routes) + scanner/paper workers
+    server.py             Flask app (36 routes) + scanner/paper workers
     tests/                unittest suite + Playwright browser checks
 documentation/            START_HERE, audits, release notes, history
 scripts/
@@ -64,5 +64,5 @@ profitability claim is made anywhere in this package.
 
 ## Licence
 
-Proprietary — see `LICENSE`. Third-party components keep their own
-licences — see `THIRD-PARTY-NOTICES.md`.
+Apache License 2.0 — see `LICENSE`. Third-party components keep their
+own licences — see `THIRD-PARTY-NOTICES.md`.
