@@ -7,7 +7,7 @@ and an opt-in, guarded **DEMO-only** auto-trader. Real and contest
 accounts are blocked; the app always starts **DISARMED**.
 
 **Current version:** engine v3.9.102-btc (single source of truth:
-`application/engine/_version.py`), package Round 87.
+`application/engine/_version.py`), package Round 89.
 
 ## Run it
 
