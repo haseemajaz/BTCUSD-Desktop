@@ -63,6 +63,10 @@ _ARTIFACTS = (
     ("super_agent.db", "data", "super_agent.db", "sqlite"),
     ("paper-auto.sqlite3", "data", "paper-auto.sqlite3", "sqlite"),
     ("audit_events.jsonl", "data", "audit_events.jsonl", "file"),
+    # Round 94: Round 93 stores join the backup contract. Additive:
+    # older bundles simply lack these entries and still import.
+    ("webhook_deliveries.jsonl", "data", "webhook_deliveries.jsonl", "file"),
+    ("backtest_run_history.json", "engine", "backtest_run_history.json", "file"),
     ("demo-execution.sqlite3", "runtime", "trading/demo-execution.sqlite3", "sqlite"),
 )
 def _sha256(data: bytes) -> str:
@@ -95,7 +99,8 @@ def _quick_check_bytes(data: bytes) -> bool:
 
 
 def _sources(data_dir: Path, runtime_dir: Path):
-    bases = {"data": Path(data_dir), "runtime": Path(runtime_dir)}
+    bases = {"data": Path(data_dir), "runtime": Path(runtime_dir),
+             "engine": Path(data_dir).parent}
     found = []
     for arcname, base_key, rel, kind in _ARTIFACTS:
         path = bases[base_key] / rel
@@ -197,7 +202,9 @@ def verify_bundle(path) -> dict:
 def _target_for(arcname: str, data_dir: Path, runtime_dir: Path) -> Path:
     for name, base_key, rel, _kind in _ARTIFACTS:
         if arcname == name:
-            return (data_dir if base_key == "data" else runtime_dir) / rel
+            base = {"data": data_dir, "runtime": runtime_dir,
+                    "engine": Path(data_dir).parent}[base_key]
+            return base / rel
     # Round 77: anchor names must be a single path component — the
     # Round 76 prefix/suffix test let `trading/demo-risk-../../x.json`
     # escape the runtime directory.

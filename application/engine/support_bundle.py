@@ -25,7 +25,7 @@ except ImportError:  # pragma: no cover
 LOG_NAMES = ("desktop.log", "session.log", "session.1.log", "session.2.log",
              "launch.log", "setup.log")
 STATE_NAMES = ("scanner.db", "super_agent.db", "paper-auto.sqlite3",
-               "audit_events.jsonl")
+               "audit_events.jsonl", "webhook_deliveries.jsonl")
 
 _SCRUBS = (
     # Round 77: the Round 76 set only handled the one legacy connect
@@ -59,6 +59,13 @@ def create_support_bundle(dest, *, engine_dir, runtime_dir, logs_dir) -> dict:
         path = data_dir / name
         inventory.append({"name": name, "present": path.is_file(),
                           "bytes": path.stat().st_size if path.is_file() else 0})
+    # Round 94: run history lives in the engine dir, not data/.
+    # Inventory only (name/size/presence) — contents never included,
+    # so no scrubbing surface is added.
+    history = engine_dir / "backtest_run_history.json"
+    inventory.append({"name": "backtest_run_history.json",
+                      "present": history.is_file(),
+                      "bytes": history.stat().st_size if history.is_file() else 0})
     journal = runtime_dir / "trading" / "demo-execution.sqlite3"
     inventory.append({"name": "demo-execution.sqlite3", "present": journal.is_file(),
                       "bytes": journal.stat().st_size if journal.is_file() else 0})

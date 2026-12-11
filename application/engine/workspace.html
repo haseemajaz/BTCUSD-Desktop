@@ -2740,7 +2740,13 @@ html{scrollbar-color:var(--bdr2) transparent}
       function alertLine(parts) {
         return parts.filter(Boolean).join(" · ");
       }
+      let alertVisibilityBusy = false;
       async function loadAlertVisibility() {
+        // Round 94: polls with its neighbours (5s), visibility-aware
+        // and non-overlapping; manual Refresh still forces a read.
+        if (alertVisibilityBusy || document.visibilityState === "hidden") return;
+        alertVisibilityBusy = true;
+        try {
         const hookBox = $("webhookStatus");
         const alertBox = $("alertHistory");
         try {
@@ -2777,6 +2783,9 @@ html{scrollbar-color:var(--bdr2) transparent}
           }
         } catch (e) {
           alertBox.innerHTML = "<span>Alert history unavailable: " + esc(e.message) + "</span>";
+        }
+        } finally {
+          alertVisibilityBusy = false;
         }
       }
       // Round 91 journal review: filter params + insights rendering.
@@ -4535,6 +4544,7 @@ html{scrollbar-color:var(--bdr2) transparent}
       loadDemo();
       setInterval(loadWorkspace, 3000);
       setInterval(pollHistory, 5000);
+      setInterval(loadAlertVisibility, 5000);
       setInterval(loadDemo, 5000);
       setInterval(connection, 1000);
     </script>

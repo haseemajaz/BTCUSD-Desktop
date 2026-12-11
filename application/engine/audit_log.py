@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 from runtime_utils import resolve_project_path, process_file_lock, strict_json_loads, aware_utc
 from _version import RULE_VERSION  # single source: _version.py
+import copy
 import threading
 import weakref
 from contextlib import contextmanager
@@ -20,6 +21,11 @@ from typing import Any
 class AuditLogger:
     _locks_guard = threading.Lock()
     _path_locks: weakref.WeakValueDictionary[str, threading.RLock] = weakref.WeakValueDictionary()
+    # Round 94: verified-snapshot cache keyed by resolved path.
+    # Identity is (size, mtime_ns, inode, SHA-256 of the exact bytes):
+    # any change to the file re-verifies fully, so fail-closed
+    # semantics are preserved; only the parse/chain re-check is saved.
+    _verified_cache: dict[str, tuple] = {}
 
     def __init__(self, path: str | Path = "data/audit_events.jsonl",
                  rule_version: str = RULE_VERSION):
@@ -168,13 +174,44 @@ class AuditLogger:
         except (OSError, UnicodeDecodeError) as exc:
             return {"ok": False, "checked": 0, "error": str(exc)}
 
+    def _file_identity(self, raw: bytes):
+        try:
+            stat = self.path.stat()
+            meta = (stat.st_size, stat.st_mtime_ns, stat.st_ino)
+        except OSError:
+            meta = (len(raw), None, None)
+        return (*meta, hashlib.sha256(raw).hexdigest())
+
     def load_verified(self):
-        """Return only the records from the same snapshot that was verified."""
+        """Return only the records from the same snapshot that was verified.
+
+        Round 94: an unchanged file (identical size/mtime/inode and
+        byte hash) serves the previously verified snapshot instead of
+        re-parsing and re-hashing every chain link per request. Any
+        change re-verifies fully; a corrupt file still raises and is
+        never cached."""
         with self._lock, process_file_lock(self.path):
-            result, rows = self._verify_lines(self._read_lines())
+            try:
+                raw = self.path.read_bytes()
+            except FileNotFoundError:
+                raw = b""
+            identity = self._file_identity(raw)
+            key = str(self.path.resolve())
+            cached = self._verified_cache.get(key)
+            if cached is not None and cached[0] == identity:
+                rows = copy.deepcopy(cached[1])
+                result = self._check_known_head(
+                    {"ok": True, "checked": len(rows)}, rows)
+                if not result["ok"]:
+                    raise ValueError(f"Invalid audit history: {result}")
+                return rows
+            result, rows = self._verify_lines(
+                raw.decode("utf-8").splitlines())
             result = self._check_known_head(result, rows)
             if not result["ok"]:
+                self._verified_cache.pop(key, None)
                 raise ValueError(f"Invalid audit history: {result}")
+            self._verified_cache[key] = (identity, copy.deepcopy(rows))
             return rows
 
     def signal(self, pattern, *, data_timestamp, filter_context: dict,

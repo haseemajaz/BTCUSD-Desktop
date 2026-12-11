@@ -67,8 +67,19 @@ def append_delivery_entry(path, entry, *, cap=DELIVERY_LOG_CAP):
     with process_file_lock(path):
         with path.open("a", encoding="utf-8") as handle:
             handle.write(line)
-        lines = path.read_text(encoding="utf-8").splitlines()
-        if len(lines) > cap:
+        # Round 94: tail-bounded cap check. A tampered/oversized file
+        # is never re-read whole on append; the newest tail window is
+        # enough to decide and to self-heal to the cap.
+        size = path.stat().st_size
+        window = max(DELIVERY_READ_BYTES, cap * 512)
+        with path.open("rb") as handle:
+            truncated = size > window
+            if truncated:
+                handle.seek(size - window)
+                handle.readline()  # drop the partial first line
+            text = handle.read().decode("utf-8", errors="replace")
+        lines = text.splitlines()
+        if truncated or len(lines) > cap:
             kept = []
             for raw_line in lines:
                 try:
