@@ -1,15 +1,70 @@
-"""Read-only journal review helpers (Round 91, Bundle A).
+"""Journal review helpers (Round 91 Bundle A; Round 92 Bundle B notes/tags/CSV).
 
 Pure aggregation over validated paper-trade records. Paper returns are
 in R, not money, so every figure here is an R figure; nothing in this
 module feeds the scanner, the gates, or any execution path.
 """
+import csv
+import io
+import re
 from datetime import date
 
 from runtime_utils import finite_number
 
 OUTCOMES = ("OPEN", "WIN", "LOSS", "INCONCLUSIVE")
 TEXT_EXPORT_CAP = 500
+NOTE_MAX_LENGTH = 1000
+TAG_MAX_COUNT = 8
+TAG_MAX_LENGTH = 24
+_TAG_RE = re.compile(r"^[a-z0-9][a-z0-9 _-]*$")
+
+
+def normalize_tags(raw):
+    """Validate/normalize journal tags from a comma string or list.
+    Returns a list of lowercase tags; raises ValueError on bad input.
+    Stored comma-joined; matching is exact per tag, case-insensitive."""
+    if raw is None:
+        return []
+    if isinstance(raw, str):
+        parts = raw.split(",")
+    elif isinstance(raw, (list, tuple)):
+        parts = list(raw)
+    else:
+        raise ValueError("Invalid journal tags")
+    tags = []
+    for part in parts:
+        if not isinstance(part, str):
+            raise ValueError("Invalid journal tags")
+        tag = " ".join(part.strip().lower().split())
+        if not tag:
+            continue
+        if len(tag) > TAG_MAX_LENGTH or not _TAG_RE.match(tag):
+            raise ValueError("Invalid journal tag")
+        if tag not in tags:
+            tags.append(tag)
+    if len(tags) > TAG_MAX_COUNT:
+        raise ValueError("Too many journal tags")
+    return tags
+
+
+def validate_note(raw):
+    if raw is None:
+        return ""
+    if not isinstance(raw, str):
+        raise ValueError("Invalid journal note")
+    note = raw.strip()
+    if len(note) > NOTE_MAX_LENGTH:
+        raise ValueError("Journal note is too long")
+    if any(ord(ch) < 0x20 and ch not in "\n\t" for ch in note):
+        raise ValueError("Journal note contains control characters")
+    return note
+
+
+def trade_tags(trade):
+    try:
+        return normalize_tags(trade.get("journal_tags") or "")
+    except ValueError:
+        return []
 
 
 def _opened_date(trade):
@@ -17,7 +72,7 @@ def _opened_date(trade):
 
 
 def filter_trades(trades, *, query="", setup="", timeframe="",
-                  date_from=None, date_to=None):
+                  date_from=None, date_to=None, tag=""):
     """Return the subset matching every supplied filter (newest first
     order is preserved from the caller)."""
     needle = query.strip().lower()
@@ -27,6 +82,8 @@ def filter_trades(trades, *, query="", setup="", timeframe="",
             continue
         if timeframe and trade.get("timeframe") != timeframe:
             continue
+        if tag and tag not in trade_tags(trade):
+            continue
         opened = _opened_date(trade)
         if date_from and opened < date_from:
             continue
@@ -35,7 +92,8 @@ def filter_trades(trades, *, query="", setup="", timeframe="",
         if needle:
             haystack = " ".join(str(trade.get(key, "")) for key in
                                 ("id", "symbol", "side", "timeframe",
-                                 "pattern", "status", "reason")).lower()
+                                 "pattern", "status", "reason",
+                                 "journal_note", "journal_tags")).lower()
             if needle not in haystack:
                 continue
         out.append(trade)
@@ -139,6 +197,12 @@ def format_journal_text(trades, summary, filters, *, cap=TEXT_EXPORT_CAP):
             f"{trade.get('pattern')} entry={trade.get('entry')} "
             f"sl={trade.get('sl')} tp={trade.get('tp')} "
             f"{trade.get('status')} {_fmt_r(trade.get('pnl_r') if finite_number(trade.get('pnl_r')) else None)}")
+        tags = trade_tags(trade)
+        if tags:
+            lines.append("    tags: " + ", ".join(tags))
+        note = str(trade.get("journal_note") or "").strip()
+        if note:
+            lines.append("    note: " + note.replace("\n", " / "))
     if len(trades) > cap:
         lines.append(f"… truncated at {cap} trades; narrow the filters for a full export.")
     lines.append("Quote-sampled simulation; not account P&L or profitability evidence.")
@@ -158,3 +222,32 @@ def parse_filter_date(value, label):
     if parsed.isoformat() != value:
         raise ValueError(f"Invalid {label} date")
     return value
+
+
+CSV_FIELDS = ("id", "opened_utc", "closed_utc", "symbol", "side",
+              "timeframe", "pattern", "entry", "sl", "tp", "status",
+              "exit_price", "pnl_r", "reason", "journal_tags",
+              "journal_note")
+
+
+def format_journal_csv(trades, *, cap=TEXT_EXPORT_CAP):
+    """CSV export of the filtered view (allowlisted fields only).
+    Spreadsheet formula injection is neutralised with a leading
+    apostrophe on text cells starting with = + - @ or tab/CR."""
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerow(CSV_FIELDS)
+    for trade in trades[:cap]:
+        row = []
+        for key in CSV_FIELDS:
+            value = trade.get(key)
+            if value is None:
+                row.append("")
+            elif isinstance(value, str):
+                if value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+                    value = "'" + value
+                row.append(value)
+            else:
+                row.append(value)
+        writer.writerow(row)
+    return buffer.getvalue()

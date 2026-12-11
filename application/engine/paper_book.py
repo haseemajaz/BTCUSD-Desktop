@@ -12,7 +12,9 @@ from runtime_utils import aware_utc, finite_number
 from live_safety import validate_live_quote, publication_readiness
 from patterns import Pattern, PatternType, Direction
 from signal_lifecycle import qualify_live_pattern, TIMEFRAME_SECONDS
-from journal_insights import filter_trades, format_journal_text, parse_filter_date, summarize
+from journal_insights import (filter_trades, format_journal_csv,
+    format_journal_text, normalize_tags, parse_filter_date, summarize,
+    trade_tags, validate_note)
 
 UTC=timezone.utc
 
@@ -51,15 +53,25 @@ class PaperBook:
             # Legacy OPEN rows have unknown provenance; never silently bind them
             # to the next account and invent a continuous quote path.
             tables=('paper_trades','paper_quotes')
-            needs_migration=any('context_key' not in {r[1] for r in db.execute('PRAGMA table_info('+table+')')} for table in tables)
+            # Round 92: journal note/tags columns on paper_trades.
+            journal_columns=('journal_note','journal_tags')
+            def _columns(table):
+                return {r[1] for r in db.execute('PRAGMA table_info('+table+')')}
+            needs_migration=(any('context_key' not in _columns(table) for table in tables)
+                             or any(c not in _columns('paper_trades') for c in journal_columns))
             if needs_migration:
                 db.execute('BEGIN IMMEDIATE')
                 for table in tables:
                     # Recheck after acquiring the lock: another owner may have
                     # completed the same migration while this caller waited.
-                    columns={r[1] for r in db.execute('PRAGMA table_info('+table+')')}
+                    columns=_columns(table)
                     if 'context_key' not in columns:
                         db.execute('ALTER TABLE '+table+' ADD COLUMN context_key TEXT')
+                columns=_columns('paper_trades')
+                for column in journal_columns:
+                    if column not in columns:
+                        db.execute('ALTER TABLE paper_trades ADD COLUMN '+column
+                                   +" TEXT NOT NULL DEFAULT ''")
             if db.execute('PRAGMA quick_check').fetchone()[0]!='ok':raise ValueError('Paper database integrity failure')
 
     @contextmanager
@@ -232,6 +244,17 @@ class PaperBook:
                 raise ValueError('side/outcome')
             for key in ('symbol','event_id','timeframe','pattern','reason'):
                 if not isinstance(row[key],str) or not row[key].strip():raise ValueError('text')
+            # Round 92 journal fields: absent in pre-migration dicts,
+            # length/charset-capped when present. Corrupt stored values
+            # fail validation like any other record fault (no repair).
+            def _field(key):
+                try:return row[key]
+                except (KeyError,IndexError,TypeError):return None
+            note=_field('journal_note');tags=_field('journal_tags')
+            if note is not None:validate_note(note)
+            if tags is not None and normalize_tags(tags)!=(
+                    [t for t in tags.split(',') if t] if isinstance(tags,str) else tags):
+                raise ValueError('journal tags not normalized')
             for key in ('entry','sl','tp','current_price'):
                 if not finite_number(row[key]) or row[key]<=0:raise ValueError('price')
             if not (row['sl']<row['entry']<row['tp'] if row['side']=='BUY' else row['tp']<row['entry']<row['sl']):
@@ -263,7 +286,8 @@ class PaperBook:
             raise ValueError('Invalid paper record; history requires review (no automatic repair)') from exc
 
     def history(self,*,limit=50,offset=0,selected_id=None,outcome="ALL",
-                query="",setup="",timeframe="",date_from=None,date_to=None):
+                query="",setup="",timeframe="",date_from=None,date_to=None,
+                tag=""):
         if type(limit) is not int or not 1<=limit<=200 or type(offset) is not int or not 0<=offset<=10000000:raise ValueError('Invalid history page')
         if selected_id is not None and (type(selected_id) is not int or not 1<=selected_id<=9223372036854775807):raise ValueError('Invalid selected trade ID')
         if outcome not in ('ALL','OPEN','WIN','LOSS','INCONCLUSIVE'):raise ValueError('Invalid outcome filter')
@@ -271,6 +295,9 @@ class PaperBook:
         if not isinstance(query,str) or len(query)>120:raise ValueError('Invalid journal search')
         if not isinstance(setup,str) or len(setup)>120:raise ValueError('Invalid journal setup filter')
         if timeframe not in ('',)+tuple(TIMEFRAME_SECONDS):raise ValueError('Invalid journal timeframe filter')
+        tag=normalize_tags(tag)
+        if len(tag)>1:raise ValueError('Invalid journal tag filter')
+        tag=tag[0] if tag else ''
         date_from=parse_filter_date(date_from,'from');date_to=parse_filter_date(date_to,'to')
         if date_from and date_to and date_from>date_to:raise ValueError('Journal date range is reversed')
         with self.db() as db:
@@ -294,10 +321,10 @@ class PaperBook:
             if not finite_number(pnl):raise ValueError('Paper return total is not finite; history requires review')
         matched=[r for r in all_rows if outcome=='ALL' or r['status']==outcome]
         matched=filter_trades(matched,query=query,setup=setup,timeframe=timeframe,
-                              date_from=date_from,date_to=date_to)
+                              date_from=date_from,date_to=date_to,tag=tag)
         insights=summarize(matched)
         filters=dict(outcome=outcome,query=query,setup=setup,timeframe=timeframe,
-                     date_from=date_from or '',date_to=date_to or '')
+                     date_from=date_from or '',date_to=date_to or '',tag=tag)
         return dict(selected_trade=dict(selected) if selected is not None else None,
                     trades=matched[offset:offset+limit],total=sum(totals.values()),
                     offset=offset,limit=limit,counts=totals,pnl_r=pnl,events=events,
@@ -305,4 +332,25 @@ class PaperBook:
                     model='Quote-sampled, spread included; no fees. Gaps >30s are inconclusive.',
                     insights=insights,filters=filters,
                     setups=sorted({r['pattern'] for r in all_rows}),
-                    journal_text=format_journal_text(matched,insights,filters))
+                    tags=sorted({t for r in all_rows for t in trade_tags(r)}),
+                    journal_text=format_journal_text(matched,insights,filters),
+                    journal_csv=format_journal_csv(matched))
+
+    def update_journal(self,trade_id,*,note=None,tags=None):
+        """Round 92: set a paper trade's journal note/tags. Paper
+        store only; never touches scanner/execution state. Raises
+        ValueError for bad input, LookupError for an unknown trade."""
+        if type(trade_id) is not int or not 1<=trade_id<=9223372036854775807:
+            raise ValueError('Invalid trade ID')
+        clean_note=validate_note(note)
+        clean_tags=','.join(normalize_tags(tags))
+        with self.db() as db:
+            db.execute('BEGIN IMMEDIATE')
+            row=db.execute('SELECT * FROM paper_trades WHERE id=?',(trade_id,)).fetchone()
+            if row is None:raise LookupError('Paper trade not found')
+            self.validate_record(row)
+            db.execute('UPDATE paper_trades SET journal_note=?,journal_tags=? WHERE id=?',
+                       (clean_note,clean_tags,trade_id))
+            updated=db.execute('SELECT * FROM paper_trades WHERE id=?',(trade_id,)).fetchone()
+            self.validate_record(updated)
+            return dict(updated)

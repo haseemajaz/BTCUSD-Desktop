@@ -7,7 +7,7 @@ import threading
 import signal
 from web_workers import WebWorkers, error_text
 from report_validation import validate_report_metrics, event_report_consistency
-from journal_insights import parse_filter_date
+from journal_insights import normalize_tags, parse_filter_date, validate_note
 
 _server_stop = threading.Event()
 import time
@@ -277,7 +277,7 @@ def workspace_page():
 @app.route("/api/paper/history")
 def api_paper_history():
     try:
-        for name in ("limit","offset","selected_id","outcome","q","setup","timeframe","from","to"):
+        for name in ("limit","offset","selected_id","outcome","q","setup","timeframe","from","to","tag"):
             if len(request.args.getlist(name))>1:raise ValueError("Duplicate page parameter")
         limit=int(request.args.get("limit","50"));offset=int(request.args.get("offset","0"))
         if not 1<=limit<=200 or not 0<=offset<=10000000:raise ValueError("Invalid page range")
@@ -294,6 +294,8 @@ def api_paper_history():
             if len(request.args.get(name,""))>120:raise ValueError("Invalid journal filter")
         if request.args.get("timeframe","") not in ("","M1","M5","M15","M30","H1","H4","D1","W1"):
             raise ValueError("Invalid journal timeframe filter")
+        tag_values=normalize_tags(request.args.get("tag",""))
+        if len(tag_values)>1:raise ValueError("Invalid journal tag filter")
         date_from=parse_filter_date(request.args.get("from") or None,"from")
         date_to=parse_filter_date(request.args.get("to") or None,"to")
         if date_from and date_to and date_from>date_to:raise ValueError("Journal date range is reversed")
@@ -302,10 +304,40 @@ def api_paper_history():
         data=_get_paper_book().history(limit=limit,offset=offset,selected_id=selected_id,outcome=outcome,
             query=request.args.get("q",""),setup=request.args.get("setup",""),
             timeframe=request.args.get("timeframe",""),
-            date_from=date_from,date_to=date_to)
+            date_from=date_from,date_to=date_to,
+            tag=tag_values[0] if tag_values else "")
         with paper_health_lock:data["service"]=dict(paper_health)
         return jsonify(data)
     except Exception as exc:return jsonify(error="Paper history unavailable: "+error_text(exc)),503
+
+
+@app.route("/api/paper/journal", methods=["POST"])
+def api_paper_journal():
+    """Round 92: edit one paper trade's journal note/tags. Paper
+    store only; the global mutation guard applies as for other POSTs.
+    Bad input is 400, unknown trade 404, corrupt store 503."""
+    payload=request.get_json(silent=True)
+    if not isinstance(payload,dict):
+        return jsonify(error="JSON object required"),400
+    if set(payload)-{"id","note","tags"}:
+        return jsonify(error="Unknown journal field"),400
+    trade_id=payload.get("id")
+    if type(trade_id) is not int or not 1<=trade_id<=9223372036854775807:
+        return jsonify(error="Invalid trade ID"),400
+    try:
+        note=validate_note(payload.get("note"))
+        tags=normalize_tags(payload.get("tags"))
+    except ValueError as exc:
+        return jsonify(error=str(exc)),400
+    try:
+        trade=_get_paper_book().update_journal(trade_id,note=note,tags=tags)
+    except LookupError:
+        return jsonify(error="Paper trade not found"),404
+    except ValueError as exc:
+        return jsonify(error="Paper journal unavailable: "+error_text(exc)),503
+    except Exception as exc:
+        return jsonify(error="Paper journal unavailable: "+error_text(exc)),503
+    return jsonify(ok=True,trade=trade)
 
 
 @app.route("/api/paper/equity")

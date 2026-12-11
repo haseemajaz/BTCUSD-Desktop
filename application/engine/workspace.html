@@ -1856,6 +1856,12 @@
 .journalinsights strong{color:var(--text)}
 .journalinsights .jsetup{border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:var(--panel2)}
 @media(forced-colors:active){.journalinsights .jsetup{border-color:CanvasText;background:Canvas}}
+/* Round 92 journal editor (note/tags on the selected paper trade). */
+.journaleditor{display:grid;gap:8px;border-top:1px solid var(--line);padding:12px 0 4px}
+.journaleditor label{display:grid;gap:4px;margin:0;color:var(--muted);font-size:var(--fs-14)}
+.journaleditor textarea,.journaleditor input{min-height:40px}
+.journaleditor .jrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.journaleditor .jstatus{color:var(--muted);font-size:var(--fs-14)}
 </style>
 <style id="shared-design-tokens">
 /* SHARED-DESIGN-TOKENS:BEGIN — generated from application/engine/shared.css; do not edit here */
@@ -2442,6 +2448,18 @@ html{scrollbar-color:var(--bdr2) transparent}
               connection failure.
             </div>
           </div>
+          <form class="journaleditor" id="journalEditor">
+            <label>Journal note (selected trade)
+              <textarea id="journalNote" rows="3" maxlength="1000" placeholder="Why did you take / skip / review this setup?"></textarea>
+            </label>
+            <label>Tags (comma-separated, max 8)
+              <input id="journalTags" type="text" maxlength="200" placeholder="e.g. breakout, london, a-grade">
+            </label>
+            <div class="jrow">
+              <button type="submit" id="journalSave" disabled>Save note &amp; tags</button>
+              <span class="jstatus" id="journalSaveStatus" role="status"></span>
+            </div>
+          </form>
         </aside>
       </div>
       <div class="activity-heading">
@@ -2495,6 +2513,7 @@ html{scrollbar-color:var(--bdr2) transparent}
             <button id="refreshHistory">Refresh history</button>
             <button id="exportHistory" aria-describedby="historyExportHelp" disabled>Save page · JSON</button>
             <button id="exportJournalText" disabled>Save journal · text</button>
+            <button id="exportJournalCsv" disabled>Save journal · CSV</button>
             </div>
             <div class="journalfilters" role="group" aria-label="Journal review filters">
               <label>Search<input id="journalQuery" type="search" maxlength="120" placeholder="setup, side, reason…"></label>
@@ -2502,8 +2521,9 @@ html{scrollbar-color:var(--bdr2) transparent}
               <label>Timeframe<select id="journalTimeframe">
                 <option value="">All timeframes</option><option>M1</option><option>M5</option><option>M15</option><option>M30</option><option>H1</option><option>H4</option><option>D1</option><option>W1</option>
               </select></label>
-              <label>Opened from<input id="journalFrom" type="date"></label>
-              <label>Opened to<input id="journalTo" type="date"></label>
+              <label>Opened from (UTC)<input id="journalFrom" type="date"></label>
+              <label>Opened to (UTC)<input id="journalTo" type="date"></label>
+              <label>Tag<select id="journalTag"><option value="">All tags</option></select></label>
             </div>
             <div class="historyhelp">
               <span id="historyPauseHelp">Pausing affects this view only.</span>
@@ -2701,6 +2721,7 @@ html{scrollbar-color:var(--bdr2) transparent}
         add("timeframe", $("journalTimeframe").value);
         add("from", $("journalFrom").value);
         add("to", $("journalTo").value);
+        add("tag", $("journalTag").value);
         return parts.length ? "&" + parts.join("&") : "";
       }
       function journalR(value) {
@@ -2736,6 +2757,14 @@ html{scrollbar-color:var(--bdr2) transparent}
           if (select.innerHTML !== options) select.innerHTML = options;
           select.value = current;
         }
+        const tagSelect = $("journalTag");
+        if (Array.isArray(data.tags)) {
+          const currentTag = tagSelect.value;
+          const tagOptions = "<option value=\"\">All tags</option>" +
+            data.tags.map((name) => "<option" + (name === currentTag ? " selected" : "") + ">" + esc(name) + "</option>").join("");
+          if (tagSelect.innerHTML !== tagOptions) tagSelect.innerHTML = tagOptions;
+          tagSelect.value = currentTag;
+        }
       }
       function exportJournalText() {
         if (!historyVerified() || typeof historyData.journal_text !== "string") return;
@@ -2749,6 +2778,65 @@ html{scrollbar-color:var(--bdr2) transparent}
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      function exportJournalCsv() {
+        if (!historyVerified() || typeof historyData.journal_csv !== "string") return;
+        const url = URL.createObjectURL(
+          new Blob([historyData.journal_csv], { type: "text/csv" }),
+        );
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "BTCUSD-paper-journal.csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      // Round 92 journal editor: bound to the selected trade; values
+      // sync only when the selection changes so auto-refresh never
+      // clobbers typing.
+      let journalEditorTradeId = null;
+      function syncJournalEditor() {
+        const save = $("journalSave");
+        if (!selected) {
+          journalEditorTradeId = null;
+          save.disabled = true;
+          return;
+        }
+        save.disabled = false;
+        if (journalEditorTradeId !== selected.id) {
+          journalEditorTradeId = selected.id;
+          $("journalNote").value = selected.journal_note || "";
+          $("journalTags").value = (selected.journal_tags || "").split(",").filter(Boolean).join(", ");
+          $("journalSaveStatus").textContent = "";
+        }
+      }
+      async function saveJournalEditor(event) {
+        event.preventDefault();
+        if (!selected) return;
+        const status = $("journalSaveStatus");
+        $("journalSave").disabled = true;
+        status.textContent = "Saving…";
+        try {
+          const response = await fetch("/api/paper/journal", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              id: selected.id,
+              note: $("journalNote").value,
+              tags: $("journalTags").value,
+            }),
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw Error(data.error || ("HTTP " + response.status));
+          status.textContent = "Saved.";
+          journalEditorTradeId = null; // resync from the refreshed record
+          await loadHistory(offset, activeOutcome);
+        } catch (error) {
+          status.textContent = "Save failed: " + error.message;
+        } finally {
+          $("journalSave").disabled = !selected;
+        }
       }
       async function getJSON(url) {
         const c = new AbortController(),
@@ -2847,6 +2935,13 @@ html{scrollbar-color:var(--bdr2) transparent}
               (t.status === "WIN" ? t.pnl_r <= 0 : t.pnl_r >= 0)
         )
           throw Error("Invalid trade outcome/return");
+        if (
+          (t.journal_note != null &&
+            (typeof t.journal_note !== "string" || t.journal_note.length > 1000)) ||
+          (t.journal_tags != null &&
+            (typeof t.journal_tags !== "string" || t.journal_tags.length > 200))
+        )
+          throw Error("Invalid journal fields");
         if (
           t.closed_utc != null &&
           (!explicitTime(t.closed_utc) ||
@@ -3661,6 +3756,8 @@ html{scrollbar-color:var(--bdr2) transparent}
           !historyVerified() || !historyData.trades.length;
         $("exportJournalText").disabled =
           !historyVerified() || typeof historyData.journal_text !== "string";
+        $("exportJournalCsv").disabled =
+          !historyVerified() || typeof historyData.journal_csv !== "string";
         const unverified = workspaceUnverified(),
           live = isCurrent(),
           c = serverState?.connection || {},
@@ -4007,11 +4104,13 @@ html{scrollbar-color:var(--bdr2) transparent}
         if (!selected) {
           $("tradeDetail").innerHTML =
             "<p>No saved trade selected on this page.</p>";
+          syncJournalEditor();
           return;
         }
         const t = selected;
         $("tradeDetail").innerHTML =
           `<div class="eyebrow">${esc(t.side)} / ${esc(t.timeframe)} / ${esc(t.symbol)}</div><h3 style="margin-top:8px">${esc(t.pattern)}</h3><div class="tradelevel"><span>Paper entry</span><strong>${fmt(t.entry)}</strong></div><div class="tradelevel"><span>Stop loss</span><strong style="color:var(--red)">${fmt(t.sl)}</strong></div><div class="tradelevel"><span>Take profit</span><strong style="color:var(--green)">${fmt(t.tp)}</strong></div><div class="tradelevel"><span>Simulated return</span><strong>${num(t.pnl_r) ? t.pnl_r.toFixed(2) + "R" : t.status === "INCONCLUSIVE" ? "Inconclusive · no R" : "Open · awaiting outcome"}</strong></div><div class="note">${esc(t.reason)}<br>Opened ${esc(t.opened_utc)}${t.closed_utc ? "<br>Closed " + esc(t.closed_utc) : ""}</div>`;
+        syncJournalEditor();
       }
       function validRows(rows) {
         if (!Array.isArray(rows)) return [];
@@ -4303,12 +4402,14 @@ html{scrollbar-color:var(--bdr2) transparent}
         loadHistory(0, $("outcomeFilter").value);
       $("exportHistory").onclick = exportHistoryPage;
       $("exportJournalText").onclick = exportJournalText;
+      $("exportJournalCsv").onclick = exportJournalCsv;
+      $("journalEditor").addEventListener("submit", saveJournalEditor);
       let journalSearchTimer = null;
       $("journalQuery").addEventListener("input", () => {
         clearTimeout(journalSearchTimer);
         journalSearchTimer = setTimeout(() => loadHistory(0), 350);
       });
-      ["journalSetup", "journalTimeframe", "journalFrom", "journalTo"].forEach(
+      ["journalSetup", "journalTimeframe", "journalFrom", "journalTo", "journalTag"].forEach(
         (id) => ($(id).onchange = () => loadHistory(0)),
       );
       $("refreshHistory").onclick = () => loadHistory();
