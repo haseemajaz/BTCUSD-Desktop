@@ -383,6 +383,9 @@ html{scrollbar-color:var(--bdr2) transparent}
       <label>Run A <select id="run-a"></select></label>
       <label>Run B <select id="run-b"></select></label>
       <button type="button" id="run-compare-btn">Compare</button>
+      <button type="button" id="run-export-csv">Export CSV</button>
+      <button type="button" id="run-export-json">Export JSON</button>
+      <button type="button" id="run-clear-history">Clear history</button>
     </div>
     <div id="run-compare" role="status" aria-label="Two-run comparison"></div>
     <div style="overflow-x:auto"><table>
@@ -1003,6 +1006,29 @@ async function loadRunHistory(){
   }
 }
 document.getElementById('run-compare-btn').addEventListener('click',btRenderRunCompare);
+function btDownloadHistory(format){
+  const a=document.createElement('a');
+  a.href='/api/backtest/history?export='+format;
+  a.download='BTCUSD-backtest-run-history.'+format;
+  document.body.appendChild(a);a.click();a.remove();
+}
+document.getElementById('run-export-csv').addEventListener('click',()=>btDownloadHistory('csv'));
+document.getElementById('run-export-json').addEventListener('click',()=>btDownloadHistory('json'));
+document.getElementById('run-clear-history').addEventListener('click',async()=>{
+  if(!window.confirm('Clear all stored backtest run summaries? This cannot be undone.'))return;
+  const note=document.getElementById('run-history-note');
+  try{
+    const r=await fetch('/api/backtest/history/clear',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({confirm:true})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d?.error||'Clear failed');
+    note.textContent='Cleared '+d.cleared+' stored run(s).';
+    await loadRunHistory();
+  }catch(e){
+    note.textContent='Clear history failed: '+e.message;
+  }
+});
 document.getElementById('run-a').addEventListener('change',btRenderRunCompare);
 document.getElementById('run-b').addEventListener('change',btRenderRunCompare);
 installShortcutHelp('Research keyboard shortcuts',[

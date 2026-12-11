@@ -1,4 +1,4 @@
-"""Backtest run history (Round 93 Bundle D).
+"""Backtest run history (Round 93 Bundle D; Round 94 robustness/export).
 
 Bounded summaries of completed runs beside the existing results
 file, so two runs can be compared instead of each run overwriting
@@ -11,6 +11,7 @@ records, no account data.
 import hashlib
 import json
 import math
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -18,11 +19,15 @@ from runtime_utils import atomic_json_write, process_file_lock, strict_json_load
 
 HISTORY_FILENAME = "backtest_run_history.json"
 HISTORY_CAP = 50
+# Round 94: load bound. Fifty allowlisted summaries are tens of KB;
+# anything near this size is junk or tampering, not history.
+HISTORY_MAX_BYTES = 1024 * 1024
 
 METRIC_FIELDS = ("total_trades", "wins", "losses", "win_rate",
                  "total_r", "avg_win_r", "avg_loss_r", "profit_factor",
                  "expectancy_r", "max_drawdown_r",
                  "average_holding_bars", "adequate_sample")
+_RUN_ID_RE = re.compile(r"^[0-9a-f]{16}(-[0-9]+)?$")
 PARAM_FIELDS = ("requested_timeframes", "requested_bars_per_timeframe",
                 "warmup_bars", "spread_price_units",
                 "slippage_price_units", "commission_per_lot_per_side",
@@ -53,7 +58,12 @@ def summarize_run(results, *, recorded_utc=None):
     metrics = {}
     for field in METRIC_FIELDS:
         value = results.get(field)
-        metrics[field] = value if isinstance(value, bool) else _number(value)
+        # Round 94: only adequate_sample is legitimately boolean;
+        # a boolean metric (total_trades: true) is rejected to None.
+        if field == "adequate_sample":
+            metrics[field] = value if isinstance(value, bool) else None
+        else:
+            metrics[field] = _number(value)
     params = {}
     for field in PARAM_FIELDS:
         value = coverage.get(field, engine.get(field))
@@ -98,7 +108,11 @@ def _clean_stored(raw):
                        "history_coverage": params, **params},
             **metrics,
         }
-        return summarize_run(rebuilt, recorded_utc=raw.get("recorded_utc"))
+        clean = summarize_run(rebuilt, recorded_utc=raw.get("recorded_utc"))
+        stored_id = raw.get("run_id")
+        if isinstance(stored_id, str) and _RUN_ID_RE.match(stored_id):
+            clean["run_id"] = stored_id
+        return clean
     except (ValueError, TypeError):
         return None
 
@@ -108,6 +122,15 @@ def load_history(path):
     corrupt content degrades to empty-with-note, never an exception
     that could block the results view."""
     path = Path(path)
+    try:
+        size = path.stat().st_size
+    except FileNotFoundError:
+        return [], ""
+    except OSError as exc:
+        return [], f"Run history unreadable: {type(exc).__name__}"
+    if size > HISTORY_MAX_BYTES:
+        return [], (f"Run history file is oversized ({size} bytes, "
+                    f"limit {HISTORY_MAX_BYTES}); showing no stored runs.")
     try:
         text = path.read_text(encoding="utf-8")
     except FileNotFoundError:
@@ -120,17 +143,24 @@ def load_history(path):
         return [], "Run history file is corrupt; showing no stored runs."
     if not isinstance(payload, list):
         return [], "Run history file is corrupt; showing no stored runs."
+    # Round 94: validate only the newest HISTORY_CAP entries; older
+    # overflow is reported accurately instead of re-validating junk.
+    overflow = max(0, len(payload) - HISTORY_CAP)
     runs = []
     dropped = 0
-    for raw in payload:
+    for raw in payload[-HISTORY_CAP:]:
         clean = _clean_stored(raw)
         if clean is None:
             dropped += 1
         else:
             runs.append(clean)
-    note = (f"{dropped} stored run(s) were invalid and skipped."
-            if dropped else "")
-    return list(reversed(runs[-HISTORY_CAP:])), note
+    notes = []
+    if overflow:
+        notes.append(f"{overflow} older stored run(s) beyond the "
+                     f"{HISTORY_CAP}-run bound were not loaded.")
+    if dropped:
+        notes.append(f"{dropped} stored run(s) were invalid and skipped.")
+    return list(reversed(runs)), " ".join(notes)
 
 
 def record_run(path, results, *, recorded_utc=None):
@@ -144,6 +174,73 @@ def record_run(path, results, *, recorded_utc=None):
     with process_file_lock(path):
         existing, _note = load_history(path)
         runs = list(reversed(existing))  # back to oldest-first
+        # Round 94: identical same-second runs share a content digest;
+        # make the stored id unique with an explicit suffix instead of
+        # silently deduping a real second run.
+        taken = {run.get("run_id") for run in runs}
+        if summary["run_id"] in taken:
+            suffix = 2
+            while f"{summary['run_id']}-{suffix}" in taken:
+                suffix += 1
+            summary = {**summary, "run_id": f"{summary['run_id']}-{suffix}"}
         runs.append(summary)
         atomic_json_write(path, runs[-HISTORY_CAP:])
     return summary
+
+
+def clear_history(path):
+    """Remove all stored run summaries; return how many were stored.
+    Bounded load first, so an oversized/corrupt file reports 0 and is
+    replaced with an empty history."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with process_file_lock(path):
+        existing, _note = load_history(path)
+        atomic_json_write(path, [])
+    return len(existing)
+
+
+def _csv_cell(value):
+    if value is None:
+        return ""
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + value
+    return value
+
+
+HISTORY_CSV_FIELDS = ("run_id", "recorded_utc", "generated_utc", "engine",
+                      "data_fingerprint") + METRIC_FIELDS
+
+
+def format_history_csv(runs):
+    """CSV of stored summaries (allowlisted fields, explicit count,
+    formula-safe). Research evidence, not profitability proof."""
+    import csv
+    import io
+    rows = runs if isinstance(runs, list) else []
+    buffer = io.StringIO()
+    buffer.write("# BTCUSD backtest run history (stored summaries; "
+                 f"research evidence, not profitability proof): "
+                 f"{len(rows)} runs, newest first.\n")
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerow(HISTORY_CSV_FIELDS)
+    for run in rows:
+        metrics = run.get("metrics") if isinstance(
+            run.get("metrics"), dict) else {}
+        writer.writerow([_csv_cell(run.get(key) if key in run
+                                   else metrics.get(key))
+                         for key in HISTORY_CSV_FIELDS])
+    return buffer.getvalue()
+
+
+def format_history_json(runs, note=""):
+    """JSON export of stored summaries with explicit count."""
+    rows = runs if isinstance(runs, list) else []
+    return json.dumps({
+        "format": "BTCUSD backtest run history",
+        "exported_runs": len(rows),
+        "note": note,
+        "model": "Stored run summaries (allowlisted metrics and "
+                 "provenance); research evidence, not profitability proof.",
+        "runs": rows,
+    }, indent=2) + "\n"

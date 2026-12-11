@@ -1229,17 +1229,55 @@ def api_bt_results():
 def api_bt_history():
     """Round 93: bounded stored run summaries for two-run
     comparison. Corrupt history degrades to empty-with-note and
-    never blocks the results view."""
+    never blocks the results view. Round 94: ?export=csv|json
+    downloads the stored summaries."""
     try:
         limit = _bounded_limit_arg(50, 50)
+        exports = request.args.getlist("export")
+        if len(exports) > 1:
+            raise ValueError("Duplicate export parameter")
+        export = exports[0] if exports else ""
+        if export not in ("", "csv", "json"):
+            raise ValueError("Invalid export parameter")
     except ValueError as exc:
         return jsonify(error=str(exc)), 400
-    from backtest_history import HISTORY_FILENAME, load_history
+    from backtest_history import (HISTORY_FILENAME, format_history_csv,
+                                  format_history_json, load_history)
     runs, note = load_history(BASE_DIR / HISTORY_FILENAME)
+    if export == "csv":
+        return Response(format_history_csv(runs[:limit]),
+                        mimetype="text/csv",
+                        headers={"Content-Disposition":
+                                 "attachment; filename="
+                                 "BTCUSD-backtest-run-history.csv"})
+    if export == "json":
+        return Response(format_history_json(runs[:limit], note),
+                        mimetype="application/json",
+                        headers={"Content-Disposition":
+                                 "attachment; filename="
+                                 "BTCUSD-backtest-run-history.json"})
     return jsonify(runs=runs[:limit], total_stored=len(runs), note=note,
                    model="Stored run summaries (allowlisted metrics and "
                          "provenance); research evidence, not "
                          "profitability proof.")
+
+
+@app.route("/api/backtest/history/clear", methods=["POST"])
+def api_bt_history_clear():
+    """Round 94: clear stored run summaries. Behind the global
+    mutation guard; explicit confirmation required in the body."""
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict) or set(payload) - {"confirm"}:
+        return jsonify(error="JSON object with confirm required"), 400
+    if payload.get("confirm") is not True:
+        return jsonify(error="Explicit confirmation required"), 400
+    from backtest_history import HISTORY_FILENAME, clear_history
+    try:
+        cleared = clear_history(BASE_DIR / HISTORY_FILENAME)
+    except OSError as exc:
+        return jsonify(error="Run history unavailable: "
+                       + _public_error(exc)), 503
+    return jsonify(ok=True, cleared=cleared)
 
 
 @app.route("/api/backtest/run", methods=["POST", "OPTIONS"])
