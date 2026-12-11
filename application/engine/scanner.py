@@ -144,8 +144,14 @@ class BTCUSDScanner:
         self.dedup = AlertDeduplicator(cooldown_minutes=self.cfg["alert_cooldown"])
         # Validated at load; an invalid configured URL fails loudly
         # here rather than silently never delivering.
-        self.webhook = WebhookAlerter(self.cfg.get("alert_webhook_url", ""),
-                                      cooldown_minutes=self.cfg["alert_cooldown"])
+        self.webhook = WebhookAlerter(
+            self.cfg.get("alert_webhook_url", ""),
+            cooldown_minutes=self.cfg["alert_cooldown"],
+            # Round 93: persisted (bounded, URL-free) so the server's
+            # /api/webhook/status can show deliveries after this
+            # scanner process exits.
+            delivery_log_path=resolve_project_path(
+                "data/webhook_deliveries.jsonl"))
         self.dash  = GUIDashboard() if self.cfg["dashboard"] else None
         self.sf    = SignalFilter(
             min_confidence=self.cfg["min_confidence"],
@@ -961,7 +967,10 @@ def run_webhook_test(url, alerter_factory=None):
         return 2
     factory = alerter_factory or WebhookAlerter
     try:
-        alerter = factory(url)
+        alerter = factory(
+            url,
+            delivery_log_path=resolve_project_path(
+                "data/webhook_deliveries.jsonl"))
     except ValueError:
         print("Webhook test: configured URL is invalid "
               "(https required; credentials in the URL are rejected).")

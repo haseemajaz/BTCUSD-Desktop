@@ -8,6 +8,8 @@ import signal
 from web_workers import WebWorkers, error_text
 from report_validation import validate_report_metrics, event_report_consistency
 from journal_insights import normalize_tags, parse_filter_date, validate_note
+from alert_visibility import (DELIVERY_LOG_FILENAME, read_delivery_log,
+                              summarize_audit_events)
 
 _server_stop = threading.Event()
 import time
@@ -338,6 +340,62 @@ def api_paper_journal():
     except Exception as exc:
         return jsonify(error="Paper journal unavailable: "+error_text(exc)),503
     return jsonify(ok=True,trade=trade)
+
+
+def _bounded_limit_arg(default, maximum):
+    """One optional ?limit= argument, strictly bounded (400 on abuse)."""
+    values = request.args.getlist("limit")
+    if len(values) > 1:
+        raise ValueError("Duplicate limit parameter")
+    if not values:
+        return default
+    raw = values[0]
+    if not raw.isascii() or not raw.isdecimal() or len(raw) > 3:
+        raise ValueError("Invalid limit parameter")
+    limit = int(raw)
+    if not 1 <= limit <= maximum:
+        raise ValueError("Invalid limit parameter")
+    return limit
+
+
+@app.route("/api/webhook/status")
+def api_webhook_status():
+    """Round 93: persisted webhook delivery log (scanner-owned).
+    Time/outcome/status/kind only — the URL is never stored or
+    exposed; configuration lives in the scanner process."""
+    try:
+        limit = _bounded_limit_arg(50, 200)
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+    try:
+        data = read_delivery_log(DATA_DIR / DELIVERY_LOG_FILENAME,
+                                 limit=limit)
+    except OSError as exc:
+        return jsonify(error="Webhook status unavailable: "
+                       + _public_error(exc)), 503
+    data["note"] = ("Persisted delivery outcomes from the scanner "
+                    "process; the webhook URL is never stored.")
+    return jsonify(data)
+
+
+@app.route("/api/alerts/history")
+def api_alerts_history():
+    """Round 93: alert history from the hash-chained audit log,
+    verified before display and reduced to allowlisted fields."""
+    try:
+        limit = _bounded_limit_arg(50, 200)
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+    try:
+        from audit_log import AuditLogger
+        rows = AuditLogger(DATA_DIR / "audit_events.jsonl").load_verified()
+    except Exception as exc:
+        return jsonify(error="Alert history unavailable: "
+                       + _public_error(exc)), 503
+    return jsonify(alerts=summarize_audit_events(rows, limit=limit),
+                   verified_rows=len(rows),
+                   note="Allowlisted alert decisions from the verified "
+                        "audit chain; not a raw payload dump.")
 
 
 @app.route("/api/paper/equity")

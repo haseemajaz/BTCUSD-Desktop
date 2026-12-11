@@ -2587,6 +2587,26 @@ html{scrollbar-color:var(--bdr2) transparent}
           </div>
         </div>
       </section>
+      <section class="panel" id="alertVisibility" aria-label="Alert and webhook visibility">
+        <div class="panelhead">
+          <div>
+            <h2>Alerts &amp; webhook delivery</h2>
+            <div class="subline">
+              Verified audit decisions and persisted webhook outcomes ·
+              the webhook URL is never stored or shown
+            </div>
+          </div>
+          <div class="tools">
+            <button id="refreshAlerts" type="button">Refresh alerts</button>
+          </div>
+        </div>
+        <div class="journalinsights" id="webhookStatus" role="status" aria-label="Webhook delivery status">
+          <span>Webhook delivery status loads with the workspace.</span>
+        </div>
+        <div class="journalinsights" id="alertHistory" role="status" aria-label="Recent alert decisions">
+          <span>Alert history loads with the workspace.</span>
+        </div>
+      </section>
       <footer>
         <p id="modelNote">
           Simulation is sampled, not a tick-by-tick fill guarantee. A quote gap
@@ -2712,6 +2732,52 @@ html{scrollbar-color:var(--bdr2) transparent}
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // Round 93 alert & webhook visibility: read-only panels over
+      // /api/webhook/status and /api/alerts/history. Server reduces
+      // both to allowlisted fields; rendering escapes everything.
+      function alertLine(parts) {
+        return parts.filter(Boolean).join(" · ");
+      }
+      async function loadAlertVisibility() {
+        const hookBox = $("webhookStatus");
+        const alertBox = $("alertHistory");
+        try {
+          const r = await fetch("/api/webhook/status?limit=10", { cache: "no-store" });
+          const d = await r.json();
+          if (!r.ok || !Array.isArray(d.entries)) throw new Error(d.error || "unavailable");
+          if (!d.exists || !d.entries.length) {
+            hookBox.innerHTML = "<span>No webhook deliveries recorded yet. Configure --webhook-url on the scanner to enable the opt-in channel.</span>";
+          } else {
+            hookBox.innerHTML = d.entries.slice().reverse().map((e) =>
+              "<span class=\"jsetup\">" + esc(alertLine([
+                String(e.time_utc || "").replace("T", " ").slice(0, 19),
+                e.kind, e.outcome,
+                e.http_status ? "HTTP " + e.http_status : "",
+              ])) + "</span>").join("");
+          }
+        } catch (e) {
+          hookBox.innerHTML = "<span>Webhook status unavailable: " + esc(e.message) + "</span>";
+        }
+        try {
+          const r = await fetch("/api/alerts/history?limit=10", { cache: "no-store" });
+          const d = await r.json();
+          if (!r.ok || !Array.isArray(d.alerts)) throw new Error(d.error || "unavailable");
+          if (!d.alerts.length) {
+            alertBox.innerHTML = "<span>No alert decisions in the verified audit log yet.</span>";
+          } else {
+            alertBox.innerHTML = d.alerts.map((a) =>
+              "<span class=\"jsetup\">" + esc(alertLine([
+                String(a.time_utc || "").replace("T", " ").slice(0, 19),
+                a.event_type, a.pattern, a.timeframe, a.side,
+                a.grade ? "grade " + a.grade : "",
+                a.reason || "",
+              ])) + "</span>").join("");
+          }
+        } catch (e) {
+          alertBox.innerHTML = "<span>Alert history unavailable: " + esc(e.message) + "</span>";
+        }
       }
       // Round 91 journal review: filter params + insights rendering.
       // Read-only; aggregates come from the server over the full
@@ -4431,6 +4497,7 @@ html{scrollbar-color:var(--bdr2) transparent}
         (id) => ($(id).onchange = () => loadHistory(0)),
       );
       $("refreshHistory").onclick = () => loadHistory();
+      $("refreshAlerts").onclick = () => loadAlertVisibility();
       function pollHistory() {
         if (!historyPaused) return loadHistory(offset, activeOutcome, true);
       }
@@ -4456,6 +4523,7 @@ html{scrollbar-color:var(--bdr2) transparent}
       new ResizeObserver(draw).observe($("chart"));
       loadWorkspace();
       loadHistory();
+      loadAlertVisibility();
       loadDemo();
       setInterval(loadWorkspace, 3000);
       setInterval(pollHistory, 5000);

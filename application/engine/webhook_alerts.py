@@ -15,9 +15,14 @@ an order. The channel is off until a URL is configured. Safety shape
   endpoint never blocks the scanner alert path; a delivery log
   (time, outcome, HTTP status — never the URL) backs status();
   payload notes are capped; send_test() exercises the same path.
+- Round 93: the delivery log optionally persists to a bounded file
+  under the data dir so the server can show it after the scanner
+  process exits; logger/record faults can never kill the worker;
+  close() timeout is a total budget.
 """
 import collections
 import json
+import time
 import queue
 import threading
 from datetime import datetime, timezone
@@ -26,6 +31,7 @@ import urllib.parse
 import urllib.request
 
 from alerts import AlertDeduplicator, signal_logger
+from alert_visibility import append_delivery_entry
 
 LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
 MAX_URL_LENGTH = 2048
@@ -118,7 +124,8 @@ class WebhookAlerter:
     """
 
     def __init__(self, url="", cooldown_minutes=15, opener=None,
-                 timeout=5.0, logger=None, queue_cap=QUEUE_CAP):
+                 timeout=5.0, logger=None, queue_cap=QUEUE_CAP,
+                 delivery_log_path=None):
         self._url = validate_webhook_url(url) if url else ""
         self._dedup = AlertDeduplicator(cooldown_minutes=cooldown_minutes)
         self._opener = opener or _default_opener
@@ -130,12 +137,24 @@ class WebhookAlerter:
         self._closed = False
         self._log_lock = threading.Lock()
         self._delivery_log = collections.deque(maxlen=DELIVERY_LOG_CAP)
+        # Round 93: optional bounded persisted log (data dir). The URL
+        # is never written to it; entries are allowlisted on write.
+        self._delivery_log_path = delivery_log_path
+        self._persist_errors = 0
 
     @property
     def enabled(self):
         return bool(self._url)
 
     # -- delivery log / status -------------------------------------
+    def _safe_log(self, message, *args):
+        """A raising logger must never kill delivery or the worker
+        (Round 93 probe: it stranded the whole queue)."""
+        try:
+            self._logger.warning(message, *args)
+        except Exception:
+            pass
+
     def _record(self, outcome, status=None, kind="alert"):
         entry = {
             "time_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -145,6 +164,14 @@ class WebhookAlerter:
         }
         with self._log_lock:
             self._delivery_log.append(entry)
+        if self._delivery_log_path is not None:
+            try:
+                append_delivery_entry(self._delivery_log_path, entry)
+            except Exception:
+                # Persistence is visibility, not delivery: count the
+                # fault for status() and keep delivering.
+                with self._log_lock:
+                    self._persist_errors += 1
         return entry
 
     def status(self):
@@ -155,6 +182,8 @@ class WebhookAlerter:
             "enabled": self.enabled,
             "queued": self._queue.qsize(),
             "closed": self._closed,
+            "persisted": self._delivery_log_path is not None,
+            "persist_errors": self._persist_errors,
             "last": recent[-1] if recent else None,
             "recent": recent,
         }
@@ -166,7 +195,7 @@ class WebhookAlerter:
         try:
             url = validate_webhook_url(self._url)  # re-validate at delivery
         except ValueError:
-            self._logger.warning("Webhook alert skipped: configured URL is invalid")
+            self._safe_log("Webhook alert skipped: configured URL is invalid")
             self._record("invalid_url", kind=kind)
             return False, None
         body = json.dumps(payload).encode("utf-8")
@@ -184,18 +213,18 @@ class WebhookAlerter:
                 close()
         except urllib.error.HTTPError as exc:
             # Includes refused redirects (3xx). Status only, no URL.
-            self._logger.warning(
+            self._safe_log(
                 "Webhook alert failed: HTTP %s (redirects are refused)",
                 exc.code)
             self._record("http_error", exc.code, kind=kind)
             return False, exc.code
         except Exception as exc:  # network, TLS, timeout, ...
-            self._logger.warning("Webhook alert failed: %s",
+            self._safe_log("Webhook alert failed: %s",
                                  type(exc).__name__)
             self._record("network_error", kind=kind)
             return False, None
         if not isinstance(status, int) or not 200 <= status < 300:
-            self._logger.warning("Webhook alert failed: HTTP %s", status)
+            self._safe_log("Webhook alert failed: HTTP %s", status)
             self._record("http_error", status if isinstance(status, int) else None,
                          kind=kind)
             return False, status if isinstance(status, int) else None
@@ -247,9 +276,12 @@ class WebhookAlerter:
                 try:
                     self.send(item)
                 except Exception as exc:  # worker must survive anything
-                    self._logger.warning("Webhook alert failed: %s",
-                                         type(exc).__name__)
-                    self._record("network_error")
+                    self._safe_log("Webhook alert failed: %s",
+                                   type(exc).__name__)
+                    try:
+                        self._record("network_error")
+                    except Exception:
+                        pass
             finally:
                 self._queue.task_done()
 
@@ -265,16 +297,19 @@ class WebhookAlerter:
         try:
             self._queue.put_nowait(pattern)
         except queue.Full:
-            self._logger.warning(
+            self._safe_log(
                 "Webhook alert dropped: delivery queue is full")
             self._record("dropped_queue_full")
             return False
         return True
 
     def flush(self, timeout=None):
-        """Wait until queued deliveries finish (tests/shutdown)."""
+        """Wait until queued deliveries finish (tests/shutdown).
+        Restarts a dead worker first so queued items cannot strand."""
         if self._worker is None:
-            return True
+            return self._queue.empty()
+        if not self._worker.is_alive() and not self._queue.empty():
+            self._ensure_worker()
         done = threading.Event()
 
         def _waiter():
@@ -285,13 +320,25 @@ class WebhookAlerter:
         return done.wait(timeout)
 
     def close(self, timeout=10.0):
-        """Stop accepting work, drain (bounded), stop the worker."""
+        """Stop accepting work and drain within a TOTAL budget of
+        ``timeout`` seconds (Round 93: previously flush budget plus a
+        fixed 2s join). Returns True only when the queue drained.
+        Items still queued at the deadline may deliver afterwards on
+        the daemon worker — close() returning False is the signal
+        that shutdown did not wait for them; send_async() after
+        close() is always dropped."""
         self._closed = True
-        drained = self.flush(timeout=timeout)
+        deadline = time.monotonic() + max(0.0, float(timeout))
+        drained = self.flush(timeout=max(0.0, deadline - time.monotonic()))
         if self._worker is not None and self._worker.is_alive():
             try:
                 self._queue.put_nowait(None)
             except queue.Full:
-                pass
-            self._worker.join(timeout=2.0)
+                # Queue still full of undelivered items: queue the
+                # sentinel behind them so the worker exits after the
+                # backlog instead of blocking on get() forever.
+                threading.Thread(target=self._queue.put, args=(None,),
+                                 name="webhook-alerts-stop",
+                                 daemon=True).start()
+            self._worker.join(timeout=max(0.0, deadline - time.monotonic()))
         return drained

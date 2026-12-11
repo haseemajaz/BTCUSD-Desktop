@@ -185,7 +185,9 @@ class CliTestTests(unittest.TestCase):
         node = next(n for n in tree.body
                     if isinstance(n, ast.FunctionDef)
                     and n.name == "run_webhook_test")
-        env = {"WebhookAlerter": WebhookAlerter}
+        from runtime_utils import resolve_project_path
+        env = {"WebhookAlerter": WebhookAlerter,
+               "resolve_project_path": resolve_project_path}
         exec(compile(ast.Module(body=[node], type_ignores=[]),
                      "scanner.py", "exec"), env)
         out = io.StringIO()
@@ -202,12 +204,12 @@ class CliTestTests(unittest.TestCase):
         self.assertNotIn("example.com", out)
 
     def test_delivered_exit_0_failed_exit_1(self):
-        ok_factory = lambda url: alerter(lambda r, timeout: FakeResponse(204))
+        ok_factory = lambda url, **kw: alerter(lambda r, timeout: FakeResponse(204))
         code, out = self._run("https://example.com/hook/secret-token",
                               factory=ok_factory)
         self.assertEqual(code, 0)
         self.assertNotIn("secret-token", out)
-        bad_factory = lambda url: alerter(lambda r, timeout: FakeResponse(500))
+        bad_factory = lambda url, **kw: alerter(lambda r, timeout: FakeResponse(500))
         code, out = self._run("https://example.com/hook/secret-token",
                               factory=bad_factory)
         self.assertEqual(code, 1)
