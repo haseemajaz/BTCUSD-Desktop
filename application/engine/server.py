@@ -315,9 +315,10 @@ def api_paper_history():
 
 @app.route("/api/paper/journal", methods=["POST"])
 def api_paper_journal():
-    """Round 92: edit one paper trade's journal note/tags. Paper
-    store only; the global mutation guard applies as for other POSTs.
-    Bad input is 400, unknown trade 404, corrupt store 503."""
+    """Round 92/93: edit one paper trade's journal note/tags.
+    Partial: an absent or null field is unchanged, explicit empty
+    clears. Paper store only; bad input 400, unknown trade 404,
+    corrupt store 503."""
     payload=request.get_json(silent=True)
     if not isinstance(payload,dict):
         return jsonify(error="JSON object required"),400
@@ -327,8 +328,10 @@ def api_paper_journal():
     if type(trade_id) is not int or not 1<=trade_id<=9223372036854775807:
         return jsonify(error="Invalid trade ID"),400
     try:
-        note=validate_note(payload.get("note"))
-        tags=normalize_tags(payload.get("tags"))
+        note=(validate_note(payload["note"])
+              if payload.get("note") is not None else None)
+        tags=(normalize_tags(payload["tags"])
+              if payload.get("tags") is not None else None)
     except ValueError as exc:
         return jsonify(error=str(exc)),400
     try:

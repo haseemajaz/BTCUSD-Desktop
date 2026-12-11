@@ -264,8 +264,8 @@ class PaperBook:
                 try:return row[key]
                 except (KeyError,IndexError,TypeError):return None
             note=_field('journal_note');tags=_field('journal_tags')
-            if note is not None:validate_note(note)
-            if tags is not None and normalize_tags(tags)!=(
+            if journal_fields and note is not None:validate_note(note)
+            if journal_fields and tags is not None and normalize_tags(tags)!=(
                     [t for t in tags.split(',') if t] if isinstance(tags,str) else tags):
                 raise ValueError('journal tags not normalized')
             for key in ('entry','sl','tp','current_price'):
@@ -350,20 +350,38 @@ class PaperBook:
                     journal_csv=format_journal_csv(matched))
 
     def update_journal(self,trade_id,*,note=None,tags=None):
-        """Round 92: set a paper trade's journal note/tags. Paper
-        store only; never touches scanner/execution state. Raises
-        ValueError for bad input, LookupError for an unknown trade."""
+        """Round 92/93: edit a paper trade's journal note/tags.
+        Partial semantics: None means unchanged, explicit empty
+        ("" / []) clears. Self-heal: when only the stored note/tags
+        are corrupt, the editor that owns those fields may repair
+        them (an unchanged corrupt field resets to empty); any other
+        record corruption still fails closed. Paper store only.
+        Raises ValueError for bad input, LookupError if unknown."""
         if type(trade_id) is not int or not 1<=trade_id<=9223372036854775807:
             raise ValueError('Invalid trade ID')
-        clean_note=validate_note(note)
-        clean_tags=','.join(normalize_tags(tags))
+        clean_note=validate_note(note) if note is not None else None
+        clean_tags=','.join(normalize_tags(tags)) if tags is not None else None
         with self.db() as db:
             db.execute('BEGIN IMMEDIATE')
             row=db.execute('SELECT * FROM paper_trades WHERE id=?',(trade_id,)).fetchone()
             if row is None:raise LookupError('Paper trade not found')
-            self.validate_record(row)
+            # Everything except the journal fields must be sound;
+            # corrupt note/tags alone must not brick their own editor.
+            self.validate_record(row,journal_fields=False)
+            if clean_note is None:
+                try:clean_note=validate_note(row['journal_note'])
+                except ValueError:clean_note=''  # heal corrupt stored note
+            if clean_tags is None:
+                stored=row['journal_tags']
+                try:
+                    parsed=normalize_tags(stored)
+                    if parsed!=([t for t in stored.split(',') if t]
+                                if isinstance(stored,str) else stored):
+                        raise ValueError('journal tags not normalized')
+                    clean_tags=','.join(parsed)
+                except ValueError:clean_tags=''  # heal corrupt stored tags
             db.execute('UPDATE paper_trades SET journal_note=?,journal_tags=? WHERE id=?',
                        (clean_note,clean_tags,trade_id))
             updated=db.execute('SELECT * FROM paper_trades WHERE id=?',(trade_id,)).fetchone()
-            self.validate_record(updated)
+            self.validate_record(updated)  # healing write re-validated
             return dict(updated)

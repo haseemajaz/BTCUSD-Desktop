@@ -2832,6 +2832,14 @@ html{scrollbar-color:var(--bdr2) transparent}
           html += "<span class=\"jsetup\">" + esc(row.name) + " · n=" + row.count +
             " · " + rowRate + " · " + journalR(row.total_r) + "</span>";
         }
+        if (Array.isArray(ins.by_tag) && ins.by_tag.length) {
+          html += "<span>By tag (multi-tag trades count under each tag):</span>";
+          for (const row of ins.by_tag.slice(0, 8)) {
+            const rowRate = num(row.win_rate) ? row.win_rate.toFixed(0) + "%" : "—";
+            html += "<span class=\"jsetup\">#" + esc(row.name) + " · n=" + row.count +
+              " · " + rowRate + " · " + journalR(row.total_r) + "</span>";
+          }
+        }
         if (box.innerHTML !== html) box.innerHTML = html;
         const select = $("journalSetup");
         if (Array.isArray(data.setups)) {

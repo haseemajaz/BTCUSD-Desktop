@@ -1,4 +1,4 @@
-"""Journal review helpers (Round 91 Bundle A; Round 92 Bundle B notes/tags/CSV).
+"""Journal review helpers (R91 journal; R92 notes/tags/CSV; R93 honesty/by-tag).
 
 Pure aggregation over validated paper-trade records. Paper returns are
 in R, not money, so every figure here is an R figure; nothing in this
@@ -127,6 +127,36 @@ def _group(trades, key):
     return rows
 
 
+def _group_by_tag(trades):
+    """Per-tag aggregates. A multi-tag trade counts under each of
+    its tags (labelled as such in the UI), so tag counts can sum
+    to more than the trade count."""
+    buckets = {}
+    for trade in trades:
+        for tag in trade_tags(trade):
+            bucket = buckets.setdefault(tag, {"name": tag, "count": 0,
+                                              "wins": 0, "losses": 0,
+                                              "total_r": 0.0})
+            bucket["count"] += 1
+            if trade.get("status") == "WIN":
+                bucket["wins"] += 1
+            elif trade.get("status") == "LOSS":
+                bucket["losses"] += 1
+            if finite_number(trade.get("pnl_r")):
+                bucket["total_r"] += float(trade["pnl_r"])
+    rows = []
+    for bucket in buckets.values():
+        decided = bucket["wins"] + bucket["losses"]
+        rows.append({
+            **bucket,
+            "decided": decided,
+            "win_rate": (bucket["wins"] / decided * 100.0) if decided else None,
+            "avg_r": (bucket["total_r"] / decided) if decided else None,
+        })
+    rows.sort(key=lambda row: (-row["count"], row["name"]))
+    return rows
+
+
 def summarize(trades):
     """Aggregate a filtered journal set. Win rate and averages use
     decided (WIN/LOSS) trades only; OPEN and INCONCLUSIVE never count
@@ -158,12 +188,13 @@ def summarize(trades):
         "avg_win_r": (sum(win_r) / len(win_r)) if win_r else None,
         "avg_loss_r": (sum(loss_r) / len(loss_r)) if loss_r else None,
         "by_setup": _group(trades, "pattern"),
+        "by_tag": _group_by_tag(trades),
         "by_outcome": _group(trades, "status"),
         "by_timeframe": _group(trades, "timeframe"),
     }
 
 
-R_BUCKETS = (("≤-2R", None, -2.0), ("-2..-1R", -2.0, -1.0),
+R_BUCKETS = (("<-2R", None, -2.0), ("-2..-1R", -2.0, -1.0),
              ("-1..0R", -1.0, 0.0), ("0..1R", 0.0, 1.0),
              ("1..2R", 1.0, 2.0), ("≥2R", 2.0, None))
 
@@ -214,6 +245,13 @@ def format_journal_text(trades, summary, filters, *, cap=TEXT_EXPORT_CAP):
         lines.append(f"  {row['name']}: n={row['count']} decided={row['decided']} "
                      f"win%={rate} total={_fmt_r(row['total_r'])} "
                      f"avg={_fmt_r(row['avg_r'])}")
+    if summary.get("by_tag"):
+        lines.append("By tag (multi-tag trades count under each tag):")
+        for row in summary["by_tag"]:
+            rate = "—" if row["win_rate"] is None else f"{row['win_rate']:.0f}%"
+            lines.append(f"  {row['name']}: n={row['count']} decided={row['decided']} "
+                         f"win%={rate} total={_fmt_r(row['total_r'])} "
+                         f"avg={_fmt_r(row['avg_r'])}")
     lines += ["", "Trades (newest first):"]
     for trade in trades[:cap]:
         lines.append(
@@ -275,4 +313,10 @@ def format_journal_csv(trades, *, cap=TEXT_EXPORT_CAP):
             else:
                 row.append(value)
         writer.writerow(row)
+    if len(trades) > cap:
+        # Round 93: never truncate silently — an archived journal
+        # must not look complete when it is not.
+        writer.writerow([
+            f"# TRUNCATED: exported {cap} of {len(trades)} matching "
+            "trades; narrow the filters for a full export."])
     return buffer.getvalue()
