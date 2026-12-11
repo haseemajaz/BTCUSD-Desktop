@@ -8,7 +8,9 @@ import signal
 from web_workers import WebWorkers, error_text
 from report_validation import validate_report_metrics, event_report_consistency
 from journal_insights import normalize_tags, parse_filter_date, validate_note
-from alert_visibility import (DELIVERY_LOG_FILENAME, format_alert_history_csv,
+from alert_visibility import (ALERT_EVENT_TYPES, ALERT_SIDES,
+                              ALERT_TIMEFRAMES, DELIVERY_LOG_FILENAME,
+                              format_alert_history_csv,
                               format_delivery_csv, read_delivery_log,
                               summarize_audit_events)
 
@@ -401,29 +403,44 @@ def api_webhook_status():
 
 @app.route("/api/alerts/history")
 def api_alerts_history():
-    """Round 93: alert history from the hash-chained audit log,
-    verified before display and reduced to allowlisted fields."""
+    """Round 93/95: alert history from the hash-chained audit log,
+    verified before display and reduced to allowlisted fields.
+    Optional event_type/side/timeframe filters (allowlisted values
+    only) compose with limit and format; bad filters are 400,
+    a corrupt chain stays 503."""
     try:
         limit = _bounded_limit_arg(50, 200)
         fmt = _format_arg()
+        filters = {}
+        for name, allowed in (("event_type", ALERT_EVENT_TYPES),
+                              ("side", ALERT_SIDES),
+                              ("timeframe", ALERT_TIMEFRAMES)):
+            values = request.args.getlist(name)
+            if len(values) > 1:
+                raise ValueError(f"Duplicate {name} parameter")
+            value = values[0] if values else ""
+            if value and value not in allowed:
+                raise ValueError(f"Invalid alert {name} filter")
+            filters[name] = value
     except ValueError as exc:
         return jsonify(error=str(exc)), 400
     try:
         from audit_log import AuditLogger
         rows = AuditLogger(DATA_DIR / "audit_events.jsonl").load_verified()
+        alerts = summarize_audit_events(rows, limit=limit, **filters)
     except Exception as exc:
         return jsonify(error="Alert history unavailable: "
                        + _public_error(exc)), 503
     if fmt == "csv":
         return Response(
-            format_alert_history_csv(
-                summarize_audit_events(rows, limit=limit),
-                verified_rows=len(rows)),
+            format_alert_history_csv(alerts, verified_rows=len(rows),
+                                     filters=filters),
             mimetype="text/csv",
             headers={"Content-Disposition":
                      "attachment; filename=BTCUSD-alert-history.csv"})
-    return jsonify(alerts=summarize_audit_events(rows, limit=limit),
+    return jsonify(alerts=alerts,
                    verified_rows=len(rows),
+                   filters=filters,
                    note="Allowlisted alert decisions from the verified "
                         "audit chain; not a raw payload dump.")
 

@@ -2599,6 +2599,25 @@ html{scrollbar-color:var(--bdr2) transparent}
             </div>
           </div>
           <div class="tools">
+            <label>Event
+              <select id="alertEventFilter" aria-label="Filter alert history by event type">
+                <option value="">All events</option>
+                <option value="signal_decision">Signal decision</option>
+                <option value="paper_admission">Paper admission</option>
+                <option value="entry_lifecycle_block">Entry lifecycle block</option>
+                <option value="candle_matrix_block">Candle matrix block</option>
+                <option value="vote_block">Vote block</option>
+                <option value="drift_quarantine">Drift quarantine</option>
+                <option value="news_block">News block</option>
+              </select>
+            </label>
+            <label>Side
+              <select id="alertSideFilter" aria-label="Filter alert history by side">
+                <option value="">Both sides</option>
+                <option value="BUY">BUY</option>
+                <option value="SELL">SELL</option>
+              </select>
+            </label>
             <button id="refreshAlerts" type="button">Refresh alerts</button>
             <button id="exportAlertsCsv" type="button">Save alerts · CSV</button>
             <button id="exportWebhookCsv" type="button">Save deliveries · CSV</button>
@@ -2745,6 +2764,34 @@ html{scrollbar-color:var(--bdr2) transparent}
         return parts.filter(Boolean).join(" · ");
       }
       let alertVisibilityBusy = false;
+      // Round 95: alert-history filters over allowlisted fields;
+      // the selects persist via the Round 94 prefs helpers with
+      // validated restore (unknown values drop to "all").
+      function alertHistoryQuery(limit) {
+        const parts = ["limit=" + limit];
+        const eventType = $("alertEventFilter").value;
+        const side = $("alertSideFilter").value;
+        if (eventType) parts.push("event_type=" + encodeURIComponent(eventType));
+        if (side) parts.push("side=" + encodeURIComponent(side));
+        return parts.join("&");
+      }
+      function persistAlertFilters() {
+        writeViewPrefs("btcusd_workspace_alert_filters", {
+          eventType: $("alertEventFilter").value,
+          side: $("alertSideFilter").value,
+        });
+      }
+      function restoreAlertFilters() {
+        const prefs = readViewPrefs("btcusd_workspace_alert_filters");
+        if (!prefs) return;
+        if (["", "signal_decision", "paper_admission",
+             "entry_lifecycle_block", "candle_matrix_block",
+             "vote_block", "drift_quarantine", "news_block"]
+            .includes(prefs.eventType))
+          $("alertEventFilter").value = prefs.eventType;
+        if (["", "BUY", "SELL"].includes(prefs.side))
+          $("alertSideFilter").value = prefs.side;
+      }
       async function loadAlertVisibility() {
         // Round 94: polls with its neighbours (5s), visibility-aware
         // and non-overlapping; manual Refresh still forces a read.
@@ -2771,11 +2818,11 @@ html{scrollbar-color:var(--bdr2) transparent}
           hookBox.innerHTML = "<span>Webhook status unavailable: " + esc(e.message) + "</span>";
         }
         try {
-          const r = await fetch("/api/alerts/history?limit=10", { cache: "no-store" });
+          const r = await fetch("/api/alerts/history?" + alertHistoryQuery(10), { cache: "no-store" });
           const d = await r.json();
           if (!r.ok || !Array.isArray(d.alerts)) throw new Error(d.error || "unavailable");
           if (!d.alerts.length) {
-            alertBox.innerHTML = "<span>No alert decisions in the verified audit log yet.</span>";
+            alertBox.innerHTML = "<span>No alert decisions match the current filter in the verified audit log.</span>";
           } else {
             alertBox.innerHTML = d.alerts.map((a) =>
               "<span class=\"jsetup\">" + esc(alertLine([
@@ -2827,6 +2874,19 @@ html{scrollbar-color:var(--bdr2) transparent}
           "<span>Avg/decided <strong>" + journalR(ins.avg_r) + "</strong></span>" +
           "<span>Avg win <strong>" + journalR(ins.avg_win_r) + "</strong></span>" +
           "<span>Avg loss <strong>" + journalR(ins.avg_loss_r) + "</strong></span>";
+        // Round 95 streaks: decided trades only; open/inconclusive
+        // break nothing and count for nothing (stated in the strip).
+        if (ins.streaks && Number.isSafeInteger(ins.streaks.decided)) {
+          if (!ins.streaks.decided) {
+            html += "<span>Streaks (decided only; open/inconclusive ignored): no decided trades yet</span>";
+          } else {
+            const word = ins.streaks.current_outcome === "WIN" ? "win" : "loss";
+            const n = ins.streaks.current_count;
+            html += "<span>Streaks (decided only; open/inconclusive ignored): current <strong>" +
+              n + " " + word + (n === 1 ? "" : "s") + "</strong> · longest <strong>" +
+              ins.streaks.longest_win + "W / " + ins.streaks.longest_loss + "L</strong></span>";
+          }
+        }
         if (Array.isArray(ins.r_distribution) && ins.decided > 0) {
           const peak = Math.max(...ins.r_distribution.map((b) => b.count), 1);
           html += "<span class=\"rdist\" role=\"img\" aria-label=\"Decided-trade R distribution: " +
@@ -4560,9 +4620,15 @@ html{scrollbar-color:var(--bdr2) transparent}
       );
       $("refreshHistory").onclick = () => loadHistory();
       $("refreshAlerts").onclick = () => loadAlertVisibility();
+      ["alertEventFilter", "alertSideFilter"].forEach((id) => {
+        $(id).onchange = () => {
+          persistAlertFilters();
+          loadAlertVisibility();
+        };
+      });
       $("exportAlertsCsv").onclick = () => {
         const a = document.createElement("a");
-        a.href = "/api/alerts/history?format=csv&limit=200";
+        a.href = "/api/alerts/history?format=csv&" + alertHistoryQuery(200);
         a.download = "BTCUSD-alert-history.csv";
         document.body.appendChild(a); a.click(); a.remove();
       };
@@ -4662,6 +4728,7 @@ html{scrollbar-color:var(--bdr2) transparent}
         ["Tab", "Move through controls"],
       ]);
       restoreJournalFilters();
+      restoreAlertFilters();
       loadWorkspace();
       loadHistory();
       loadAlertVisibility();

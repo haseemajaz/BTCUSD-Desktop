@@ -1,5 +1,5 @@
 """Journal review helpers (R91 journal; R92 notes/tags/CSV; R93 honesty/by-tag;
-R94 by-timeframe rendering + by-session).
+R94 by-timeframe rendering + by-session; R95 win/loss streaks).
 
 Pure aggregation over validated paper-trade records. Paper returns are
 in R, not money, so every figure here is an R figure; nothing in this
@@ -214,6 +214,32 @@ def _group_by_session(trades):
     return rows
 
 
+def _streaks(trades):
+    """Current/longest win/loss streaks (Round 95). Decided trades
+    only, chronological by opened stamp then id: OPEN and
+    INCONCLUSIVE break nothing and count for nothing (stated in
+    the UI strip), so an open trade never ends a streak."""
+    decided = [t for t in trades if t.get("status") in ("WIN", "LOSS")]
+    decided.sort(key=lambda t: (str(t.get("opened_utc", "")),
+                                t.get("id") if type(t.get("id")) is int
+                                else 0))
+    longest = {"WIN": 0, "LOSS": 0}
+    run_outcome = None
+    run_length = 0
+    for trade in decided:
+        outcome = trade["status"]
+        run_length = run_length + 1 if outcome == run_outcome else 1
+        run_outcome = outcome
+        longest[outcome] = max(longest[outcome], run_length)
+    return {
+        "current_outcome": run_outcome,
+        "current_count": run_length,
+        "longest_win": longest["WIN"],
+        "longest_loss": longest["LOSS"],
+        "decided": len(decided),
+    }
+
+
 def summarize(trades):
     """Aggregate a filtered journal set. Win rate and averages use
     decided (WIN/LOSS) trades only; OPEN and INCONCLUSIVE never count
@@ -249,6 +275,7 @@ def summarize(trades):
         "by_outcome": _group(trades, "status"),
         "by_timeframe": _group(trades, "timeframe"),
         "by_session": _group_by_session(trades),
+        "streaks": _streaks(trades),
     }
 
 
@@ -280,6 +307,20 @@ def _fmt_r(value):
     return "—" if value is None else f"{value:+.2f}R"
 
 
+def _streak_line(streaks):
+    """One honest streak line for the text export (Round 95)."""
+    if not streaks.get("decided"):
+        return ("Streaks (decided only; open/inconclusive ignored): "
+                "no decided trades yet.")
+    outcome = streaks.get("current_outcome")
+    word = "win" if outcome == "WIN" else "loss"
+    count = streaks.get("current_count") or 0
+    return (f"Streaks (decided only; open/inconclusive ignored): "
+            f"current {count} {word}{'s' if count != 1 else ''}, "
+            f"longest {streaks.get('longest_win', 0)} wins / "
+            f"{streaks.get('longest_loss', 0)} losses.")
+
+
 def format_journal_text(trades, summary, filters, *, cap=TEXT_EXPORT_CAP):
     """Plain-text export of the filtered view (allowlisted fields only:
     no broker identity/context, no raw events)."""
@@ -295,6 +336,7 @@ def format_journal_text(trades, summary, filters, *, cap=TEXT_EXPORT_CAP):
                          else f"{summary['win_rate']:.1f}%")
         + f"  Total: {_fmt_r(summary['total_r'])}"
         + f"  Avg/decided: {_fmt_r(summary['avg_r'])}",
+        _streak_line(summary.get("streaks") or {}),
         "",
         "By setup:",
     ]

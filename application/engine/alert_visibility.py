@@ -1,4 +1,4 @@
-"""Alert & webhook visibility (Round 93 Bundle A).
+"""Alert & webhook visibility (Round 93 Bundle A; R95 filtering).
 
 The scanner is a separate process from the web server, so the
 webhook delivery log used to die with it and the hash-chained audit
@@ -139,22 +139,40 @@ def _clean_number(value):
     return value if math.isfinite(value) else None
 
 
-def summarize_audit_events(rows, *, limit=50):
+ALERT_SIDES = ("BUY", "SELL")
+ALERT_TIMEFRAMES = ("M1", "M5", "M15", "M30", "H1", "H4", "D1", "W1")
+
+
+def summarize_audit_events(rows, *, limit=50, event_type="", side="",
+                           timeframe=""):
     """Newest-first allowlisted alert summaries from verified audit
     rows. Only named scalar fields survive; nested payloads (vote
-    internals, matrices, trade plans) never reach the API."""
+    internals, matrices, trade plans) never reach the API.
+
+    Round 95: optional filters over allowlisted fields only
+    (event type / side / timeframe), validated here so a bad
+    filter is a caller error, never a silent unfiltered read.
+    Filtering applies before the limit, so limit counts matches."""
     if type(limit) is not int or not 1 <= limit <= 200:
         raise ValueError("Invalid alert history limit")
+    if event_type and event_type not in ALERT_EVENT_TYPES:
+        raise ValueError("Invalid alert event type filter")
+    if side and side not in ALERT_SIDES:
+        raise ValueError("Invalid alert side filter")
+    if timeframe and timeframe not in ALERT_TIMEFRAMES:
+        raise ValueError("Invalid alert timeframe filter")
     out = []
     for row in reversed(rows):
         if not isinstance(row, dict):
             continue
-        event_type = row.get("event_type")
-        if event_type not in ALERT_EVENT_TYPES:
+        row_type = row.get("event_type")
+        if row_type not in ALERT_EVENT_TYPES:
+            continue
+        if event_type and row_type != event_type:
             continue
         entry = {
             "time_utc": _clean_text(row.get("event_time_utc"), 40),
-            "event_type": event_type,
+            "event_type": row_type,
             "pattern": _clean_text(row.get("pattern") or row.get("name")),
             "timeframe": _clean_text(row.get("timeframe"), 8),
             "side": _clean_text(row.get("side") or row.get("signal"), 8),
@@ -171,7 +189,11 @@ def summarize_audit_events(rows, *, limit=50):
                     if reason:
                         break
         entry["reason"] = reason
-        if event_type == "paper_admission":
+        if side and entry["side"] != side:
+            continue
+        if timeframe and entry["timeframe"] != timeframe:
+            continue
+        if row_type == "paper_admission":
             trade_id = row.get("trade_id")
             entry["trade_id"] = trade_id if type(trade_id) is int else None
             admission = row.get("portfolio_risk")
@@ -214,7 +236,7 @@ ALERT_CSV_FIELDS = ("time_utc", "event_type", "pattern", "timeframe",
                     "side", "grade", "ranking_score", "reason")
 
 
-def format_alert_history_csv(alerts, *, verified_rows=None):
+def format_alert_history_csv(alerts, *, verified_rows=None, filters=None):
     """CSV of allowlisted alert summaries (Round 94). Same fields
     the panel shows; explicit row count; formula-safe."""
     import csv
@@ -223,9 +245,15 @@ def format_alert_history_csv(alerts, *, verified_rows=None):
     buffer = io.StringIO()
     verified = (f" from {verified_rows} verified audit rows"
                 if type(verified_rows) is int else "")
+    active = ""
+    if isinstance(filters, dict):
+        parts = [f"{key}={value}" for key, value in filters.items()
+                 if value]
+        if parts:
+            active = "; filters: " + ", ".join(parts)
     buffer.write("# BTCUSD alert history (allowlisted decisions from "
                  f"the verified audit chain): {len(rows)} alerts"
-                 f"{verified}, newest first.\n")
+                 f"{verified}{active}, newest first.\n")
     writer = csv.writer(buffer, lineterminator="\n")
     writer.writerow(ALERT_CSV_FIELDS)
     for alert in rows:
