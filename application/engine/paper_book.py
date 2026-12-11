@@ -24,6 +24,9 @@ class PaperBook:
     # realised total or open count changed; retention capped.
     SNAPSHOT_MIN_INTERVAL=60
     SNAPSHOT_RETENTION=10000
+    # Round 95: journal-event markers on the equity curve are
+    # capped; denser ranges cluster instead of dropping silently.
+    JOURNAL_MARKER_CAP=120
     def __init__(self,path):
         self.path=Path(path);self.path.parent.mkdir(parents=True,exist_ok=True)
         with self.db(create=True) as db:
@@ -250,9 +253,77 @@ class PaperBook:
             keep.add(min(window,key=lambda i:rows[i]['equity_r']))
         return [rows[i] for i in sorted(keep)]
 
+    def _journal_markers(self,range_name,now):
+        """Round 95: paper-trade open/close markers for the equity
+        curve, range-scoped like the snapshots and built from the
+        same validated records the journal uses. Display only:
+        markers never alter the series, sampling, or drawdown.
+        Dense ranges cluster into at most JOURNAL_MARKER_CAP
+        buckets with explicit counts — nothing drops silently."""
+        spans={'session':86400,'week':7*86400,'all':None}
+        span=spans[range_name]
+        cutoff=None
+        if span is not None:
+            from datetime import timedelta
+            cutoff=now-timedelta(seconds=span)
+        with self.db() as db:
+            db.execute('BEGIN')
+            trades=[dict(r) for r in db.execute(
+                'SELECT * FROM paper_trades ORDER BY id ASC')]
+        events=[]
+        for trade in trades:
+            self.validate_record(trade)
+            opened=self.timestamp(trade['opened_utc'])
+            if cutoff is None or opened>=cutoff:
+                events.append(dict(time_utc=trade['opened_utc'],
+                                   kind='open',trade_id=trade['id'],
+                                   status=trade['status'],
+                                   pattern=trade['pattern'],count=1,
+                                   opens=1,closes=0,wins=0,losses=0,
+                                   inconclusive=0))
+            if trade['status']!='OPEN' and trade['closed_utc']:
+                closed=self.timestamp(trade['closed_utc'])
+                if cutoff is None or closed>=cutoff:
+                    events.append(dict(
+                        time_utc=trade['closed_utc'],kind='close',
+                        trade_id=trade['id'],status=trade['status'],
+                        pattern=trade['pattern'],count=1,opens=0,
+                        closes=1,
+                        wins=1 if trade['status']=='WIN' else 0,
+                        losses=1 if trade['status']=='LOSS' else 0,
+                        inconclusive=1 if trade['status']=='INCONCLUSIVE'
+                        else 0))
+        events.sort(key=lambda e:(e['time_utc'],e['trade_id'],
+                                 0 if e['kind']=='open' else 1))
+        total=len(events)
+        if total<=self.JOURNAL_MARKER_CAP:
+            return events,total,False
+        first=self.timestamp(events[0]['time_utc'])
+        last=self.timestamp(events[-1]['time_utc'])
+        span_seconds=max(1.0,(last-first).total_seconds())
+        width=span_seconds/self.JOURNAL_MARKER_CAP
+        buckets={}
+        for event in events:
+            offset=(self.timestamp(event['time_utc'])-first).total_seconds()
+            index=min(self.JOURNAL_MARKER_CAP-1,int(offset/width))
+            bucket=buckets.get(index)
+            if bucket is None:
+                bucket=dict(time_utc=event['time_utc'],kind='cluster',
+                            trade_id=None,status=None,pattern=None,
+                            count=0,opens=0,closes=0,wins=0,losses=0,
+                            inconclusive=0)
+                buckets[index]=bucket
+            for key in ('count','opens','closes','wins','losses',
+                        'inconclusive'):
+                bucket[key]+=event[key]
+        return [buckets[i] for i in sorted(buckets)],total,True
+
     def equity_series(self,range_name="session",*,now=None):
         """Snapshot points for session (24h) / week (7d) / all."""
+        now=aware_utc(now or datetime.now(UTC),'Paper equity read')
         rows,max_drawdown=self._equity_rows(range_name,now=now)
+        markers,markers_total,markers_clustered=self._journal_markers(
+            range_name,now)
         total=len(rows)
         sampled=self._sample_equity(rows)
         latest=rows[-1] if rows else None
@@ -266,6 +337,9 @@ class PaperBook:
                     latest=latest,
                     change_r=(rows[-1]['equity_r']-rows[0]['equity_r']) if len(rows)>1 else None,
                     drawdown_scope='within the selected range',
+                    journal_markers=markers,
+                    markers_total=markers_total,
+                    markers_clustered=markers_clustered,
                     mode='PAPER ONLY',
                     model='Cumulative simulated R (realised + open mark); not account equity.')
 

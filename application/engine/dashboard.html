@@ -2230,7 +2230,64 @@ function paperEqValidate(d){
        (p.drawdown_r != null && !Number.isFinite(p.drawdown_r)) ||
        !Number.isSafeInteger(p.open_trades)) throw Error('Invalid paper equity point');
   }
+  if(d.journal_markers!=null){
+    if(!Array.isArray(d.journal_markers)) throw Error('Invalid paper equity markers');
+    for(const m of d.journal_markers){
+      if(!m || typeof m.time_utc !== 'string' ||
+         !['open','close','cluster'].includes(m.kind) ||
+         !Number.isSafeInteger(m.count) || m.count < 1)
+        throw Error('Invalid paper equity marker');
+    }
+  }
   return d;
+}
+function paperEqMarkerNote(d){
+  const total = Number.isSafeInteger(d.markers_total) ? d.markers_total : 0;
+  if(!total) return 'no journal events in this range';
+  const markers = Array.isArray(d.journal_markers) ? d.journal_markers : [];
+  const opens = markers.reduce((n,m)=>n+(m.opens||0),0);
+  const closes = markers.reduce((n,m)=>n+(m.closes||0),0);
+  return total + ' journal markers (' + opens + ' opens, ' + closes +
+    ' closes' + (d.markers_clustered ? ', clustered for display' : '') + ')';
+}
+function paperEqMarkerPlugin(d){
+  return {id:'paperEqMarkers',afterDatasetsDraw(chart){
+    const markers = Array.isArray(d.journal_markers) ? d.journal_markers : [];
+    if(!markers.length || !d.points.length) return;
+    const times = d.points.map(p=>Date.parse(p.observed_utc));
+    const area = chart.chartArea, ctx = chart.ctx;
+    ctx.save();
+    for(const m of markers){
+      const t = Date.parse(m.time_utc);
+      if(!Number.isFinite(t)) continue;
+      let idx;
+      if(t <= times[0]) idx = 0;
+      else if(t >= times[times.length-1]) idx = times.length-1;
+      else {
+        let lo = 0;
+        while(lo < times.length-2 && times[lo+1] < t) lo++;
+        const span = times[lo+1]-times[lo];
+        idx = lo + (span > 0 ? (t-times[lo])/span : 0);
+      }
+      const x = chart.scales.x.getPixelForValue(idx);
+      const color = m.kind==='cluster' ? PALETTE.purple :
+        (m.kind==='open' ? PALETTE.blue :
+        (m.status==='WIN' ? PALETTE.green :
+        (m.status==='LOSS' ? PALETTE.red : PALETTE.amber)));
+      ctx.strokeStyle = paletteRgba(color,.55);
+      ctx.fillStyle = color;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x,area.top+8); ctx.lineTo(x,area.bottom); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x,area.top+5,m.kind==='cluster'?4:3,0,Math.PI*2); ctx.fill();
+      if(m.kind==='cluster' && m.count > 1){
+        ctx.fillStyle = PALETTE.muted;
+        ctx.font = '10px Cascadia Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(m.count),x,area.top+18);
+      }
+    }
+    ctx.restore();
+  }};
 }
 function paperEqExport(){
   const a = document.createElement('a');
@@ -2259,7 +2316,7 @@ async function paperEqLoad(range, btn){
     const vals = d.points.map(p => p.equity_r);
     if(paperEqChart){ paperEqChart.destroy(); paperEqChart = null; }
     if(!vals.length){
-      summary.textContent = 'No paper equity snapshots in this range yet — snapshots record while the paper trader runs.';
+      summary.textContent = 'No paper equity snapshots in this range yet — snapshots record while the paper trader runs. (' + paperEqMarkerNote(d) + ')';
       return;
     }
     const latest = d.latest || d.points[d.points.length - 1];
@@ -2271,8 +2328,12 @@ async function paperEqLoad(range, btn){
       'R (' + latest.open_trades + ' open) · change ' + change +
       ' · max drawdown ' + maxDd + ' · current drawdown ' + curDd +
       ' (drawdown within the selected range)' +
+      ' · ' + paperEqMarkerNote(d) +
       ' · simulated R, not account equity';
     const ctx = document.getElementById('paper-eq-canvas');
+    if(ctx) ctx.setAttribute('aria-label',
+      'Paper-account equity curve in R with journal-event markers: ' +
+      paperEqMarkerNote(d) + '. Summary figures are shown in text below the chart.');
     if(!ctx || !window.Chart) return;
     themeChartDefaults();
     const up = vals[vals.length - 1] >= vals[0];
@@ -2297,7 +2358,8 @@ async function paperEqLoad(range, btn){
         plugins: { legend: { display: false } },
         scales: { x: { display: false },
           y: { grid: { color: paletteRgba(PALETTE.grid,.8) },
-               ticks: { callback: v => v + 'R', font: { family: 'Cascadia Mono', size: 11 } } } } }
+               ticks: { callback: v => v + 'R', font: { family: 'Cascadia Mono', size: 11 } } } } },
+      plugins: [paperEqMarkerPlugin(d)]
     });
   }catch(e){
     summary.textContent = 'Paper equity unavailable: ' + e.message;
