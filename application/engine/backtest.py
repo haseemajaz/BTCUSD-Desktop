@@ -877,6 +877,12 @@ def run_backtest(timeframes=None, bars=500, min_confidence=68.0,
 
     # Save
     atomic_json_write(RESULTS_FILE,results)
+    try:
+        # Round 93: same bounded run history the server records.
+        from backtest_history import HISTORY_FILENAME, record_run
+        record_run(pathlib.Path(__file__).parent / HISTORY_FILENAME, results)
+    except Exception:
+        pass  # history is visibility; never fail a completed run
     print(f"\n[Backtest] Results saved → {RESULTS_FILE}")
 
     # Print summary

@@ -50,7 +50,11 @@ class FloorsScriptTests(unittest.TestCase):
                         # Round 91: webhook_alerts.py and
                         # journal_insights.py joined FLOORS.
                         "webhook_alerts.py": 90.0,
-                        "journal_insights.py": 90.0})
+                        "journal_insights.py": 90.0,
+                        # Round 93: alert_visibility.py and
+                        # backtest_history.py joined FLOORS.
+                        "alert_visibility.py": 90.0,
+                        "backtest_history.py": 90.0})
         bad = mod.violations(data)
         self.assertEqual(len(bad), 1)
         self.assertIn("patterns.py", bad[0])

@@ -375,6 +375,23 @@ html{scrollbar-color:var(--bdr2) transparent}
     The backtest will run all your patterns on historical data, simulate which trades would have won or lost, and show you detailed statistics. Takes about 60–90 seconds.</p>
   </div>
 
+  <div class="section" id="report-history">
+    <h2>Run history · compare two runs</h2>
+    <p class="section-note">Stored summaries of completed runs (newest first, bounded). Pick two runs to see headline-metric deltas. Different data fingerprints mean different history — deltas are not like-for-like evidence.</p>
+    <p id="run-history-note" role="status" style="color:var(--muted);font-size:var(--fs-14)">Loading stored runs…</p>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;margin:8px 0">
+      <label>Run A <select id="run-a"></select></label>
+      <label>Run B <select id="run-b"></select></label>
+      <button type="button" id="run-compare-btn">Compare</button>
+    </div>
+    <div id="run-compare" role="status" aria-label="Two-run comparison"></div>
+    <div style="overflow-x:auto"><table>
+      <caption class="sr">Stored backtest run summaries, newest first</caption>
+      <thead><tr><th scope="col">Recorded UTC</th><th scope="col">Engine</th><th scope="col">Trades</th><th scope="col">Win rate</th><th scope="col">Total R</th><th scope="col">Expectancy</th><th scope="col">Max DD</th><th scope="col">Data fingerprint</th></tr></thead>
+      <tbody id="run-history-tbody"></tbody>
+    </table></div>
+  </div>
+
   <!-- Results (hidden until loaded) -->
   <div id="results" style="display:none">
 <nav class="report-jumps" aria-label="Report sections"><a href="#report-summary">Summary</a><a href="#report-charts">Sample paths</a><a href="#report-strategies">Strategy table</a><a href="#report-context">Scanner context</a><a href="#report-regime">Recorded regime</a></nav>
@@ -688,6 +705,7 @@ async function loadResults(){
     st.textContent=(d.result_source==='persisted_previous_run'?'Saved previous run: ':'Last run: ')+d.generated+' · '+d.total_trades+' completed trades'+(d.total_trades===0?' — no performance evidence':' · Win rate: '+d.win_rate+'%');
     st.style.color=d.total_trades===0?'var(--Bitcoin)':'var(--green)';
     document.getElementById('results').style.display='block';
+    loadRunHistory();
   }catch(e){
     if(requestId===resultRequest&&generation===btUiGeneration)backtestFailure('Results unavailable: '+e.message);
   }
@@ -917,6 +935,77 @@ async function loadConfluence(){
 setInterval(confluenceExpiry,1000);
 
 // Init
+
+// Round 93 run history + two-run comparison (read-only summaries).
+let btRunHistory=[];
+function btCompareRuns(a,b){
+  const fields=[['total_trades','Total trades'],['win_rate','Win rate %'],
+    ['total_r','Total R'],['avg_win_r','Avg win R'],['avg_loss_r','Avg loss R'],
+    ['profit_factor','Profit factor'],['expectancy_r','Expectancy R'],
+    ['max_drawdown_r','Max drawdown R'],['average_holding_bars','Avg holding bars']];
+  return fields.map(([key,label])=>{
+    const av=a&&a.metrics?a.metrics[key]:null;
+    const bv=b&&b.metrics?b.metrics[key]:null;
+    const delta=(typeof av==='number'&&typeof bv==='number')?bv-av:null;
+    return {key,label,a:av,b:bv,delta};
+  });
+}
+function btRunLabel(run){
+  const m=run.metrics||{};
+  return String(run.recorded_utc||'').replace('T',' ').slice(0,19)+
+    ' · '+run.engine+' · '+(m.total_trades??'—')+' trades · '+
+    (typeof m.total_r==='number'?m.total_r.toFixed(2)+'R':'—');
+}
+function btRenderRunCompare(){
+  const box=document.getElementById('run-compare');
+  const a=btRunHistory[Number(document.getElementById('run-a').value)];
+  const b=btRunHistory[Number(document.getElementById('run-b').value)];
+  if(!a||!b){box.textContent='Store at least two completed runs to compare.';return;}
+  const sameData=a.data_fingerprint&&a.data_fingerprint===b.data_fingerprint;
+  let html='<p style="color:var(--muted);font-size:var(--fs-14)">'+
+    (sameData?'Same data fingerprint — like-for-like data.':
+      'Different data fingerprints — history differs between runs; treat deltas with care.')+'</p>';
+  html+='<div style="overflow-x:auto"><table><thead><tr><th scope="col">Metric</th>'+
+    '<th scope="col">Run A</th><th scope="col">Run B</th><th scope="col">Delta (B − A)</th></tr></thead><tbody>';
+  for(const row of btCompareRuns(a,b)){
+    const fmt=v=>typeof v==='number'?v.toFixed(3):'—';
+    const d=row.delta===null?'—':(row.delta>0?'+':'')+row.delta.toFixed(3);
+    html+='<tr><td>'+btEscape(row.label)+'</td><td>'+fmt(row.a)+'</td><td>'+
+      fmt(row.b)+'</td><td>'+d+'</td></tr>';
+  }
+  box.innerHTML=html+'</tbody></table></div>';
+}
+async function loadRunHistory(){
+  const note=document.getElementById('run-history-note');
+  try{
+    const {r,d}=await btFetchJSON('/api/backtest/history',{cache:'no-store'});
+    if(!r.ok||!Array.isArray(d.runs))throw new Error(d?.error||'Invalid run history response');
+    btRunHistory=d.runs;
+    note.textContent=d.note||(d.runs.length?d.total_stored+' stored run(s).':
+      'No stored runs yet — completed runs are recorded here automatically.');
+    const options=d.runs.map((run,i)=>'<option value="'+i+'">'+
+      btEscape(btRunLabel(run))+'</option>').join('');
+    document.getElementById('run-a').innerHTML=options;
+    document.getElementById('run-b').innerHTML=options;
+    if(d.runs.length>1)document.getElementById('run-b').value='1';
+    document.getElementById('run-history-tbody').innerHTML=d.runs.map(run=>{
+      const m=run.metrics||{};
+      const fmt=(v,suffix)=>typeof v==='number'?v.toFixed(2)+(suffix||''):'—';
+      return '<tr><td>'+btEscape(String(run.recorded_utc||'').replace('T',' ').slice(0,19))+
+        '</td><td>'+btEscape(run.engine)+'</td><td>'+btEscape(m.total_trades??'—')+
+        '</td><td>'+fmt(m.win_rate,'%')+'</td><td>'+fmt(m.total_r,'R')+
+        '</td><td>'+fmt(m.expectancy_r,'R')+'</td><td>'+fmt(m.max_drawdown_r,'R')+
+        '</td><td>'+btEscape(String(run.data_fingerprint||'—').slice(0,12))+'</td></tr>';
+    }).join('');
+    btRenderRunCompare();
+  }catch(e){
+    note.textContent='Run history unavailable: '+e.message;
+  }
+}
+document.getElementById('run-compare-btn').addEventListener('click',btRenderRunCompare);
+document.getElementById('run-a').addEventListener('change',btRenderRunCompare);
+document.getElementById('run-b').addEventListener('change',btRenderRunCompare);
+loadRunHistory();
 checkRunningStatus();
 loadConfluence();
 setInterval(loadConfluence,8000);

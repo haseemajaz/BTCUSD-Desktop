@@ -48,6 +48,9 @@ FLOORS = {
     # URL/redirect/throttle matrix is unit-tested).
     "webhook_alerts.py": 70.0,
     "journal_insights.py": 70.0,
+    # Round 93: alert visibility + backtest run history join at 70.
+    "alert_visibility.py": 70.0,
+    "backtest_history.py": 70.0,
 }
 
 

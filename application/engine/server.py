@@ -1198,6 +1198,23 @@ def api_bt_results():
     except (OSError, ValueError, TypeError) as exc:
         return jsonify({"error": _public_error(exc), "ready": False}), 503
 
+@app.route("/api/backtest/history")
+def api_bt_history():
+    """Round 93: bounded stored run summaries for two-run
+    comparison. Corrupt history degrades to empty-with-note and
+    never blocks the results view."""
+    try:
+        limit = _bounded_limit_arg(50, 50)
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+    from backtest_history import HISTORY_FILENAME, load_history
+    runs, note = load_history(BASE_DIR / HISTORY_FILENAME)
+    return jsonify(runs=runs[:limit], total_stored=len(runs), note=note,
+                   model="Stored run summaries (allowlisted metrics and "
+                         "provenance); research evidence, not "
+                         "profitability proof.")
+
+
 @app.route("/api/backtest/run", methods=["POST", "OPTIONS"])
 def api_bt_run():
     global _bt_run_generation
@@ -1381,6 +1398,14 @@ def api_bt_run():
                 _bt_error("Backtest publication cancelled by server shutdown")
                 return
             atomic_json_write(RESULTS_FILE, results)
+            try:
+                # Round 93: bounded run history for comparison. A
+                # history fault must never block result publication.
+                from backtest_history import HISTORY_FILENAME, record_run
+                record_run(BASE_DIR / HISTORY_FILENAME, results)
+            except Exception as exc:
+                log.warning("Backtest run history not recorded: %s",
+                            type(exc).__name__)
 
             with bt_lock:
                 bt_state["results"]  = results
