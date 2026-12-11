@@ -405,11 +405,25 @@ def api_alerts_history():
 def api_paper_equity():
     if len(request.args.getlist("range"))>1:
         return jsonify(error="Duplicate range parameter"),400
+    if len(request.args.getlist("format"))>1:
+        return jsonify(error="Duplicate format parameter"),400
     range_name=request.args.get("range","session")
     if range_name not in ("session","week","all"):
         return jsonify(error="Invalid equity range"),400
+    fmt=request.args.get("format","json")
+    if fmt not in ("json","csv"):
+        return jsonify(error="Invalid equity format"),400
     try:
-        return jsonify(_get_paper_book().equity_series(range_name))
+        book=_get_paper_book()
+        if fmt=="csv":
+            # Round 93: full-series export, explicit row count in the
+            # file itself; no silent cap.
+            return Response(book.equity_csv(range_name),
+                            mimetype="text/csv",
+                            headers={"Content-Disposition":
+                                     "attachment; filename="
+                                     f"BTCUSD-paper-equity-{range_name}.csv"})
+        return jsonify(book.equity_series(range_name))
     except Exception as exc:
         return jsonify(error="Paper equity unavailable: "+error_text(exc)),503
 

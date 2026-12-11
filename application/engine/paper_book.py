@@ -201,8 +201,9 @@ class PaperBook:
                    (self.SNAPSHOT_RETENTION,))
         return True
 
-    def equity_series(self,range_name="session",*,now=None):
-        """Snapshot points for session (24h) / week (7d) / all."""
+    def _equity_rows(self,range_name,now=None):
+        """Full validated snapshot series for a range, with running
+        peak/drawdown computed over every snapshot."""
         spans={'session':86400,'week':7*86400,'all':None}
         if range_name not in spans:raise ValueError('Invalid equity range')
         now=aware_utc(now or datetime.now(UTC),'Paper equity read')
@@ -219,34 +220,79 @@ class PaperBook:
         if span is not None:
             rows=[r for r in rows
                   if (now-self.timestamp(r['observed_utc'])).total_seconds()<=span]
-        # Round 92: drawdown from the running peak within this range,
-        # computed over every snapshot before display stride-sampling.
+        # Drawdown from the running peak within this range (range-local:
+        # the peak resets at the window edge; the UI caption says so).
         peak=None;max_drawdown=0.0
         for row in rows:
             peak=row['equity_r'] if peak is None else max(peak,row['equity_r'])
             row['peak_r']=peak
             row['drawdown_r']=row['equity_r']-peak
             max_drawdown=min(max_drawdown,row['drawdown_r'])
+        return rows,max_drawdown
+
+    @staticmethod
+    def _sample_equity(rows,cap=1000):
+        """Min/max-preserving display sampling (Round 93): per-bucket
+        equity extremes plus the global peak, trough and deepest
+        drawdown points always survive, so the chart can never
+        understate the drawdown figure printed beside it."""
         total=len(rows)
-        if total>1000:  # stride-sample for display, always keep the last
-            step=(total+999)//1000
-            sampled=rows[::step]
-            if sampled[-1] is not rows[-1]:sampled.append(rows[-1])
-            rows=sampled
+        if total<=cap:return rows
+        keep={0,total-1}
+        keep.add(max(range(total),key=lambda i:rows[i]['equity_r']))
+        keep.add(min(range(total),key=lambda i:rows[i]['equity_r']))
+        keep.add(min(range(total),key=lambda i:rows[i]['drawdown_r']))
+        buckets=max(1,(cap-4)//2)
+        size=(total+buckets-1)//buckets
+        for start in range(0,total,size):
+            window=range(start,min(start+size,total))
+            keep.add(max(window,key=lambda i:rows[i]['equity_r']))
+            keep.add(min(window,key=lambda i:rows[i]['equity_r']))
+        return [rows[i] for i in sorted(keep)]
+
+    def equity_series(self,range_name="session",*,now=None):
+        """Snapshot points for session (24h) / week (7d) / all."""
+        rows,max_drawdown=self._equity_rows(range_name,now=now)
+        total=len(rows)
+        sampled=self._sample_equity(rows)
         latest=rows[-1] if rows else None
         return dict(range=range_name,
                     range_label={'session':'Last 24 hours','week':'Last 7 days',
                                  'all':'All snapshots'}[range_name],
-                    points=rows,total_points=total,
+                    points=sampled,total_points=total,
+                    sampled_points=len(sampled),
                     max_drawdown_r=max_drawdown if total else None,
                     current_drawdown_r=rows[-1]['drawdown_r'] if total else None,
                     latest=latest,
                     change_r=(rows[-1]['equity_r']-rows[0]['equity_r']) if len(rows)>1 else None,
+                    drawdown_scope='within the selected range',
                     mode='PAPER ONLY',
                     model='Cumulative simulated R (realised + open mark); not account equity.')
 
+    def equity_csv(self,range_name="session",*,now=None):
+        """Full-series CSV export (no silent cap; retention bounds
+        the store). Formula-safe: every text cell is neutralised
+        like the journal CSV, and the row count is stated up top."""
+        import csv as _csv
+        import io as _io
+        rows,_max_dd=self._equity_rows(range_name,now=now)
+        buffer=_io.StringIO()
+        buffer.write(f"# BTCUSD paper equity (simulated R, not account "
+                     f"equity): {len(rows)} snapshots, range={range_name}; "
+                     f"drawdown is within the selected range.\n")
+        writer=_csv.writer(buffer,lineterminator="\n")
+        writer.writerow(("observed_utc","realized_r","open_r","equity_r",
+                         "open_trades","peak_r","drawdown_r"))
+        for row in rows:
+            stamp=str(row['observed_utc'])
+            if stamp[:1] in ("=","+","-","@","\t","\r"):stamp="'"+stamp
+            writer.writerow((stamp,row['realized_r'],row['open_r'],
+                             row['equity_r'],row['open_trades'],
+                             row['peak_r'],row['drawdown_r']))
+        return buffer.getvalue()
+
     @classmethod
-    def validate_record(cls,row):
+    def validate_record(cls,row,*,journal_fields=True):
         """Logical validation for the records being used/read, not auto-repair."""
         try:
             # IDs must survive JSON/JavaScript review without rounding. Invalid

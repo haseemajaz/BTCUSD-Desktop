@@ -746,6 +746,7 @@ html{scrollbar-color:var(--bdr2) transparent}
           <button type="button" class="setup-filter-pill on" id="peq-session" title="Rolling last 24 hours" onclick="paperEqLoad('session',this)">24h</button>
           <button type="button" class="setup-filter-pill" id="peq-week" onclick="paperEqLoad('week',this)">Week</button>
           <button type="button" class="setup-filter-pill" id="peq-all" onclick="paperEqLoad('all',this)">All</button>
+          <button type="button" class="setup-filter-pill" id="peq-export" onclick="paperEqExport()">Export CSV</button>
         </span>
       </div>
       <div style="position:relative;height:70px"><canvas id="paper-eq-canvas" role="img" aria-label="Paper-account equity curve in R. Summary figures are shown in text below the chart."></canvas></div>
@@ -2129,6 +2130,14 @@ function paperEqValidate(d){
   }
   return d;
 }
+function paperEqExport(){
+  const a = document.createElement('a');
+  a.href = '/api/paper/equity?format=csv&range=' + encodeURIComponent(paperEqRange);
+  a.download = 'BTCUSD-paper-equity-' + paperEqRange + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
 async function paperEqLoad(range, btn){
   paperEqRange = range || paperEqRange;
   for(const name of ['session','week','all']){
@@ -2154,6 +2163,7 @@ async function paperEqLoad(range, btn){
       latest.realized_r.toFixed(2) + 'R · open ' + latest.open_r.toFixed(2) +
       'R (' + latest.open_trades + ' open) · change ' + change +
       ' · max drawdown ' + maxDd + ' · current drawdown ' + curDd +
+      ' (drawdown within the selected range)' +
       ' · simulated R, not account equity';
     const ctx = document.getElementById('paper-eq-canvas');
     if(!ctx || !window.Chart) return;
