@@ -37,7 +37,7 @@ class TestBuilderChecks(unittest.TestCase):
 
     def test_readme_round_matches_label(self):
         builder = _load_builder()
-        builder.check_readme_round("Round89")  # Round 89 packaging
+        builder.check_readme_round("Round91")  # Round 91 packaging
         with self.assertRaises(SystemExit):
             builder.check_readme_round("Round99")
 
