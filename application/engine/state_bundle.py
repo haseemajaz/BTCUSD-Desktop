@@ -69,6 +69,26 @@ _ARTIFACTS = (
     ("backtest_run_history.json", "engine", "backtest_run_history.json", "file"),
     ("demo-execution.sqlite3", "runtime", "trading/demo-execution.sqlite3", "sqlite"),
 )
+def _kind_for(arcname):
+    """Round 95: entry kind derived from the artifact table, never
+    trusted from the bundle manifest — a scanner.db relabelled
+    "file" in the manifest must still get its SQLite quick_check.
+    Returns None for names the bundle format does not know."""
+    for name, _base_key, _rel, kind in _ARTIFACTS:
+        if arcname == name:
+            return kind
+    if isinstance(arcname, str) and "\\" not in arcname \
+            and ".." not in arcname:
+        if arcname.startswith("demo-risk-") and arcname.endswith(".json") \
+                and "/" not in arcname:
+            return "file"
+        if arcname.startswith("trading/demo-risk-") \
+                and arcname.endswith(".json") \
+                and "/" not in arcname[len("trading/"):]:
+            return "file"
+    return None
+
+
 def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -95,7 +115,14 @@ def _quick_check_bytes(data: bytes) -> bool:
         probe.write_bytes(data)
         with closing(sqlite3.connect(
                 probe.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
-            return conn.execute("PRAGMA quick_check").fetchone()[0] == "ok"
+            # Round 95: a garbage payload raises DatabaseError here
+            # rather than returning a row — that is a failed check,
+            # not a crashed verify.
+            try:
+                row = conn.execute("PRAGMA quick_check").fetchone()
+            except sqlite3.Error:
+                return False
+            return row is not None and row[0] == "ok"
 
 
 def _sources(data_dir: Path, runtime_dir: Path):
@@ -189,7 +216,14 @@ def verify_bundle(path) -> dict:
                 if len(data) != entry["bytes"] or _sha256(data) != entry["sha256"]:
                     failures.append(f"{name}: hash/size mismatch")
                     continue
-                if entry["kind"] == "sqlite" and not _quick_check_bytes(data):
+                # Round 95: kind comes from the artifact table, not
+                # the manifest (which travels with the payload and
+                # can be relabelled); unknown names fail verify.
+                kind = _kind_for(name)
+                if kind is None:
+                    failures.append(f"{name}: unknown bundle entry")
+                    continue
+                if kind == "sqlite" and not _quick_check_bytes(data):
                     failures.append(f"{name}: SQLite quick_check failed")
                     continue
                 checked += 1

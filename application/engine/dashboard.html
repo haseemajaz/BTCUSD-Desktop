@@ -2180,7 +2180,11 @@ function paperEqExport(){
 }
 async function paperEqLoad(range, btn){
   paperEqRange = ['session','week','all'].includes(range) ? range : paperEqRange;
-  persistDashboardPrefs();
+  // Round 95: persist only on a user range change (button click).
+  // The 60s poll and initial load must not write prefs — a
+  // storage-unavailable browser would otherwise show the storage
+  // warning unprompted within a minute of opening the dashboard.
+  if(btn) persistDashboardPrefs();
   for(const name of ['session','week','all']){
     const el = document.getElementById('peq-' + name);
     if(el) el.classList.toggle('on', name === paperEqRange);

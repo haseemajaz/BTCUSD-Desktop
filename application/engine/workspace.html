@@ -2865,10 +2865,20 @@ html{scrollbar-color:var(--bdr2) transparent}
           }
         }
         if (box.innerHTML !== html) box.innerHTML = html;
+        // Round 95: a restored setup/tag that no longer exists is
+        // dropped as soon as options populate and the journal
+        // reloads immediately — no empty first paint that only
+        // self-corrects on the next poll while the select reads
+        // "All".
+        let droppedStaleFilter = false;
         const select = $("journalSetup");
         if (Array.isArray(data.setups)) {
-          const current = select.value || pendingJournalSetup;
+          let current = select.value || pendingJournalSetup;
           pendingJournalSetup = "";
+          if (current && !data.setups.includes(current)) {
+            current = "";
+            droppedStaleFilter = true;
+          }
           const options = "<option value=\"\">All setups</option>" +
             data.setups.map((name) => "<option" + (name === current ? " selected" : "") + ">" + esc(name) + "</option>").join("");
           if (select.innerHTML !== options) select.innerHTML = options;
@@ -2876,12 +2886,20 @@ html{scrollbar-color:var(--bdr2) transparent}
         }
         const tagSelect = $("journalTag");
         if (Array.isArray(data.tags)) {
-          const currentTag = tagSelect.value || pendingJournalTag;
+          let currentTag = tagSelect.value || pendingJournalTag;
           pendingJournalTag = "";
+          if (currentTag && !data.tags.includes(currentTag)) {
+            currentTag = "";
+            droppedStaleFilter = true;
+          }
           const tagOptions = "<option value=\"\">All tags</option>" +
             data.tags.map((name) => "<option" + (name === currentTag ? " selected" : "") + ">" + esc(name) + "</option>").join("");
           if (tagSelect.innerHTML !== tagOptions) tagSelect.innerHTML = tagOptions;
           tagSelect.value = currentTag;
+        }
+        if (droppedStaleFilter) {
+          persistJournalFilters();
+          loadHistory(0);
         }
       }
       function exportJournalText() {
@@ -4608,8 +4626,18 @@ html{scrollbar-color:var(--bdr2) transparent}
         const validDate = (v) =>
           typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) &&
           !Number.isNaN(Date.parse(v + "T00:00:00Z"));
-        if (validDate(prefs.from)) $("journalFrom").value = prefs.from;
-        if (validDate(prefs.to)) $("journalTo").value = prefs.to;
+        // Round 95: validate the pair, not just each date — a
+        // reversed restored range would 400 on every poll until
+        // the user cleared filters. Drop both; display state only.
+        const fromDate = validDate(prefs.from) ? prefs.from : "";
+        const toDate = validDate(prefs.to) ? prefs.to : "";
+        if (fromDate && toDate && fromDate > toDate) {
+          $("journalFrom").value = "";
+          $("journalTo").value = "";
+        } else {
+          $("journalFrom").value = fromDate;
+          $("journalTo").value = toDate;
+        }
         if (typeof prefs.tag === "string" && prefs.tag.length <= 24)
           pendingJournalTag = prefs.tag;
       }
