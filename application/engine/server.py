@@ -276,7 +276,7 @@ def workspace_page():
 @app.route("/api/paper/history")
 def api_paper_history():
     try:
-        for name in ("limit","offset","selected_id","outcome"):
+        for name in ("limit","offset","selected_id","outcome","q","setup","timeframe","from","to"):
             if len(request.args.getlist(name))>1:raise ValueError("Duplicate page parameter")
         limit=int(request.args.get("limit","50"));offset=int(request.args.get("offset","0"))
         if not 1<=limit<=200 or not 0<=offset<=10000000:raise ValueError("Invalid page range")
@@ -289,9 +289,14 @@ def api_paper_history():
         if selected_id is not None and selected_id>9223372036854775807:raise ValueError("Invalid selected trade ID")
     except ValueError as exc:return jsonify(error=str(exc)),400
     try:
-        data=_get_paper_book().history(limit=limit,offset=offset,selected_id=selected_id,outcome=outcome)
+        data=_get_paper_book().history(limit=limit,offset=offset,selected_id=selected_id,outcome=outcome,
+            query=request.args.get("q",""),setup=request.args.get("setup",""),
+            timeframe=request.args.get("timeframe",""),
+            date_from=request.args.get("from") or None,
+            date_to=request.args.get("to") or None)
         with paper_health_lock:data["service"]=dict(paper_health)
         return jsonify(data)
+    except ValueError as exc:return jsonify(error=str(exc)),400
     except Exception as exc:return jsonify(error="Paper history unavailable: "+error_text(exc)),503
 
 

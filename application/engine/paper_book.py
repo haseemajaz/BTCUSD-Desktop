@@ -12,6 +12,7 @@ from runtime_utils import aware_utc, finite_number
 from live_safety import validate_live_quote, publication_readiness
 from patterns import Pattern, PatternType, Direction
 from signal_lifecycle import qualify_live_pattern, TIMEFRAME_SECONDS
+from journal_insights import filter_trades, format_journal_text, parse_filter_date, summarize
 
 UTC=timezone.utc
 
@@ -188,28 +189,45 @@ class PaperBook:
         except (KeyError,IndexError,TypeError,ValueError,OverflowError) as exc:
             raise ValueError('Invalid paper record; history requires review (no automatic repair)') from exc
 
-    def history(self,*,limit=50,offset=0,selected_id=None,outcome="ALL"):
+    def history(self,*,limit=50,offset=0,selected_id=None,outcome="ALL",
+                query="",setup="",timeframe="",date_from=None,date_to=None):
         if type(limit) is not int or not 1<=limit<=200 or type(offset) is not int or not 0<=offset<=10000000:raise ValueError('Invalid history page')
         if selected_id is not None and (type(selected_id) is not int or not 1<=selected_id<=9223372036854775807):raise ValueError('Invalid selected trade ID')
         if outcome not in ('ALL','OPEN','WIN','LOSS','INCONCLUSIVE'):raise ValueError('Invalid outcome filter')
+        # Round 91 journal-review filters (read-only).
+        if not isinstance(query,str) or len(query)>120:raise ValueError('Invalid journal search')
+        if not isinstance(setup,str) or len(setup)>120:raise ValueError('Invalid journal setup filter')
+        if timeframe not in ('',)+tuple(TIMEFRAME_SECONDS):raise ValueError('Invalid journal timeframe filter')
+        date_from=parse_filter_date(date_from,'from');date_to=parse_filter_date(date_to,'to')
+        if date_from and date_to and date_from>date_to:raise ValueError('Journal date range is reversed')
         with self.db() as db:
             # All rows, aggregates and events must describe one generation.
             # sqlite3 SELECTs alone do not start a transaction in legacy mode.
             db.execute('BEGIN')
-            where='' if outcome=='ALL' else ' WHERE status=?'
-            args=() if outcome=='ALL' else (outcome,)
-            rows=[dict(r) for r in db.execute('SELECT * FROM paper_trades'+where+' ORDER BY id DESC LIMIT ? OFFSET ?',args+(limit,offset))]
-            matched_total=db.execute('SELECT COUNT(*) FROM paper_trades'+where,args).fetchone()[0]
             totals={r[0]:r[1] for r in db.execute('SELECT status,COUNT(*) FROM paper_trades GROUP BY status')}
             pnl=db.execute('SELECT COALESCE(SUM(pnl_r),0) FROM paper_trades').fetchone()[0]
             events=[dict(r) for r in db.execute('SELECT * FROM paper_events ORDER BY id DESC LIMIT 20')]
             selected=db.execute('SELECT * FROM paper_trades WHERE id=?',(selected_id,)).fetchone() if selected_id is not None else None
             # Verify every record contributing to the global counters/return,
-            # including off-page and filtered-out rows. Iterate, do not materialize
-            # the entire journal. Never label unchecked aggregates as verified.
-            for row in db.execute('SELECT * FROM paper_trades'):self.validate_record(row)
+            # including off-page and filtered-out rows. Never label unchecked
+            # aggregates as verified. Rows are materialised newest-first so
+            # the journal filters/insights describe the same generation.
+            all_rows=[dict(r) for r in db.execute('SELECT * FROM paper_trades ORDER BY id DESC')]
+            for row in all_rows:self.validate_record(row)
             if selected is not None:self.validate_record(selected)
             if any(status not in ('OPEN','WIN','LOSS','INCONCLUSIVE') for status in totals):raise ValueError('Invalid paper record outcome in totals')
             if not finite_number(pnl):raise ValueError('Paper return total is not finite; history requires review')
-        return dict(selected_trade=dict(selected) if selected is not None else None,trades=rows,total=sum(totals.values()),offset=offset,limit=limit,counts=totals,pnl_r=pnl,events=events,
-                    matched_total=matched_total,outcome=outcome,mode='PAPER ONLY',model='Quote-sampled, spread included; no fees. Gaps >30s are inconclusive.')
+        matched=[r for r in all_rows if outcome=='ALL' or r['status']==outcome]
+        matched=filter_trades(matched,query=query,setup=setup,timeframe=timeframe,
+                              date_from=date_from,date_to=date_to)
+        insights=summarize(matched)
+        filters=dict(outcome=outcome,query=query,setup=setup,timeframe=timeframe,
+                     date_from=date_from or '',date_to=date_to or '')
+        return dict(selected_trade=dict(selected) if selected is not None else None,
+                    trades=matched[offset:offset+limit],total=sum(totals.values()),
+                    offset=offset,limit=limit,counts=totals,pnl_r=pnl,events=events,
+                    matched_total=len(matched),outcome=outcome,mode='PAPER ONLY',
+                    model='Quote-sampled, spread included; no fees. Gaps >30s are inconclusive.',
+                    insights=insights,filters=filters,
+                    setups=sorted({r['pattern'] for r in all_rows}),
+                    journal_text=format_journal_text(matched,insights,filters))
