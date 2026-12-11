@@ -102,7 +102,8 @@ class ThemeStructureTests(unittest.TestCase):
 class BacktestTableTests(unittest.TestCase):
     def test_sortable_markup(self):
         text = (ENGINE / "backtest.html").read_text(encoding="utf-8")
-        self.assertEqual(text.count('scope="col"'), 7)
+        # 7 strategy-table headers + 12 Round 93 run-history/compare.
+        self.assertEqual(text.count('scope="col"'), 19)
         self.assertIn("function sortStrat(", text)
         self.assertIn("aria-sort", text)
 

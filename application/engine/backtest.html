@@ -705,7 +705,7 @@ async function loadResults(){
     st.textContent=(d.result_source==='persisted_previous_run'?'Saved previous run: ':'Last run: ')+d.generated+' · '+d.total_trades+' completed trades'+(d.total_trades===0?' — no performance evidence':' · Win rate: '+d.win_rate+'%');
     st.style.color=d.total_trades===0?'var(--Bitcoin)':'var(--green)';
     document.getElementById('results').style.display='block';
-    loadRunHistory();
+    if(typeof loadRunHistory==='function')loadRunHistory();
   }catch(e){
     if(requestId===resultRequest&&generation===btUiGeneration)backtestFailure('Results unavailable: '+e.message);
   }
