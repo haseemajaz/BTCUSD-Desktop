@@ -18,6 +18,10 @@ UTC=timezone.utc
 
 class PaperBook:
     MAX_GAP=30
+    # Round 91 equity snapshots: at most one per minute unless the
+    # realised total or open count changed; retention capped.
+    SNAPSHOT_MIN_INTERVAL=60
+    SNAPSHOT_RETENTION=10000
     def __init__(self,path):
         self.path=Path(path);self.path.parent.mkdir(parents=True,exist_ok=True)
         with self.db(create=True) as db:
@@ -35,6 +39,13 @@ class PaperBook:
               id INTEGER PRIMARY KEY, trade_id INTEGER NOT NULL, observed_utc TEXT NOT NULL,
               kind TEXT NOT NULL, details TEXT NOT NULL);
             CREATE INDEX IF NOT EXISTS paper_status ON paper_trades(status);
+            CREATE TABLE IF NOT EXISTS paper_equity_snapshots (
+              id INTEGER PRIMARY KEY, observed_utc TEXT NOT NULL,
+              realized_r REAL NOT NULL, open_r REAL NOT NULL,
+              equity_r REAL NOT NULL, open_trades INTEGER NOT NULL,
+              context_key TEXT);
+            CREATE INDEX IF NOT EXISTS paper_equity_observed
+              ON paper_equity_snapshots(observed_utc);
             ''')
             # Serialize additive migration with other app processes/HTTP readers.
             # Legacy OPEN rows have unknown provenance; never silently bind them
@@ -115,10 +126,12 @@ class PaperBook:
                 db.execute('UPDATE paper_trades SET status=?,last_quote_utc=?,current_price=?,closed_utc=?,exit_price=?,pnl_r=?,reason=? WHERE id=?',
                     (status,stamp,price,stamp if status!='OPEN' else None,exit_price,pnl,reason,trade['id']))
                 if status!='OPEN':db.execute('INSERT INTO paper_events(trade_id,observed_utc,kind,details) VALUES (?,?,?,?)',(trade['id'],stamp,status,reason))
-            if db.execute("SELECT 1 FROM paper_trades WHERE symbol=? AND status='OPEN'",(symbol,)).fetchone():return True
+            if db.execute("SELECT 1 FROM paper_trades WHERE symbol=? AND status='OPEN'",(symbol,)).fetchone():
+                self._snapshot_equity(db,stamp,context);return True
             vote=snapshot.get('diag',{}).get('final_vote',{})
             if (vote.get('side') not in ('BUY','SELL') or vote.get('conflict') is not False
-                or type(vote.get('agreeing_groups')) is not int or vote['agreeing_groups']<2):return True
+                or type(vote.get('agreeing_groups')) is not int or vote['agreeing_groups']<2):
+                self._snapshot_equity(db,stamp,context);return True
             for row in snapshot.get('signals',[]):
                 try:
                     event=row['event_id']
@@ -145,7 +158,67 @@ class PaperBook:
                     db.execute('INSERT INTO paper_events(trade_id,observed_utc,kind,details) VALUES (?,?,?,?)',(cursor.lastrowid,stamp,'OPEN','One R simulation; no money or broker execution'))
                     break
                 except (KeyError,TypeError,ValueError,OverflowError):continue
+            self._snapshot_equity(db,stamp,context)
         return True
+
+    def _snapshot_equity(self,db,stamp,context):
+        """Record one paper-equity (R) snapshot inside the caller's
+        transaction. Cadence-capped; retention-capped. Display data
+        only — no gate or execution path reads it."""
+        realized=db.execute("SELECT COALESCE(SUM(pnl_r),0) FROM paper_trades WHERE status IN ('WIN','LOSS')").fetchone()[0]
+        open_rows=db.execute("SELECT side,entry,sl,current_price FROM paper_trades WHERE status='OPEN'").fetchall()
+        open_r=0.0
+        for row in open_rows:
+            risk=abs(row['entry']-row['sl'])
+            if risk>0:
+                open_r+=(row['current_price']-row['entry'])*(1 if row['side']=='BUY' else -1)/risk
+        equity=realized+open_r
+        if not all(finite_number(v) for v in (realized,open_r,equity)):
+            raise ValueError('Paper equity snapshot is not finite; transaction unchanged')
+        last=db.execute('SELECT * FROM paper_equity_snapshots ORDER BY id DESC LIMIT 1').fetchone()
+        if last is not None and last['context_key']==context:
+            age=(self.timestamp(stamp)-self.timestamp(last['observed_utc'])).total_seconds()
+            unchanged=(last['open_trades']==len(open_rows)
+                       and math.isclose(last['realized_r'],realized,rel_tol=0,abs_tol=1e-12))
+            if age<self.SNAPSHOT_MIN_INTERVAL and unchanged:
+                return False
+        db.execute('INSERT INTO paper_equity_snapshots(observed_utc,realized_r,open_r,equity_r,open_trades,context_key) VALUES (?,?,?,?,?,?)',
+                   (stamp,realized,open_r,equity,len(open_rows),context))
+        db.execute('DELETE FROM paper_equity_snapshots WHERE id NOT IN '
+                   '(SELECT id FROM paper_equity_snapshots ORDER BY id DESC LIMIT ?)',
+                   (self.SNAPSHOT_RETENTION,))
+        return True
+
+    def equity_series(self,range_name="session",*,now=None):
+        """Snapshot points for session (24h) / week (7d) / all."""
+        spans={'session':86400,'week':7*86400,'all':None}
+        if range_name not in spans:raise ValueError('Invalid equity range')
+        now=aware_utc(now or datetime.now(UTC),'Paper equity read')
+        with self.db() as db:
+            db.execute('BEGIN')
+            rows=[dict(r) for r in db.execute(
+                'SELECT observed_utc,realized_r,open_r,equity_r,open_trades '
+                'FROM paper_equity_snapshots ORDER BY id ASC')]
+        for row in rows:
+            self.timestamp(row['observed_utc'])
+            if not all(finite_number(row[k]) for k in ('realized_r','open_r','equity_r')):
+                raise ValueError('Invalid paper equity snapshot; history requires review')
+        span=spans[range_name]
+        if span is not None:
+            rows=[r for r in rows
+                  if (now-self.timestamp(r['observed_utc'])).total_seconds()<=span]
+        total=len(rows)
+        if total>1000:  # stride-sample for display, always keep the last
+            step=(total+999)//1000
+            sampled=rows[::step]
+            if sampled[-1] is not rows[-1]:sampled.append(rows[-1])
+            rows=sampled
+        latest=rows[-1] if rows else None
+        return dict(range=range_name,points=rows,total_points=total,
+                    latest=latest,
+                    change_r=(rows[-1]['equity_r']-rows[0]['equity_r']) if len(rows)>1 else None,
+                    mode='PAPER ONLY',
+                    model='Cumulative simulated R (realised + open mark); not account equity.')
 
     @classmethod
     def validate_record(cls,row):

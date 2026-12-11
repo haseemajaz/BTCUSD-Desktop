@@ -33,7 +33,7 @@ application/
   engine/                 analysis engine, HTML views, tests
     _version.py           THE version — import it, never re-type it
     shared.css            THE design tokens — see scripts/sync_design_tokens.py
-    server.py             Flask app (36 routes) + scanner/paper workers
+    server.py             Flask app (37 routes) + scanner/paper workers
     tests/                unittest suite + Playwright browser checks
 documentation/            START_HERE, audits, release notes, history
 scripts/

@@ -300,6 +300,19 @@ def api_paper_history():
     except Exception as exc:return jsonify(error="Paper history unavailable: "+error_text(exc)),503
 
 
+@app.route("/api/paper/equity")
+def api_paper_equity():
+    if len(request.args.getlist("range"))>1:
+        return jsonify(error="Duplicate range parameter"),400
+    range_name=request.args.get("range","session")
+    if range_name not in ("session","week","all"):
+        return jsonify(error="Invalid equity range"),400
+    try:
+        return jsonify(_get_paper_book().equity_series(range_name))
+    except Exception as exc:
+        return jsonify(error="Paper equity unavailable: "+error_text(exc)),503
+
+
 def _validate_saved_workspace(packet):
     """Validate untrusted persisted display data before retaining it in memory.
 

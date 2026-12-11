@@ -739,6 +739,18 @@ html{scrollbar-color:var(--bdr2) transparent}
       <div class="acell"><div class="albl">P &amp; L</div><div class="aval" id="ac-p">—</div></div>
       <div class="acell"><div class="albl">Free Margin</div><div class="aval" id="ac-f" style="color:var(--cyan)">—</div></div>
     </div></div>
+    <section aria-label="Paper equity curve" style="padding:8px 12px;border-bottom:1px solid var(--bdr)">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+        <span style="font-size:var(--fs-14);letter-spacing:1px;color:var(--muted);text-transform:uppercase">Paper equity (R)</span>
+        <span style="margin-left:auto;display:flex;gap:4px" role="group" aria-label="Paper equity range">
+          <button type="button" class="setup-filter-pill on" id="peq-session" onclick="paperEqLoad('session',this)">Session</button>
+          <button type="button" class="setup-filter-pill" id="peq-week" onclick="paperEqLoad('week',this)">Week</button>
+          <button type="button" class="setup-filter-pill" id="peq-all" onclick="paperEqLoad('all',this)">All</button>
+        </span>
+      </div>
+      <div style="position:relative;height:70px"><canvas id="paper-eq-canvas" role="img" aria-label="Paper-account equity curve in R. Summary figures are shown in text below the chart."></canvas></div>
+      <div id="paper-eq-summary" style="font-size:var(--fs-14);color:var(--muted2);margin-top:6px;line-height:1.5">Loading paper equity…</div>
+    </section>
     <section class="ops-console" aria-label="Research system status">
       <div class="ops-head">
         <span class="ops-title">SYSTEM READINESS</span>
@@ -1852,6 +1864,7 @@ updateKZTimer();
 // do not invent tick values or add an implicit risk default on selection.
 
 initCanvas();fetchRender();setInterval(fetchRender,3000);
+paperEqLoad('session');setInterval(()=>paperEqLoad(paperEqRange),60000);
 
 // ═══════════════════════════════════════════════════════════
 //  MINI BACKTEST ENGINE — Right Panel
@@ -2095,6 +2108,65 @@ function btRenderEquity(d){
   });
 }
 
+let paperEqChart = null, paperEqRange = 'session';
+function paperEqValidate(d){
+  if(!d || !Array.isArray(d.points)) throw Error('Invalid paper equity');
+  for(const p of d.points){
+    if(!p || typeof p.observed_utc !== 'string' ||
+       ![p.equity_r,p.realized_r,p.open_r].every(Number.isFinite) ||
+       !Number.isSafeInteger(p.open_trades)) throw Error('Invalid paper equity point');
+  }
+  return d;
+}
+async function paperEqLoad(range, btn){
+  paperEqRange = range || paperEqRange;
+  for(const name of ['session','week','all']){
+    const el = document.getElementById('peq-' + name);
+    if(el) el.classList.toggle('on', name === paperEqRange);
+  }
+  const summary = document.getElementById('paper-eq-summary');
+  try{
+    const r = await fetch('/api/paper/equity?range=' + encodeURIComponent(paperEqRange), {cache:'no-store'});
+    if(!r.ok) throw Error('HTTP ' + r.status);
+    const d = paperEqValidate(await r.json());
+    const vals = d.points.map(p => p.equity_r);
+    if(paperEqChart){ paperEqChart.destroy(); paperEqChart = null; }
+    if(!vals.length){
+      summary.textContent = 'No paper equity snapshots in this range yet — snapshots record while the paper trader runs.';
+      return;
+    }
+    const latest = d.latest || d.points[d.points.length - 1];
+    const change = Number.isFinite(d.change_r) ? (d.change_r > 0 ? '+' : '') + d.change_r.toFixed(2) + 'R' : '—';
+    summary.textContent = 'Equity ' + latest.equity_r.toFixed(2) + 'R · realised ' +
+      latest.realized_r.toFixed(2) + 'R · open ' + latest.open_r.toFixed(2) +
+      'R (' + latest.open_trades + ' open) · change ' + change +
+      ' · simulated R, not account equity';
+    const ctx = document.getElementById('paper-eq-canvas');
+    if(!ctx || !window.Chart) return;
+    themeChartDefaults();
+    const up = vals[vals.length - 1] >= vals[0];
+    paperEqChart = new Chart(ctx.getContext('2d'), {
+      type: 'line',
+      data: { labels: d.points.map(p => p.observed_utc),
+        datasets: [{ data: vals,
+          borderColor: up ? PALETTE.green : PALETTE.red,
+          borderWidth: 1.5, pointRadius: 0, tension: 0.3, fill: true,
+          backgroundColor: (c) => {
+            const g = c.chart.ctx.createLinearGradient(0,0,0,70);
+            g.addColorStop(0, paletteRgba(up ? PALETTE.chartUp : PALETTE.chartDown, .18));
+            g.addColorStop(1, paletteRgba(up ? PALETTE.chartUp : PALETTE.chartDown, 0));
+            return g;
+          } }] },
+      options: { responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { display: false },
+          y: { grid: { color: paletteRgba(PALETTE.grid,.8) },
+               ticks: { callback: v => v + 'R', font: { family: 'Cascadia Mono', size: 11 } } } } }
+    });
+  }catch(e){
+    summary.textContent = 'Paper equity unavailable: ' + e.message;
+  }
+}
 function btRenderMC(mc){
   const note=document.getElementById('bt-mc-note');
   if(btMcChart){btMcChart.destroy();btMcChart=null;}
