@@ -25,6 +25,7 @@ floors at 70.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -75,6 +76,10 @@ def main(argv: list[str]) -> int:
         print("Coverage floor violations:")
         for line in bad:
             print("  " + line)
+            if os.environ.get("GITHUB_ACTIONS"):
+                # Surface the violation as a check annotation so it is
+                # visible without downloading the job log.
+                print(f"::error::Coverage floor violation: {line}")
         return 1
     print("Coverage floors OK: " + ", ".join(
         f"{k} >= {v:.0f}%" for k, v in FLOORS.items()))
