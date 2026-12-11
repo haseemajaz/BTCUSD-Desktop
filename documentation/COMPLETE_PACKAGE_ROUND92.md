@@ -65,15 +65,18 @@ the full gate was re-run under the new versions.
 
 ## Verification
 
-- 3,571 tests (3,536 baseline + 35 new) in-tree under coverage and
+- 3,574 tests (3,536 baseline + 38 new) in-tree under coverage and
   re-verified from the shipped ZIP's clean extraction; total
   coverage 94.1% under the CI command, all per-file floors pass
   (webhook_alerts 94%, journal_insights 97%).
 - Ruff (E9,F,B904,B905,B007), design-token sync, and JS syntax
   gates green under ruff 0.17.7. The full-suite gate caught one
-  real issue before packaging (scanner cleanup assumed a webhook
-  attribute the AST-exec test doubles lack) — fixed and
-  re-verified.
+  real issues before packaging (scanner cleanup assumed a webhook
+  attribute the AST-exec test doubles lack; the new journal route
+  consumed the Windows server.py coverage-floor margin, 84.9% vs
+  the 85% floor, restored with error-arm tests rather than a lower
+  floor) — fixed and re-verified. Coverage-floor violations now
+  emit GitHub `::error::` annotations.
 - ZIP integrity: root + engine manifests verified; the ZIP's own
   hash is in its `.sha256` sidecar, not cited here.
 - Not run (unchanged, user-gated): Playwright/Chromium,

@@ -4,6 +4,7 @@ import io
 import sqlite3
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 from unittest.mock import patch
 
@@ -164,6 +165,50 @@ class BookJournalTests(unittest.TestCase):
         self.assertEqual(extra.status_code, 400)
         self.assertEqual(filtered.json["matched_total"], 1)
         self.assertEqual(bad_tag.status_code, 400)
+
+
+class ServerErrorArmTests(unittest.TestCase):
+    """Round 92: paper-route error arms (also restores the Windows
+    server.py coverage-floor margin the new route consumed)."""
+
+    def setUp(self):
+        import server
+        self.server = server
+        self.client = server.app.test_client()
+
+    def test_journal_bad_bodies(self):
+        self.assertEqual(self.client.post(
+            "/api/paper/journal", data="not json",
+            content_type="application/json").status_code, 400)
+        for payload in ({"id": "1"}, {"id": True}, {"id": 0}, {}):
+            self.assertEqual(self.client.post(
+                "/api/paper/journal", json=payload).status_code, 400)
+
+    def test_journal_corrupt_store_is_503(self):
+        for exc in (ValueError("corrupt"), RuntimeError("io")):
+            book = unittest.mock.MagicMock()
+            book.update_journal.side_effect = exc
+            with patch.object(self.server, "_get_paper_book",
+                              return_value=book):
+                response = self.client.post(
+                    "/api/paper/journal", json={"id": 1, "note": "n"})
+            self.assertEqual(response.status_code, 503)
+
+    def test_equity_and_history_error_arms(self):
+        self.assertEqual(self.client.get(
+            "/api/paper/equity?range=week&range=all").status_code, 400)
+        self.assertEqual(self.client.get(
+            "/api/paper/equity?range=month").status_code, 400)
+        self.assertEqual(self.client.get(
+            "/api/paper/history?timeframe=M2").status_code, 400)
+        book = unittest.mock.MagicMock()
+        book.equity_series.side_effect = RuntimeError("io")
+        book.history.side_effect = RuntimeError("io")
+        with patch.object(self.server, "_get_paper_book", return_value=book):
+            self.assertEqual(self.client.get(
+                "/api/paper/equity").status_code, 503)
+            self.assertEqual(self.client.get(
+                "/api/paper/history").status_code, 503)
 
 
 class WorkspaceJournalMarkupTests(unittest.TestCase):
