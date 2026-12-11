@@ -17,7 +17,7 @@ accounts are blocked; the app always starts **DISARMED**.
 capture will replace it after the Windows native acceptance pass.*
 
 **Current version:** engine v3.9.102-btc (single source of truth:
-`application/engine/_version.py`), package Round 93.
+`application/engine/_version.py`), package Round 94.
 
 ## Run it
 
@@ -43,7 +43,7 @@ application/
   engine/                 analysis engine, HTML views, tests
     _version.py           THE version — import it, never re-type it
     shared.css            THE design tokens — see scripts/sync_design_tokens.py
-    server.py             Flask app (41 routes) + scanner/paper workers
+    server.py             Flask app (42 routes) + scanner/paper workers
     tests/                unittest suite + Playwright browser checks
 documentation/            START_HERE, audits, release notes, history
 scripts/
