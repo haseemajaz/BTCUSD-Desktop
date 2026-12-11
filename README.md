@@ -17,7 +17,7 @@ accounts are blocked; the app always starts **DISARMED**.
 capture will replace it after the Windows native acceptance pass.*
 
 **Current version:** engine v3.9.102-btc (single source of truth:
-`application/engine/_version.py`), package Round 94.
+`application/engine/_version.py`), package Round 95.
 
 ## Run it
 

@@ -49,8 +49,7 @@ class DashboardPersistTests(unittest.TestCase):
         body = body[:600]
         self.assertIn("if(btn) persistDashboardPrefs();", body)
         # Poll + initial load call without a button: no prefs write.
-        self.assertIn("setInterval(()=>paperEqLoad(paperEqRange),60000)",
-                      text)
+        self.assertIn("paperEqLoad(paperEqRange);},60000)", text)
         # Range buttons still pass themselves (user action persists).
         self.assertIn("onclick=\"paperEqLoad('week',this)\"", text)
 

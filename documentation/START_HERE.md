@@ -1,6 +1,6 @@
 # BTCUSD Desktop v3.9.102 — start here
 
-**Current package: Round 94 (backup completeness + visibility freshness, filter persistence + shortcut help, journal insights completion + visibility export, backtest history robustness + export/prune), on Round 93 and the landed Rounds 74–92.** Read `COMPLETE_PACKAGE_ROUND94.md` for the current changes and validation; `COMPLETE_PACKAGE_ROUND93.md` covers the round beneath it; `COMPLETE_PACKAGE_ROUND68.md` explains the session-bound news calendar. Prior notes describe earlier baselines.
+**Current package: Round 95 (restore honesty, journal streaks + alert-history filtering, radar presets + dashboard panel visibility, equity-curve journal markers), on Round 94 and the landed Rounds 74–93.** Read `COMPLETE_PACKAGE_ROUND95.md` for the current changes and validation; `COMPLETE_PACKAGE_ROUND94.md` covers the round beneath it; `COMPLETE_PACKAGE_ROUND68.md` explains the session-bound news calendar. Prior notes describe earlier baselines.
 
 This is the **complete application package**, combining the supplied Visual Round 37 branch with complementary presentation improvements from the separate Round 30 branch. No patch copying is required. Read `COMPLETE_PACKAGE_MERGED.md` for merge provenance, safe upgrade instructions and current validation limits. Earlier package notes describe their own branches, not the current merge. The backend builds on v3.9.102-btc; this is not a reconstructed v3.9.103 desktop release.
 
