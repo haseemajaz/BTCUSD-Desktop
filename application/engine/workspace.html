@@ -1855,6 +1855,11 @@
 .journalinsights{display:flex;flex-wrap:wrap;gap:8px 20px;border-top:1px solid var(--line);padding:12px 0 4px;color:var(--muted);font-size:var(--fs-14);line-height:1.5}
 .journalinsights strong{color:var(--text)}
 .journalinsights .jsetup{border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:var(--panel2)}
+.journalinsights .rdist{display:flex;gap:6px;align-items:end}
+.journalinsights .rbucket{display:grid;gap:2px;justify-items:center}
+.journalinsights .rbar{width:26px;background:var(--muted);border-radius:3px 3px 0 0}
+.journalinsights .rbar.neg{background:var(--red)}
+.journalinsights .rbar.pos{background:var(--green)}
 @media(forced-colors:active){.journalinsights .jsetup{border-color:CanvasText;background:Canvas}}
 /* Round 92 journal editor (note/tags on the selected paper trade). */
 .journaleditor{display:grid;gap:8px;border-top:1px solid var(--line);padding:12px 0 4px}
@@ -2743,6 +2748,19 @@ html{scrollbar-color:var(--bdr2) transparent}
           "<span>Avg/decided <strong>" + journalR(ins.avg_r) + "</strong></span>" +
           "<span>Avg win <strong>" + journalR(ins.avg_win_r) + "</strong></span>" +
           "<span>Avg loss <strong>" + journalR(ins.avg_loss_r) + "</strong></span>";
+        if (Array.isArray(ins.r_distribution) && ins.decided > 0) {
+          const peak = Math.max(...ins.r_distribution.map((b) => b.count), 1);
+          html += "<span class=\"rdist\" role=\"img\" aria-label=\"Decided-trade R distribution: " +
+            ins.r_distribution.map((b) => esc(b.label) + " " + b.count).join(", ") + "\">";
+          for (const bucket of ins.r_distribution) {
+            const cls = bucket.high != null && bucket.high <= 0 ? "neg" : "pos";
+            const height = Math.max(2, Math.round(bucket.count / peak * 28));
+            html += "<span class=\"rbucket\"><span>" + bucket.count + "</span>" +
+              "<span class=\"rbar " + cls + "\" style=\"height:" + height + "px\"></span>" +
+              "<span>" + esc(bucket.label) + "</span></span>";
+          }
+          html += "</span>";
+        }
         for (const row of ins.by_setup.slice(0, 6)) {
           const rowRate = num(row.win_rate) ? row.win_rate.toFixed(0) + "%" : "—";
           html += "<span class=\"jsetup\">" + esc(row.name) + " · n=" + row.count +

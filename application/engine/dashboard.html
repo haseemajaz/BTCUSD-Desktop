@@ -743,7 +743,7 @@ html{scrollbar-color:var(--bdr2) transparent}
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
         <span style="font-size:var(--fs-14);letter-spacing:1px;color:var(--muted);text-transform:uppercase">Paper equity (R)</span>
         <span style="margin-left:auto;display:flex;gap:4px" role="group" aria-label="Paper equity range">
-          <button type="button" class="setup-filter-pill on" id="peq-session" onclick="paperEqLoad('session',this)">Session</button>
+          <button type="button" class="setup-filter-pill on" id="peq-session" title="Rolling last 24 hours" onclick="paperEqLoad('session',this)">24h</button>
           <button type="button" class="setup-filter-pill" id="peq-week" onclick="paperEqLoad('week',this)">Week</button>
           <button type="button" class="setup-filter-pill" id="peq-all" onclick="paperEqLoad('all',this)">All</button>
         </span>
@@ -2114,6 +2114,8 @@ function paperEqValidate(d){
   for(const p of d.points){
     if(!p || typeof p.observed_utc !== 'string' ||
        ![p.equity_r,p.realized_r,p.open_r].every(Number.isFinite) ||
+       (p.peak_r != null && !Number.isFinite(p.peak_r)) ||
+       (p.drawdown_r != null && !Number.isFinite(p.drawdown_r)) ||
        !Number.isSafeInteger(p.open_trades)) throw Error('Invalid paper equity point');
   }
   return d;
@@ -2137,9 +2139,12 @@ async function paperEqLoad(range, btn){
     }
     const latest = d.latest || d.points[d.points.length - 1];
     const change = Number.isFinite(d.change_r) ? (d.change_r > 0 ? '+' : '') + d.change_r.toFixed(2) + 'R' : '—';
+    const maxDd = Number.isFinite(d.max_drawdown_r) ? d.max_drawdown_r.toFixed(2) + 'R' : '—';
+    const curDd = Number.isFinite(d.current_drawdown_r) ? d.current_drawdown_r.toFixed(2) + 'R' : '—';
     summary.textContent = 'Equity ' + latest.equity_r.toFixed(2) + 'R · realised ' +
       latest.realized_r.toFixed(2) + 'R · open ' + latest.open_r.toFixed(2) +
       'R (' + latest.open_trades + ' open) · change ' + change +
+      ' · max drawdown ' + maxDd + ' · current drawdown ' + curDd +
       ' · simulated R, not account equity';
     const ctx = document.getElementById('paper-eq-canvas');
     if(!ctx || !window.Chart) return;
@@ -2148,7 +2153,12 @@ async function paperEqLoad(range, btn){
     paperEqChart = new Chart(ctx.getContext('2d'), {
       type: 'line',
       data: { labels: d.points.map(p => p.observed_utc),
-        datasets: [{ data: vals,
+        datasets: [{ data: d.points.map(p => Number.isFinite(p.peak_r) ? p.peak_r : p.equity_r),
+          borderColor: paletteRgba(PALETTE.grid,.55), borderWidth: 1,
+          borderDash: [4,3], pointRadius: 0, tension: 0.3,
+          fill: { target: 1 },
+          backgroundColor: paletteRgba(PALETTE.red,.14) },
+        { data: vals,
           borderColor: up ? PALETTE.green : PALETTE.red,
           borderWidth: 1.5, pointRadius: 0, tension: 0.3, fill: true,
           backgroundColor: (c) => {

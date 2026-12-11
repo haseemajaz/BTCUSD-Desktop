@@ -219,6 +219,14 @@ class PaperBook:
         if span is not None:
             rows=[r for r in rows
                   if (now-self.timestamp(r['observed_utc'])).total_seconds()<=span]
+        # Round 92: drawdown from the running peak within this range,
+        # computed over every snapshot before display stride-sampling.
+        peak=None;max_drawdown=0.0
+        for row in rows:
+            peak=row['equity_r'] if peak is None else max(peak,row['equity_r'])
+            row['peak_r']=peak
+            row['drawdown_r']=row['equity_r']-peak
+            max_drawdown=min(max_drawdown,row['drawdown_r'])
         total=len(rows)
         if total>1000:  # stride-sample for display, always keep the last
             step=(total+999)//1000
@@ -226,7 +234,12 @@ class PaperBook:
             if sampled[-1] is not rows[-1]:sampled.append(rows[-1])
             rows=sampled
         latest=rows[-1] if rows else None
-        return dict(range=range_name,points=rows,total_points=total,
+        return dict(range=range_name,
+                    range_label={'session':'Last 24 hours','week':'Last 7 days',
+                                 'all':'All snapshots'}[range_name],
+                    points=rows,total_points=total,
+                    max_drawdown_r=max_drawdown if total else None,
+                    current_drawdown_r=rows[-1]['drawdown_r'] if total else None,
                     latest=latest,
                     change_r=(rows[-1]['equity_r']-rows[0]['equity_r']) if len(rows)>1 else None,
                     mode='PAPER ONLY',

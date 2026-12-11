@@ -148,6 +148,7 @@ def summarize(trades):
                 loss_r.append(value)
     decided = counts["WIN"] + counts["LOSS"]
     return {
+        "r_distribution": _r_distribution(trades),
         "count": len(trades),
         "counts": counts,
         "decided": decided,
@@ -160,6 +161,30 @@ def summarize(trades):
         "by_outcome": _group(trades, "status"),
         "by_timeframe": _group(trades, "timeframe"),
     }
+
+
+R_BUCKETS = (("≤-2R", None, -2.0), ("-2..-1R", -2.0, -1.0),
+             ("-1..0R", -1.0, 0.0), ("0..1R", 0.0, 1.0),
+             ("1..2R", 1.0, 2.0), ("≥2R", 2.0, None))
+
+
+def _r_distribution(trades):
+    """Decided-trade R histogram. Buckets are [low, high); the outer
+    buckets are open-ended. Empty input yields zero counts, honestly."""
+    buckets = [{"label": label, "low": low, "high": high, "count": 0}
+               for label, low, high in R_BUCKETS]
+    for trade in trades:
+        if trade.get("status") not in ("WIN", "LOSS"):
+            continue
+        if not finite_number(trade.get("pnl_r")):
+            continue
+        value = float(trade["pnl_r"])
+        for bucket in buckets:
+            if (bucket["low"] is None or value >= bucket["low"]) and \
+                    (bucket["high"] is None or value < bucket["high"]):
+                bucket["count"] += 1
+                break
+    return buckets
 
 
 def _fmt_r(value):
