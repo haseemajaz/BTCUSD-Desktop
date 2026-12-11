@@ -1,6 +1,6 @@
 # Third-party notices
 
-BTCUSD Desktop (proprietary, see `LICENSE`) uses and/or bundles the
+BTCUSD Desktop (Apache-2.0, Copyright 2026 Haseem Ajaz; see `LICENSE`) uses and/or bundles the
 following third-party components. Their licences remain in force for
 those components. Versions are the pins from
 `application/engine/requirements.txt` and

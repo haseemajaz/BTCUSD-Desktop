@@ -1,5 +1,10 @@
 # BTCUSD Desktop
 
+[![CI](https://github.com/haseemajaz/BTCUSD-Desktop/actions/workflows/ci.yml/badge.svg)](https://github.com/haseemajaz/BTCUSD-Desktop/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/haseemajaz/BTCUSD-Desktop?include_prereleases&sort=semver)](https://github.com/haseemajaz/BTCUSD-Desktop/releases/latest)
+[![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](LICENSE)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](pyproject.toml)
+
 A Windows desktop research and paper-trading terminal for BTCUSD on
 MetaTrader 5: live multi-timeframe analysis, a paper-trading workspace,
 an opportunity radar, a chart studio, strategy research/backtesting —

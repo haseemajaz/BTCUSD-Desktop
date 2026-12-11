@@ -10,7 +10,7 @@ name = "btcusd-desktop"
 version = "3.9.102"
 description = "BTCUSD research, paper-trading and guarded DEMO execution desktop terminal for MetaTrader 5"
 readme = "README.md"
-license = { text = "Proprietary — see LICENSE" }
+license = { text = "Apache-2.0" }  # Copyright 2026 Haseem Ajaz; see LICENSE
 requires-python = ">=3.12,<3.13"
 
 [tool.ruff]
