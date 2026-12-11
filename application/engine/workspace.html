@@ -2600,6 +2600,8 @@ html{scrollbar-color:var(--bdr2) transparent}
           </div>
           <div class="tools">
             <button id="refreshAlerts" type="button">Refresh alerts</button>
+            <button id="exportAlertsCsv" type="button">Save alerts · CSV</button>
+            <button id="exportWebhookCsv" type="button">Save deliveries · CSV</button>
           </div>
         </div>
         <div class="journalinsights" id="webhookStatus" role="status" aria-label="Webhook delivery status">
@@ -2849,6 +2851,17 @@ html{scrollbar-color:var(--bdr2) transparent}
             const rowRate = num(row.win_rate) ? row.win_rate.toFixed(0) + "%" : "—";
             html += "<span class=\"jsetup\">#" + esc(row.name) + " · n=" + row.count +
               " · " + rowRate + " · " + journalR(row.total_r) + "</span>";
+          }
+        }
+        for (const [title, rows] of [["By timeframe:", ins.by_timeframe],
+                                     ["By session (opened, UTC):", ins.by_session]]) {
+          if (Array.isArray(rows) && rows.length) {
+            html += "<span>" + title + "</span>";
+            for (const row of rows.slice(0, 8)) {
+              const rowRate = num(row.win_rate) ? row.win_rate.toFixed(0) + "%" : "—";
+              html += "<span class=\"jsetup\">" + esc(row.name) + " · n=" + row.count +
+                " · " + rowRate + " · " + journalR(row.total_r) + "</span>";
+            }
           }
         }
         if (box.innerHTML !== html) box.innerHTML = html;
@@ -4529,6 +4542,18 @@ html{scrollbar-color:var(--bdr2) transparent}
       );
       $("refreshHistory").onclick = () => loadHistory();
       $("refreshAlerts").onclick = () => loadAlertVisibility();
+      $("exportAlertsCsv").onclick = () => {
+        const a = document.createElement("a");
+        a.href = "/api/alerts/history?format=csv&limit=200";
+        a.download = "BTCUSD-alert-history.csv";
+        document.body.appendChild(a); a.click(); a.remove();
+      };
+      $("exportWebhookCsv").onclick = () => {
+        const a = document.createElement("a");
+        a.href = "/api/webhook/status?format=csv&limit=200";
+        a.download = "BTCUSD-webhook-deliveries.csv";
+        document.body.appendChild(a); a.click(); a.remove();
+      };
       function pollHistory() {
         if (!historyPaused) return loadHistory(offset, activeOutcome, true);
       }

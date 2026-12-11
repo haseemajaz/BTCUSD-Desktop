@@ -182,3 +182,53 @@ def summarize_audit_events(rows, *, limit=50):
         if len(out) >= limit:
             break
     return out
+
+
+def _csv_cell(value):
+    if value is None:
+        return ""
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + value
+    return value
+
+
+def format_delivery_csv(data):
+    """CSV of the allowlisted delivery log (Round 94). Explicit row
+    count up top; formula-safe text cells; no URL exists to leak."""
+    import csv
+    import io
+    entries = data.get("entries", []) if isinstance(data, dict) else []
+    buffer = io.StringIO()
+    buffer.write("# BTCUSD webhook deliveries (allowlisted outcomes; "
+                 f"the webhook URL is never stored): {len(entries)} "
+                 "entries, oldest first.\n")
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerow(("time_utc", "kind", "outcome", "http_status"))
+    for entry in entries:
+        writer.writerow([_csv_cell(entry.get(key)) for key in
+                         ("time_utc", "kind", "outcome", "http_status")])
+    return buffer.getvalue()
+
+
+ALERT_CSV_FIELDS = ("time_utc", "event_type", "pattern", "timeframe",
+                    "side", "grade", "ranking_score", "reason")
+
+
+def format_alert_history_csv(alerts, *, verified_rows=None):
+    """CSV of allowlisted alert summaries (Round 94). Same fields
+    the panel shows; explicit row count; formula-safe."""
+    import csv
+    import io
+    rows = alerts if isinstance(alerts, list) else []
+    buffer = io.StringIO()
+    verified = (f" from {verified_rows} verified audit rows"
+                if type(verified_rows) is int else "")
+    buffer.write("# BTCUSD alert history (allowlisted decisions from "
+                 f"the verified audit chain): {len(rows)} alerts"
+                 f"{verified}, newest first.\n")
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerow(ALERT_CSV_FIELDS)
+    for alert in rows:
+        writer.writerow([_csv_cell(alert.get(key))
+                         for key in ALERT_CSV_FIELDS])
+    return buffer.getvalue()

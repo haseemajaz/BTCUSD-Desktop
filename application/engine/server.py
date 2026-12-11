@@ -8,7 +8,8 @@ import signal
 from web_workers import WebWorkers, error_text
 from report_validation import validate_report_metrics, event_report_consistency
 from journal_insights import normalize_tags, parse_filter_date, validate_note
-from alert_visibility import (DELIVERY_LOG_FILENAME, read_delivery_log,
+from alert_visibility import (DELIVERY_LOG_FILENAME, format_alert_history_csv,
+                              format_delivery_csv, read_delivery_log,
                               summarize_audit_events)
 
 _server_stop = threading.Event()
@@ -361,6 +362,17 @@ def _bounded_limit_arg(default, maximum):
     return limit
 
 
+def _format_arg():
+    """One optional ?format=json|csv argument (400 on abuse)."""
+    values = request.args.getlist("format")
+    if len(values) > 1:
+        raise ValueError("Duplicate format parameter")
+    fmt = values[0] if values else "json"
+    if fmt not in ("json", "csv"):
+        raise ValueError("Invalid format parameter")
+    return fmt
+
+
 @app.route("/api/webhook/status")
 def api_webhook_status():
     """Round 93: persisted webhook delivery log (scanner-owned).
@@ -368,6 +380,7 @@ def api_webhook_status():
     exposed; configuration lives in the scanner process."""
     try:
         limit = _bounded_limit_arg(50, 200)
+        fmt = _format_arg()
     except ValueError as exc:
         return jsonify(error=str(exc)), 400
     try:
@@ -376,6 +389,11 @@ def api_webhook_status():
     except OSError as exc:
         return jsonify(error="Webhook status unavailable: "
                        + _public_error(exc)), 503
+    if fmt == "csv":
+        return Response(format_delivery_csv(data), mimetype="text/csv",
+                        headers={"Content-Disposition":
+                                 "attachment; filename="
+                                 "BTCUSD-webhook-deliveries.csv"})
     data["note"] = ("Persisted delivery outcomes from the scanner "
                     "process; the webhook URL is never stored.")
     return jsonify(data)
@@ -387,6 +405,7 @@ def api_alerts_history():
     verified before display and reduced to allowlisted fields."""
     try:
         limit = _bounded_limit_arg(50, 200)
+        fmt = _format_arg()
     except ValueError as exc:
         return jsonify(error=str(exc)), 400
     try:
@@ -395,6 +414,14 @@ def api_alerts_history():
     except Exception as exc:
         return jsonify(error="Alert history unavailable: "
                        + _public_error(exc)), 503
+    if fmt == "csv":
+        return Response(
+            format_alert_history_csv(
+                summarize_audit_events(rows, limit=limit),
+                verified_rows=len(rows)),
+            mimetype="text/csv",
+            headers={"Content-Disposition":
+                     "attachment; filename=BTCUSD-alert-history.csv"})
     return jsonify(alerts=summarize_audit_events(rows, limit=limit),
                    verified_rows=len(rows),
                    note="Allowlisted alert decisions from the verified "

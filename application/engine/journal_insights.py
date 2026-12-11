@@ -1,4 +1,5 @@
-"""Journal review helpers (R91 journal; R92 notes/tags/CSV; R93 honesty/by-tag).
+"""Journal review helpers (R91 journal; R92 notes/tags/CSV; R93 honesty/by-tag;
+R94 by-timeframe rendering + by-session).
 
 Pure aggregation over validated paper-trade records. Paper returns are
 in R, not money, so every figure here is an R figure; nothing in this
@@ -157,6 +158,62 @@ def _group_by_tag(trades):
     return rows
 
 
+# Killzone windows (UTC), mirroring signal_filter.KILLZONES and the
+# dashboard session clock: Asian 00-02, London 07-09, New York 12-14.
+SESSION_WINDOWS = (("Asian (00-02 UTC)", 0, 2),
+                   ("London (07-09 UTC)", 7, 9),
+                   ("New York (12-14 UTC)", 12, 14))
+OUTSIDE_SESSION = "Outside windows (UTC)"
+
+
+def session_name(opened_utc):
+    """Killzone window for an opened_utc stamp, or the explicit
+    outside-windows bucket. Windows never overlap, so a trade lands
+    in at most one window by construction."""
+    text = str(opened_utc or "")
+    hour = None
+    if len(text) >= 13 and text[10] in ("T", " "):
+        try:
+            hour = int(text[11:13])
+        except ValueError:
+            hour = None
+    if hour is not None and 0 <= hour <= 23:
+        for name, start, end in SESSION_WINDOWS:
+            if start <= hour < end:
+                return name
+    return OUTSIDE_SESSION
+
+
+def _group_by_session(trades):
+    buckets = {}
+    for trade in trades:
+        name = session_name(trade.get("opened_utc"))
+        bucket = buckets.setdefault(name, {"name": name, "count": 0,
+                                           "wins": 0, "losses": 0,
+                                           "total_r": 0.0})
+        bucket["count"] += 1
+        if trade.get("status") == "WIN":
+            bucket["wins"] += 1
+        elif trade.get("status") == "LOSS":
+            bucket["losses"] += 1
+        if finite_number(trade.get("pnl_r")):
+            bucket["total_r"] += float(trade["pnl_r"])
+    order = [name for name, _s, _e in SESSION_WINDOWS] + [OUTSIDE_SESSION]
+    rows = []
+    for name in order:
+        bucket = buckets.get(name)
+        if bucket is None:
+            continue
+        decided = bucket["wins"] + bucket["losses"]
+        rows.append({
+            **bucket,
+            "decided": decided,
+            "win_rate": (bucket["wins"] / decided * 100.0) if decided else None,
+            "avg_r": (bucket["total_r"] / decided) if decided else None,
+        })
+    return rows
+
+
 def summarize(trades):
     """Aggregate a filtered journal set. Win rate and averages use
     decided (WIN/LOSS) trades only; OPEN and INCONCLUSIVE never count
@@ -191,6 +248,7 @@ def summarize(trades):
         "by_tag": _group_by_tag(trades),
         "by_outcome": _group(trades, "status"),
         "by_timeframe": _group(trades, "timeframe"),
+        "by_session": _group_by_session(trades),
     }
 
 
@@ -252,6 +310,15 @@ def format_journal_text(trades, summary, filters, *, cap=TEXT_EXPORT_CAP):
             lines.append(f"  {row['name']}: n={row['count']} decided={row['decided']} "
                          f"win%={rate} total={_fmt_r(row['total_r'])} "
                          f"avg={_fmt_r(row['avg_r'])}")
+    for title, key in (("By timeframe:", "by_timeframe"),
+                       ("By session (opened, UTC):", "by_session")):
+        if summary.get(key):
+            lines.append(title)
+            for row in summary[key]:
+                rate = "—" if row["win_rate"] is None else f"{row['win_rate']:.0f}%"
+                lines.append(f"  {row['name']}: n={row['count']} decided={row['decided']} "
+                             f"win%={rate} total={_fmt_r(row['total_r'])} "
+                             f"avg={_fmt_r(row['avg_r'])}")
     lines += ["", "Trades (newest first):"]
     for trade in trades[:cap]:
         lines.append(
