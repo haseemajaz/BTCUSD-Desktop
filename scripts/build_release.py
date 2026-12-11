@@ -274,9 +274,11 @@ def verify_app_manifest() -> None:
 # Generated state must never ship (Round 76): the manifest deliberately
 # excludes it, so the ZIP must too — a build from a worked-in tree
 # previously packaged the builder's own databases, packets and logs.
-GENERATED_SUFFIXES = {".db", ".sqlite3", ".jsonl"}
+GENERATED_SUFFIXES = {".db", ".sqlite3", ".jsonl", ".lock"}
 GENERATED_NAMES = {"last-good-workspace.json", "public_market_cache.json",
-                   "backtest_results.json"}
+                   "backtest_results.json",
+                   # Round 93: stored run summaries are user state.
+                   "backtest_run_history.json"}
 
 
 def _is_generated_state(rel: Path) -> bool:
