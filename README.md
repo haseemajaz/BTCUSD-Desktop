@@ -11,6 +11,11 @@ an opportunity radar, a chart studio, strategy research/backtesting —
 and an opt-in, guarded **DEMO-only** auto-trader. Real and contest
 accounts are blocked; the app always starts **DISARMED**.
 
+![BTCUSD Desktop preview illustration](documentation/dashboard-preview.png)
+
+*Generated illustration in the app palette — not a screenshot. A real
+capture will replace it after the Windows native acceptance pass.*
+
 **Current version:** engine v3.9.102-btc (single source of truth:
 `application/engine/_version.py`), package Round 91.
 
@@ -38,7 +43,7 @@ application/
   engine/                 analysis engine, HTML views, tests
     _version.py           THE version — import it, never re-type it
     shared.css            THE design tokens — see scripts/sync_design_tokens.py
-    server.py             Flask app (37 routes) + scanner/paper workers
+    server.py             Flask app (38 routes) + scanner/paper workers
     tests/                unittest suite + Playwright browser checks
 documentation/            START_HERE, audits, release notes, history
 scripts/

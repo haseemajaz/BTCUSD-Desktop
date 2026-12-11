@@ -1811,50 +1811,59 @@ function tgVol(el){G.showVol=!G.showVol;el.classList.toggle("on",G.showVol);draw
 function tgLvl(el){G.showLvl=!G.showLvl;el.classList.toggle("on",G.showLvl);document.getElementById("lvl-lbs").style.display=G.showLvl?"flex":"none";draw();}
 
 
-// ── Killzone countdown timer ──────────────────────────────────
-function updateKZTimer(){
-  const now = new Date();
-  const utch = now.getUTCHours();
-  const utcm = now.getUTCMinutes();
-  const utcs = now.getUTCSeconds();
-  const el = document.getElementById("kzv");
-  const blk = document.getElementById("kz-block");
-  if(!el) return;
-
-  function toMin(h, m, s){ return h*3600 + m*60 + s; }
-  const nowSecs = toMin(utch, utcm, utcs);
-  const lkzStart = toMin(7, 0, 0), lkzEnd = toMin(9, 0, 0);
-  const nkzStart = toMin(12, 0, 0), nkzEnd = toMin(14, 0, 0);
-  const preLon = toMin(6, 30, 0), preNY = toMin(11, 30, 0);
-
-  function fmt(secs){ const m=Math.floor(secs/60),s=secs%60; return m+"m "+s+"s"; }
-
-  if(nowSecs >= lkzStart && nowSecs < lkzEnd){
-    const rem = lkzEnd - nowSecs;
-    el.textContent = "🟢 LON " + fmt(rem);
-    el.style.color = "var(--green)";
-  } else if(nowSecs >= nkzStart && nowSecs < nkzEnd){
-    const rem = nkzEnd - nowSecs;
-    el.textContent = "🟢 NY " + fmt(rem);
-    el.style.color = "var(--green)";
-  } else if(nowSecs >= preLon && nowSecs < lkzStart){
-    const rem = lkzStart - nowSecs;
-    el.textContent = "⏳ LON " + fmt(rem);
-    el.style.color = "var(--Bitcoin)";
-  } else if(nowSecs >= preNY && nowSecs < nkzStart){
-    const rem = nkzStart - nowSecs;
-    el.textContent = "⏳ NY " + fmt(rem);
-    el.style.color = "var(--Bitcoin)";
-  } else {
-    // Find next killzone
-    let nextKZ, nextName;
-    if(nowSecs < preLon){ nextKZ = lkzStart - nowSecs; nextName = "London"; }
-    else if(nowSecs < preNY){ nextKZ = nkzStart - nowSecs; nextName = "NY"; }
-    else { nextKZ = (86400 - nowSecs) + lkzStart; nextName = "London"; }
-    const h = Math.floor(nextKZ/3600), m = Math.floor((nextKZ%3600)/60);
-    el.textContent = "🔴 " + nextName + " in " + h + "h" + m + "m";
-    el.style.color = "var(--muted)";
+// ── Session / killzone clock (Round 92) ───────────────────────
+// Windows mirror signal_filter.KILLZONES (UTC): Asian 00-02,
+// London 07-09, New York 12-14. Pure state function, unit-tested
+// via the node harness; rendering stays token-driven.
+const SESSION_WINDOWS = [
+  { name: "Asian", short: "ASIA", start: 0, end: 2 },
+  { name: "London", short: "LON", start: 7, end: 9 },
+  { name: "New York", short: "NY", start: 12, end: 14 },
+];
+function sessionClockState(utcSeconds) {
+  const day = 86400;
+  const now = ((utcSeconds % day) + day) % day;
+  for (const zone of SESSION_WINDOWS) {
+    const start = zone.start * 3600, end = zone.end * 3600;
+    if (now >= start && now < end) {
+      return { active: true, name: zone.name, short: zone.short,
+               secondsLeft: end - now, secondsUntil: 0 };
+    }
   }
+  let best = null;
+  for (const zone of SESSION_WINDOWS) {
+    const until = ((zone.start * 3600 - now) % day + day) % day;
+    if (!best || until < best.secondsUntil) {
+      best = { active: false, name: zone.name, short: zone.short,
+               secondsLeft: 0, secondsUntil: until };
+    }
+  }
+  return best;
+}
+function fmtSessionSpan(secs) {
+  const h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60);
+  return h > 0 ? h + "h " + m + "m" : m + "m " + (secs % 60) + "s";
+}
+function updateKZTimer() {
+  const now = new Date();
+  const el = document.getElementById("kzv");
+  if (!el) return;
+  const utc = now.getUTCHours() * 3600 + now.getUTCMinutes() * 60 +
+    now.getUTCSeconds();
+  const state = sessionClockState(utc);
+  const clock = String(now.getUTCHours()).padStart(2, "0") + ":" +
+    String(now.getUTCMinutes()).padStart(2, "0") + " UTC";
+  if (state.active) {
+    el.textContent = clock + " · " + state.short + " " +
+      fmtSessionSpan(state.secondsLeft) + " left";
+    el.style.color = "var(--green)";
+  } else {
+    el.textContent = clock + " · " + state.short + " in " +
+      fmtSessionSpan(state.secondsUntil);
+    el.style.color = state.secondsUntil <= 1800
+      ? "var(--Bitcoin)" : "var(--muted)";
+  }
+  el.title = "Killzones (UTC): Asian 00-02, London 07-09, New York 12-14";
 }
 setInterval(updateKZTimer, 1000);
 updateKZTimer();

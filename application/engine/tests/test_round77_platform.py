@@ -38,7 +38,7 @@ class PinTests(unittest.TestCase):
 
     def test_coverage_is_a_dev_dependency(self):
         dev = (ROOT / "requirements-dev.txt").read_text(encoding="utf-8")
-        self.assertIn("coverage==7.17.4", dev)
+        self.assertIn("coverage==7.18.0", dev)
 
 
 class CiTests(unittest.TestCase):

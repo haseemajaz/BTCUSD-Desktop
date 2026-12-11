@@ -38,12 +38,12 @@ jobs:
         run: python scripts/check_js_syntax.py
       - name: Lint (ruff gate, mirrored in scripts/build_release.py)
         run: |
-          python -m pip install ruff==0.17.6
+          python -m pip install ruff==0.17.7
           ruff check --select E9,F,B904,B905,B007 application/ scripts/
       - name: "Run unit tests under coverage (Round 77 floor: measured 79%, gate 75%)"
         working-directory: application/engine
         run: |
-          python -m pip install coverage==7.17.4
+          python -m pip install coverage==7.18.0
           coverage run --source=. --omit="tests/*,test_*.py" -m unittest discover -s tests -p "test_*.py"
           coverage report --fail-under=75
           coverage json -o /tmp/coverage.json
@@ -79,12 +79,12 @@ jobs:
         run: python scripts/check_js_syntax.py
       - name: Lint (ruff gate, mirrored in scripts/build_release.py)
         run: |
-          python -m pip install ruff==0.17.6
+          python -m pip install ruff==0.17.7
           ruff check --select E9,F,B904,B905,B007 application/ scripts/
       - name: "Run unit tests under coverage (Round 79: floors parity with Linux)"
         working-directory: application/engine
         run: |
-          python -m pip install coverage==7.17.4
+          python -m pip install coverage==7.18.0
           coverage run --source=. --omit="tests/*,test_*.py" -m unittest discover -s tests -p "test_*.py"
           coverage report --fail-under=75
           coverage json -o $env:TEMP\coverage.json
