@@ -191,10 +191,16 @@ class AuditLogger:
         change re-verifies fully; a corrupt file still raises and is
         never cached."""
         with self._lock, process_file_lock(self.path):
+            # Owned-handle read: only absence at open is an empty
+            # history; post-open read/close faults propagate (the
+            # Round 64 ownership contract), never empty history.
             try:
-                raw = self.path.read_bytes()
+                handle = self.path.open("r", encoding="utf-8")
             except FileNotFoundError:
                 raw = b""
+            else:
+                with self._owned_handle(handle):
+                    raw = handle.read().encode("utf-8")
             identity = self._file_identity(raw)
             key = str(self.path.resolve())
             cached = self._verified_cache.get(key)
