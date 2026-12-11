@@ -220,7 +220,8 @@ def log_signal(pattern: Pattern):
 # ── Master fire alert ────────────────────────────────────────
 def fire_alert(pattern: Pattern,
                sound: bool = True,
-               desktop: bool = True):
+               desktop: bool = True,
+               webhook=None):
     console_alert(pattern)
     log_signal(pattern)
     if sound:
@@ -238,3 +239,8 @@ def fire_alert(pattern: Pattern,
             )
         except Exception as exc:
             signal_logger.warning("Desktop alert failed: %s", exc)
+    if webhook is not None:
+        try:
+            webhook.send(pattern)
+        except Exception as exc:
+            signal_logger.warning("Webhook alert failed: %s", type(exc).__name__)

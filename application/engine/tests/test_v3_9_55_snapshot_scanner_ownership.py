@@ -91,7 +91,7 @@ class ScannerConstructionTests(unittest.TestCase):
         cls=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=='BTCUSDScanner')
         defaults=ast.literal_eval(next(n.value for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='DEFAULT_CONFIG' for t in n.targets)))
         self.feed=NS(disconnect=Mock());self.public=NS(stop=Mock());self.signals=SignalDouble()
-        names='AlertDeduplicator GUIDashboard SignalFilter RiskConfig RiskManager AuditLogger RegimeRouter TradeChecker DriftMonitor PortfolioRiskConfig PortfolioRiskGuard HealthMonitor'.split()
+        names='AlertDeduplicator WebhookAlerter GUIDashboard SignalFilter RiskConfig RiskManager AuditLogger RegimeRouter TradeChecker DriftMonitor PortfolioRiskConfig PortfolioRiskGuard HealthMonitor'.split()
         self.env={name:Mock() for name in names}
         self.env.update(DEFAULT_CONFIG=defaults,resolve_project_path=resolve_project_path,MT5Feed=Mock(return_value=self.feed),NewsGate=NS(from_csv=Mock()),TradeLedger=self.make_ledger,BitcoinContextFeed=BitcoinContextFeed,OptionsContextFeed=OptionsContextFeed,PublicDataHub=Mock(return_value=self.public),sys=sys,signal=self.signals)
         exec(compile(ast.Module(body=[cls],type_ignores=[]),str(source),'exec'),self.env)

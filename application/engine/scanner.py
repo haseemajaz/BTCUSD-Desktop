@@ -19,6 +19,7 @@ from datetime import datetime, timezone, timedelta
 from mt5_feed import MT5Feed
 from patterns import scan_all, build_market_context
 from alerts import AlertDeduplicator, fire_alert
+from webhook_alerts import WebhookAlerter
 from gui_dashboard import GUIDashboard
 from signal_filter import SignalFilter, compute_mtf_confluence, format_signal_report
 from risk_manager import RiskConfig, RiskManager, format_trade_plan
@@ -65,6 +66,7 @@ DEFAULT_CONFIG = {
     "alert_sound":      True,
     "alert_desktop":    True,
     "alert_cooldown":   15,
+    "alert_webhook_url": "",  # Round 91: opt-in webhook channel, off by default
     "risk_pct":         0.50,
     "max_daily_loss_pct": 2.0,
     "max_spread":       100.0,
@@ -140,6 +142,10 @@ class BTCUSDScanner:
             self.cfg[key] = str(resolve_project_path(self.cfg[key]))
         self.feed  = MT5Feed(symbol=self.cfg["symbol"])
         self.dedup = AlertDeduplicator(cooldown_minutes=self.cfg["alert_cooldown"])
+        # Validated at load; an invalid configured URL fails loudly
+        # here rather than silently never delivering.
+        self.webhook = WebhookAlerter(self.cfg.get("alert_webhook_url", ""),
+                                      cooldown_minutes=self.cfg["alert_cooldown"])
         self.dash  = GUIDashboard() if self.cfg["dashboard"] else None
         self.sf    = SignalFilter(
             min_confidence=self.cfg["min_confidence"],
@@ -822,6 +828,7 @@ class BTCUSDScanner:
                                     p,
                                     sound=self.cfg["alert_sound"],
                                     desktop=self.cfg["alert_desktop"],
+                                    webhook=getattr(self, "webhook", None),
                                 )
                                 alert_slot.commit()
                                 if trade_id:
@@ -884,6 +891,9 @@ def parse_args():
     p.add_argument("--cooldown",   default=15,  type=int)
     p.add_argument("--no-sound",   action="store_true")
     p.add_argument("--no-desktop", action="store_true")
+    p.add_argument("--webhook-url", default="",
+                   help="Opt-in https webhook for alerts (off by default; "
+                        "credential-bearing URLs are rejected)")
     p.add_argument("--no-dashboard", action="store_true")
     p.add_argument("--bars",       default=500, type=int)
     p.add_argument("--risk-pct",   default=0.50, type=float,
@@ -949,6 +959,7 @@ if __name__ == "__main__":
         "alert_cooldown":  args.cooldown,
         "alert_sound":     not args.no_sound,
         "alert_desktop":   not args.no_desktop,
+        "alert_webhook_url": args.webhook_url,
         "dashboard":       not args.no_dashboard,
         "bars":            args.bars,
         "risk_pct":        args.risk_pct,

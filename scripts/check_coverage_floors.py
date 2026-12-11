@@ -43,6 +43,10 @@ FLOORS = {
     # sub-80 engine module) joins at 70 after its scan-branch tranche
     # (98% with the radar test files alone).
     "trade_radar.py": 70.0,
+    # Round 91: the opt-in webhook channel joins at 70 (its
+    # URL/redirect/throttle matrix is unit-tested).
+    "webhook_alerts.py": 70.0,
+    "journal_insights.py": 70.0,
 }
 
 
