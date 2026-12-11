@@ -277,15 +277,17 @@ class PaperBook:
             # All rows, aggregates and events must describe one generation.
             # sqlite3 SELECTs alone do not start a transaction in legacy mode.
             db.execute('BEGIN')
+            # Read the rows first: the first SELECT establishes the WAL
+            # read snapshot, so a concurrent writer cannot slip a newer
+            # generation into the counters below.
+            all_rows=[dict(r) for r in db.execute('SELECT * FROM paper_trades ORDER BY id DESC')]
             totals={r[0]:r[1] for r in db.execute('SELECT status,COUNT(*) FROM paper_trades GROUP BY status')}
             pnl=db.execute('SELECT COALESCE(SUM(pnl_r),0) FROM paper_trades').fetchone()[0]
             events=[dict(r) for r in db.execute('SELECT * FROM paper_events ORDER BY id DESC LIMIT 20')]
             selected=db.execute('SELECT * FROM paper_trades WHERE id=?',(selected_id,)).fetchone() if selected_id is not None else None
             # Verify every record contributing to the global counters/return,
             # including off-page and filtered-out rows. Never label unchecked
-            # aggregates as verified. Rows are materialised newest-first so
-            # the journal filters/insights describe the same generation.
-            all_rows=[dict(r) for r in db.execute('SELECT * FROM paper_trades ORDER BY id DESC')]
+            # aggregates as verified.
             for row in all_rows:self.validate_record(row)
             if selected is not None:self.validate_record(selected)
             if any(status not in ('OPEN','WIN','LOSS','INCONCLUSIVE') for status in totals):raise ValueError('Invalid paper record outcome in totals')

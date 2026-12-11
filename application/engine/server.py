@@ -7,6 +7,7 @@ import threading
 import signal
 from web_workers import WebWorkers, error_text
 from report_validation import validate_report_metrics, event_report_consistency
+from journal_insights import parse_filter_date
 
 _server_stop = threading.Event()
 import time
@@ -287,16 +288,23 @@ def api_paper_history():
             raise ValueError("Invalid selected trade ID")
         selected_id=int(raw_id) if raw_id is not None else None
         if selected_id is not None and selected_id>9223372036854775807:raise ValueError("Invalid selected trade ID")
+        # Journal-review filters are validated here so a bad filter is a
+        # 400, while a corrupt record from history() stays a 503.
+        for name in ("q","setup"):
+            if len(request.args.get(name,""))>120:raise ValueError("Invalid journal filter")
+        if request.args.get("timeframe","") not in ("","M1","M5","M15","M30","H1","H4","D1","W1"):
+            raise ValueError("Invalid journal timeframe filter")
+        date_from=parse_filter_date(request.args.get("from") or None,"from")
+        date_to=parse_filter_date(request.args.get("to") or None,"to")
+        if date_from and date_to and date_from>date_to:raise ValueError("Journal date range is reversed")
     except ValueError as exc:return jsonify(error=str(exc)),400
     try:
         data=_get_paper_book().history(limit=limit,offset=offset,selected_id=selected_id,outcome=outcome,
             query=request.args.get("q",""),setup=request.args.get("setup",""),
             timeframe=request.args.get("timeframe",""),
-            date_from=request.args.get("from") or None,
-            date_to=request.args.get("to") or None)
+            date_from=date_from,date_to=date_to)
         with paper_health_lock:data["service"]=dict(paper_health)
         return jsonify(data)
-    except ValueError as exc:return jsonify(error=str(exc)),400
     except Exception as exc:return jsonify(error="Paper history unavailable: "+error_text(exc)),503
 
 

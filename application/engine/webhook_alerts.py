@@ -13,7 +13,6 @@ an order. The channel is off until a URL is configured. Safety shape
   consumed only after a 2xx delivery.
 """
 import json
-import logging
 import urllib.error
 import urllib.parse
 import urllib.request
