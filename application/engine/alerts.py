@@ -241,6 +241,12 @@ def fire_alert(pattern: Pattern,
             signal_logger.warning("Desktop alert failed: %s", exc)
     if webhook is not None:
         try:
-            webhook.send(pattern)
+            # Round 92: enqueue, never block the scan loop on a slow
+            # endpoint. Fall back to synchronous send for simple doubles.
+            send_async = getattr(webhook, "send_async", None)
+            if callable(send_async):
+                send_async(pattern)
+            else:
+                webhook.send(pattern)
         except Exception as exc:
             signal_logger.warning("Webhook alert failed: %s", type(exc).__name__)

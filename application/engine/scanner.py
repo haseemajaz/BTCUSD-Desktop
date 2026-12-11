@@ -128,7 +128,7 @@ class BTCUSDScanner:
                 signal.signal(signum, previous)
             except BaseException as cleanup:
                 note("Scanner signal rollback failed", cleanup)
-        for component, method in (("public_data", "stop"), ("feed", "disconnect"), ("ledger", "close")):
+        for component, method in (("webhook", "close"), ("public_data", "stop"), ("feed", "disconnect"), ("ledger", "close")):
             try:
                 resource = getattr(self, component, None)
                 if resource is not None:
@@ -232,7 +232,7 @@ class BTCUSDScanner:
             print("\n[Scanner] Shutting down...")
         except Exception as exc:
             errors.append({"component": "console", "error": type(exc).__name__})
-        for component, method in (("public_data", "stop"), ("feed", "disconnect"), ("ledger", "close")):
+        for component, method in (("webhook", "close"), ("public_data", "stop"), ("feed", "disconnect"), ("ledger", "close")):
             try:
                 getattr(getattr(self, component), method)()
             except Exception as exc:
@@ -894,6 +894,9 @@ def parse_args():
     p.add_argument("--webhook-url", default="",
                    help="Opt-in https webhook for alerts (off by default; "
                         "credential-bearing URLs are rejected)")
+    p.add_argument("--webhook-test", action="store_true",
+                   help="Send one test message to --webhook-url and exit "
+                        "(0 delivered, 1 delivery failed, 2 missing/invalid URL)")
     p.add_argument("--no-dashboard", action="store_true")
     p.add_argument("--bars",       default=500, type=int)
     p.add_argument("--risk-pct",   default=0.50, type=float,
@@ -947,8 +950,33 @@ def parse_args():
     return p.parse_args()
 
 
+def run_webhook_test(url, alerter_factory=None):
+    """--webhook-test: one test payload via the normal validation
+    path. Exit 0 delivered, 1 delivery failed, 2 missing/invalid URL.
+    The URL itself is never printed."""
+    if not url:
+        print("Webhook test: no --webhook-url configured.")
+        return 2
+    factory = alerter_factory or WebhookAlerter
+    try:
+        alerter = factory(url)
+    except ValueError:
+        print("Webhook test: configured URL is invalid "
+              "(https required; credentials in the URL are rejected).")
+        return 2
+    ok, status = alerter.send_test()
+    if ok:
+        print(f"Webhook test: delivered (HTTP {status}).")
+        return 0
+    detail = f"HTTP {status}" if status else "network error"
+    print(f"Webhook test: delivery failed ({detail}).")
+    return 1
+
+
 if __name__ == "__main__":
     args   = parse_args()
+    if args.webhook_test:
+        raise SystemExit(run_webhook_test(args.webhook_url))
     config = {
         "symbol":          args.symbol,
         "timeframes":      args.tfs.split(","),

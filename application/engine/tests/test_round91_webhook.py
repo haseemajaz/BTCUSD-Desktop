@@ -140,8 +140,9 @@ class FireAlertWiringTests(unittest.TestCase):
         webhook = MagicMock()
         alerts.fire_alert(pattern(), sound=False, desktop=False,
                           webhook=webhook)
-        webhook.send.assert_called_once()
-        webhook.send.side_effect = RuntimeError("boom")
+        # Round 92: fire_alert enqueues asynchronously.
+        webhook.send_async.assert_called_once()
+        webhook.send_async.side_effect = RuntimeError("boom")
         alerts.fire_alert(pattern(), sound=False, desktop=False,
                           webhook=webhook)  # must not raise
 
