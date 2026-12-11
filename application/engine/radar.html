@@ -69,6 +69,11 @@ body{overflow:visible!important;width:100%;max-width:100%}.side{position:static!
 #radarFilterCount{color:var(--text);font-weight:600}
 #radarFilterState{color:var(--muted);margin-top:4px}
 #clearRadarFilters{flex-shrink:0;min-height:44px;min-width:44px}
+.radar-presets{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:0 0 16px}
+.radar-presets label{display:flex;flex-direction:column;gap:6px;font-size:var(--fs-14);color:var(--muted)}
+.radar-presets select,.radar-presets input{font:inherit;min-height:44px;padding:10px 8px;background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:8px}
+.radar-presets .button{min-height:44px}
+#radarPresetStatus{flex-basis:100%;margin:0;font-size:var(--fs-14);color:var(--muted)}
 @media(min-width:650px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.app-navigation{position:static}}
 @media(max-width:360px){.cardTop>.chips{flex:0 1 auto;align-items:flex-start;align-content:flex-start}}
@@ -252,7 +257,7 @@ html{scrollbar-color:var(--bdr2) transparent}
 <header class="mast"><div class="brand"><div class="mark">₿</div><div><span class="eyebrow">Research / no execution</span><strong>BTCUSD research · v3.9.102-btc</strong></div></div><div class="live"><i class="dot" id="liveDot"></i><span id="stamp" role="status" aria-live="polite">Connecting to scanner…</span></div></header>
 <section class="hero"><div class="heroCopy"><span class="eyebrow">Closed-candle research</span><h1>BTCUSD opportunity radar</h1><p class="subtitle">Tracks developing BTCUSD setups before confirmation across eight timeframes. Every item remains a research watchlist until its closed-candle trigger and all independent safety gates pass.</p><div class="actions"><button class="button primary" onclick="location.href='/terminal'">Open BTCUSD Chart Studio</button><button class="button" onclick="exportAI(this)">Export complete AI TXT</button><button class="button" onclick="refresh()">Refresh scan</button><button class="button" onclick="location.href='/'">Advanced analysis</button></div></div>
 <div class="statusPanel"><div class="statusTop"><div><span class="eyebrow">Closed-candle matrix</span><div class="statusValue" id="consensus">Awaiting scanner</div><div class="statusMeta" id="coverage">0 of 8 timeframes ready</div></div><div class="ring" id="ring"><span id="ringText">0%</span></div></div><div class="meter"><i id="meter"></i></div><div class="kpis"><div class="kpi"><span>Candidates</span><b id="kCandidates">0</b></div><div class="kpi"><span>Grade A/B</span><b id="kQuality">0</b></div><div class="kpi"><span>MTF clusters</span><b id="kClusters">0</b></div><div class="kpi"><span>Active FVGs</span><b id="kFvgs">0</b></div></div></div></section>
-<section class="layout"><div class="maincol"><article class="panel"><div class="panelHead"><div><span class="eyebrow">Staged watchlist</span><h2>Highest-readiness setups</h2></div><div class="filters"><label class="filterField" for="tfFilter"><span>Timeframe</span><select class="filter" id="tfFilter" onchange="radarFilterChanged()"><option value="">All timeframes</option></select></label><label class="filterField" for="sideFilter"><span>Direction</span><select class="filter" id="sideFilter" onchange="radarFilterChanged()"><option value="">Both directions</option><option>BUY</option><option>SELL</option></select></label><label class="filterField" for="gradeFilter"><span>Grade</span><select class="filter" id="gradeFilter" onchange="radarFilterChanged()"><option value="">All grades</option><option>A</option><option>B</option><option>C</option></select></label></div></div><div class="radar-filter-status"><div class="radar-filter-copy"><p id="radarFilterCount" role="status" aria-live="polite" aria-atomic="true">Waiting for current radar data · counts unverified.</p><p id="radarFilterState">No filters applied</p></div><button class="button" id="clearRadarFilters" type="button" onclick="clearRadarFilters()" aria-controls="cards" disabled>Clear filters</button></div><p class="watchlist-note">Confluence is a ranking, not a win probability. Candidates remain research until confirmation and independent checks pass. New scans omit candidates whose levels collapse at two-decimal precision.</p><div class="cards" id="cards"><div class="empty"><b>Waiting for the first complete scan</b>Start the scanner and allow all timeframes to load.</div></div></article>
+<section class="layout"><div class="maincol"><article class="panel"><div class="panelHead"><div><span class="eyebrow">Staged watchlist</span><h2>Highest-readiness setups</h2></div><div class="filters"><label class="filterField" for="tfFilter"><span>Timeframe</span><select class="filter" id="tfFilter" onchange="radarFilterChanged()"><option value="">All timeframes</option></select></label><label class="filterField" for="sideFilter"><span>Direction</span><select class="filter" id="sideFilter" onchange="radarFilterChanged()"><option value="">Both directions</option><option>BUY</option><option>SELL</option></select></label><label class="filterField" for="gradeFilter"><span>Grade</span><select class="filter" id="gradeFilter" onchange="radarFilterChanged()"><option value="">All grades</option><option>A</option><option>B</option><option>C</option></select></label></div></div><div class="radar-filter-status"><div class="radar-filter-copy"><p id="radarFilterCount" role="status" aria-live="polite" aria-atomic="true">Waiting for current radar data · counts unverified.</p><p id="radarFilterState">No filters applied</p></div><button class="button" id="clearRadarFilters" type="button" onclick="clearRadarFilters()" aria-controls="cards" disabled>Clear filters</button></div><div class="radar-presets" role="group" aria-label="Saved radar filter presets"><label>Preset<select id="radarPresetSelect" onchange="applyRadarPreset()"><option value="">No preset selected</option></select></label><label>Preset name<input id="radarPresetName" type="text" maxlength="32" placeholder="e.g. London A-grade"></label><button class="button" id="saveRadarPreset" type="button" onclick="saveRadarPreset()">Save preset</button><button class="button" id="deleteRadarPreset" type="button" onclick="deleteRadarPreset()" disabled>Delete preset</button><p id="radarPresetStatus" role="status" aria-live="polite">Save the current timeframe/direction/grade filters as a named preset (up to 12, stored in this browser only).</p></div><p class="watchlist-note">Confluence is a ranking, not a win probability. Candidates remain research until confirmation and independent checks pass. New scans omit candidates whose levels collapse at two-decimal precision.</p><div class="cards" id="cards"><div class="empty"><b>Waiting for the first complete scan</b>Start the scanner and allow all timeframes to load.</div></div></article>
 <article class="panel"><div class="panelHead"><div><span class="eyebrow">Directional context</span><h2>Timeframe opportunity heatmap</h2></div><span class="hint">Candle bias + strongest radar candidate</span></div><div class="heat" id="heat"></div></article></div>
 <aside class="sidecol"><article class="panel"><div class="panelHead"><div><span class="eyebrow">Moving averages & RSI</span><h2>Momentum stack</h2></div><span class="hint" id="momBias">Waiting</span></div><div class="momGrid" id="momentum"><div class="empty" style="padding:28px 12px">Momentum map waiting for data.</div></div></article><article class="panel"><div class="panelHead"><div><span class="eyebrow">Smart money concepts</span><h2>Structure map</h2></div><span class="hint" id="smcBias">Waiting</span></div><div class="smcGrid" id="smcMap"><div class="empty" style="padding:28px 12px">Structure map waiting for data.</div></div></article><article class="panel"><div class="panelHead"><div><span class="eyebrow">Multi-timeframe</span><h2>Opportunity clusters</h2></div></div><div id="clusters"><div class="empty" style="padding:28px 12px">No aligned clusters yet.</div></div></article><article class="panel"><div class="panelHead"><div><span class="eyebrow">Price delivery</span><h2>Nearest FIB / FVG zones</h2></div></div><div id="zones"><div class="empty" style="padding:28px 12px">Zone map waiting for data.</div></div></article><article class="panel"><div class="panelHead"><div><span class="eyebrow">Activation discipline</span><h2>Example research workflow</h2></div></div><p class="hint">Illustrative sequence, not the current status: zone detected → price approaching → closed-candle confirmation → independent gates. No stage bypasses risk controls.</p></article></aside></section>
 <footer class="footer"><span>Research / shadow mode only · no automatic execution</span><span>Readiness and confluence are deterministic rankings, not probabilities of profit.</span></footer>
@@ -298,9 +303,84 @@ function updateRadarFilterStatus(shown,total,verified){
  if($("#radarFilterState").textContent!==state)$("#radarFilterState").textContent=state;
  $("#clearRadarFilters").disabled=!active.length;
 }
+let radarPresetApplying=false;
 function radarFilterChanged(){
  writeViewPrefs('btcusd_radar_filters',{timeframe:$("#tfFilter").value,side:$("#sideFilter").value,grade:$("#gradeFilter").value});
+ if(!radarPresetApplying&&$("#radarPresetSelect"))$("#radarPresetSelect").value="";
  renderCards();
+}
+// Round 95: named radar filter presets on top of the persisted
+// single set. Display state only, stored in this browser via the
+// Round 94 prefs helpers (same storage-warning pattern); every
+// restored preset is validated and the list is bounded.
+const RADAR_PRESET_CAP=12;
+function normalizeRadarPresets(raw){
+ if(!Array.isArray(raw))return [];
+ const out=[],seen=new Set();
+ for(const item of raw){
+  if(!item||typeof item!=='object'||Array.isArray(item))continue;
+  const name=typeof item.name==='string'?item.name.trim():'';
+  if(!name||name.length>32||seen.has(name.toLowerCase()))continue;
+  if(!['','M1','M5','M15','M30','H1','H4','D1','W1'].includes(item.timeframe))continue;
+  if(!['','BUY','SELL'].includes(item.side))continue;
+  if(!['','A','B','C'].includes(item.grade))continue;
+  seen.add(name.toLowerCase());
+  out.push({name,timeframe:item.timeframe,side:item.side,grade:item.grade});
+  if(out.length>=RADAR_PRESET_CAP)break;
+ }
+ return out;
+}
+function loadRadarPresets(){
+ const prefs=readViewPrefs('btcusd_radar_presets');
+ return normalizeRadarPresets(prefs?prefs.presets:null);
+}
+function renderRadarPresets(selected){
+ const presets=loadRadarPresets();
+ const select=$("#radarPresetSelect");
+ select.innerHTML='<option value="">No preset selected</option>'+presets.map(p=>'<option value="'+esc(p.name)+'"'+(p.name===selected?' selected':'')+'>'+esc(p.name)+'</option>').join('');
+ select.value=presets.some(p=>p.name===selected)?selected:'';
+ $("#deleteRadarPreset").disabled=!select.value;
+ return presets;
+}
+function applyRadarPreset(){
+ const name=$("#radarPresetSelect").value;
+ const preset=loadRadarPresets().find(p=>p.name===name);
+ $("#deleteRadarPreset").disabled=!preset;
+ if(!preset)return;
+ if(preset.timeframe&&!$("#tfFilter").querySelector('option[value="'+preset.timeframe+'"]')){
+  const opt=document.createElement('option');opt.value=preset.timeframe;opt.textContent=preset.timeframe;$("#tfFilter").appendChild(opt);
+ }
+ $("#tfFilter").value=preset.timeframe;
+ $("#sideFilter").value=preset.side;
+ $("#gradeFilter").value=preset.grade;
+ radarPresetApplying=true;
+ radarFilterChanged();
+ radarPresetApplying=false;
+ $("#radarPresetSelect").value=preset.name;
+ $("#radarPresetStatus").textContent='Preset "'+preset.name+'" applied.';
+}
+function saveRadarPreset(){
+ const name=$("#radarPresetName").value.trim();
+ const status=$("#radarPresetStatus");
+ if(!name){status.textContent='Enter a preset name first.';$("#radarPresetName").focus();return}
+ const presets=loadRadarPresets();
+ const entry={name,timeframe:$("#tfFilter").value,side:$("#sideFilter").value,grade:$("#gradeFilter").value};
+ const existing=presets.findIndex(p=>p.name.toLowerCase()===name.toLowerCase());
+ if(existing>=0)presets[existing]=entry;
+ else if(presets.length>=RADAR_PRESET_CAP){status.textContent='Preset limit reached ('+RADAR_PRESET_CAP+'). Delete one before saving another.';return}
+ else presets.push(entry);
+ if(!writeViewPrefs('btcusd_radar_presets',{presets}))return;
+ $("#radarPresetName").value='';
+ renderRadarPresets(entry.name);
+ status.textContent='Preset "'+entry.name+'" saved in this browser.';
+}
+function deleteRadarPreset(){
+ const name=$("#radarPresetSelect").value;
+ if(!name)return;
+ const presets=loadRadarPresets().filter(p=>p.name!==name);
+ if(!writeViewPrefs('btcusd_radar_presets',{presets}))return;
+ renderRadarPresets('');
+ $("#radarPresetStatus").textContent='Preset "'+name+'" deleted. Current filters unchanged.';
 }
 function restoreRadarFilters(){
  const prefs=readViewPrefs('btcusd_radar_filters');
@@ -318,10 +398,13 @@ function restoreRadarFilters(){
 }
 function clearRadarFilters(){
  for(const id of ["tfFilter","sideFilter","gradeFilter"])$("#"+id).value="";
+ if($("#radarPresetSelect"))$("#radarPresetSelect").value="";
+ if($("#deleteRadarPreset"))$("#deleteRadarPreset").disabled=true;
  clearViewPrefs('btcusd_radar_filters');
  renderCards();$("#tfFilter").focus({preventScroll:true});
 }
 restoreRadarFilters();
+renderRadarPresets('');
 installShortcutHelp('Radar keyboard shortcuts',[
  ['?','Show this shortcut help'],
  ['Tab','Move through filters and controls'],

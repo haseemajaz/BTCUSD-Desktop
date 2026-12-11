@@ -638,9 +638,19 @@ html{scrollbar-color:var(--bdr2) transparent}
   <button class="stab" onclick="fS('PROB',this)">Win Probability</button>
   <div id="ssct"></div>
 </div>
+<div id="widget-toggles" role="group" aria-label="Dashboard panel visibility" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 24px;border-bottom:1px solid var(--bdr)">
+  <span style="font-size:var(--fs-14);letter-spacing:1px;color:var(--muted);text-transform:uppercase">Panels</span>
+  <button type="button" class="setup-filter-pill on" data-widget-toggle="signals" aria-pressed="true" onclick="toggleDashboardWidget('signals',this)">Signals</button>
+  <button type="button" class="setup-filter-pill on" data-widget-toggle="chart" aria-pressed="true" onclick="toggleDashboardWidget('chart',this)">Chart</button>
+  <button type="button" class="setup-filter-pill on" data-widget-toggle="account" aria-pressed="true" onclick="toggleDashboardWidget('account',this)">Account</button>
+  <button type="button" class="setup-filter-pill on" data-widget-toggle="equity" aria-pressed="true" onclick="toggleDashboardWidget('equity',this)">Paper equity</button>
+  <button type="button" class="setup-filter-pill on" data-widget-toggle="readiness" aria-pressed="true" onclick="toggleDashboardWidget('readiness',this)">Readiness</button>
+  <button type="button" class="setup-filter-pill on" data-widget-toggle="research" aria-pressed="true" onclick="toggleDashboardWidget('research',this)">Research</button>
+  <button type="button" class="setup-filter-pill" id="widget-reset" onclick="resetDashboardWidgets()">Reset panels</button>
+</div>
 <div id="main" role="main" aria-label="Advanced analysis panels">
   <!-- LEFT: signal list -->
-  <div id="left">
+  <div id="left" data-widget="signals">
     <h2 class="visually-hidden">Signals &amp; setups</h2>
     <div id="bblk"><div class="slbl">Market Bias</div><div id="bdir" class="mixed">SCANNING...</div><div id="btxt">Waiting for scan...</div></div>
     <div id="tfgrid">
@@ -673,7 +683,7 @@ html{scrollbar-color:var(--bdr2) transparent}
   </div>
 
   <!-- MID: chart -->
-  <div id="mid">
+  <div id="mid" data-widget="chart">
     <h2 class="visually-hidden">Chart &amp; analysis</h2>
     <div id="chart-hd">
       <span style="font-size:var(--fs-14);font-weight:700;color:var(--muted);letter-spacing:1px">CANDLESTICK CHART</span>
@@ -732,14 +742,14 @@ html{scrollbar-color:var(--bdr2) transparent}
   <!-- RIGHT: tabbed panel -->
   <div id="right">
     <h2 class="visually-hidden">Account &amp; tools</h2>
-    <div class="rtl" style="padding-bottom:0;border-bottom:none">Account</div>
-    <div id="acct"><div class="agrid">
+    <div class="rtl" data-widget="account" style="padding-bottom:0;border-bottom:none">Account</div>
+    <div id="acct" data-widget="account"><div class="agrid">
       <div class="acell"><div class="albl">Balance</div><div class="aval" id="ac-b" style="color:var(--white)">—</div></div>
       <div class="acell"><div class="albl">Equity</div><div class="aval" id="ac-e" style="color:var(--white)">—</div></div>
       <div class="acell"><div class="albl">P &amp; L</div><div class="aval" id="ac-p">—</div></div>
       <div class="acell"><div class="albl">Free Margin</div><div class="aval" id="ac-f" style="color:var(--cyan)">—</div></div>
     </div></div>
-    <section aria-label="Paper equity curve" style="padding:8px 12px;border-bottom:1px solid var(--bdr)">
+    <section aria-label="Paper equity curve" data-widget="equity" style="padding:8px 12px;border-bottom:1px solid var(--bdr)">
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
         <span style="font-size:var(--fs-14);letter-spacing:1px;color:var(--muted);text-transform:uppercase">Paper equity (R)</span>
         <span style="margin-left:auto;display:flex;gap:4px" role="group" aria-label="Paper equity range">
@@ -752,7 +762,7 @@ html{scrollbar-color:var(--bdr2) transparent}
       <div style="position:relative;height:70px"><canvas id="paper-eq-canvas" role="img" aria-label="Paper-account equity curve in R. Summary figures are shown in text below the chart."></canvas></div>
       <div id="paper-eq-summary" style="font-size:var(--fs-14);color:var(--muted2);margin-top:6px;line-height:1.5">Loading paper equity…</div>
     </section>
-    <section class="ops-console" aria-label="Research system status">
+    <section class="ops-console" data-widget="readiness" aria-label="Research system status">
       <div class="ops-head">
         <span class="ops-title">SYSTEM READINESS</span>
         <span class="ops-mode">ANALYSIS · v3.9.102-btc</span>
@@ -767,7 +777,7 @@ html{scrollbar-color:var(--bdr2) transparent}
     </section>
 
     <!-- Tab switcher -->
-    <div class="rpanel-tabs" role="tablist" aria-label="Research panels">
+    <div class="rpanel-tabs" data-widget="research" role="tablist" aria-label="Research panels">
       <button type="button" class="rpanel-tab active" id="panel-tab-setups" role="tab" aria-selected="true" aria-controls="tab-setups" tabindex="0" data-tab="setups" onclick="switchTab('setups',this)"><span aria-hidden="true">⚡</span> Setups <span class="badge" id="tab-badge-setups">0</span></button>
       <button type="button" class="rpanel-tab" id="panel-tab-backtest" role="tab" aria-selected="false" aria-controls="tab-backtest" tabindex="-1" data-tab="backtest" onclick="switchTab('backtest',this)"><span aria-hidden="true">📊</span> Backtest</button>
       <button type="button" class="rpanel-tab" id="panel-tab-active" role="tab" aria-selected="false" aria-controls="tab-active" tabindex="-1" data-tab="active" onclick="switchTab('active',this)">Active <span class="badge Bitcoin" id="tab-badge-active">0</span></button>
@@ -775,7 +785,7 @@ html{scrollbar-color:var(--bdr2) transparent}
     </div>
 
     <!-- TAB 1: Best Upcoming Setups -->
-    <div class="rpanel-content active" id="tab-setups" role="tabpanel" aria-labelledby="panel-tab-setups" tabindex="0" style="flex-direction:column;overflow:hidden">
+    <div class="rpanel-content active" data-widget="research" id="tab-setups" role="tabpanel" aria-labelledby="panel-tab-setups" tabindex="0" style="flex-direction:column;overflow:hidden">
       <div class="noise-notice" id="noise-notice">
         <span>⚡ Smart Filter ON</span> — Showing only setups where 3+ independent signals agree on the same direction. Contradictory BUY+SELL noise is hidden.
       </div>
@@ -798,7 +808,7 @@ html{scrollbar-color:var(--bdr2) transparent}
     </div>
 
     <!-- TAB BACKTEST: Mini Backtest for Best Setups -->
-    <div class="rpanel-content" id="tab-backtest" role="tabpanel" aria-labelledby="panel-tab-backtest" tabindex="0" style="flex-direction:column;overflow:hidden">
+    <div class="rpanel-content" data-widget="research" id="tab-backtest" role="tabpanel" aria-labelledby="panel-tab-backtest" tabindex="0" style="flex-direction:column;overflow:hidden">
       <div id="bt-db-stats" style="display:flex;gap:4px;flex-wrap:wrap;padding:4px 12px;border-bottom:1px solid var(--bdr)"></div>
       <div id="bt-header" style="padding:8px 12px;border-bottom:1px solid var(--bdr);flex-shrink:0">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
@@ -886,7 +896,7 @@ html{scrollbar-color:var(--bdr2) transparent}
     </div>
 
     <!-- TAB 2: Active Playbook Setups -->
-    <div class="rpanel-content" id="tab-active" role="tabpanel" aria-labelledby="panel-tab-active" tabindex="0" style="flex-direction:column;overflow:hidden">
+    <div class="rpanel-content" data-widget="research" id="tab-active" role="tabpanel" aria-labelledby="panel-tab-active" tabindex="0" style="flex-direction:column;overflow:hidden">
       <div id="strat-panel" style="max-height:9999px;flex:1;overflow-y:auto">
         <div class="ns">Scanning...<br><small style="opacity:.5">S/R Flip Retest · Consolidation Breakout<br>EMA Trend Continuation · Stop-Hunt Reversal</small></div>
       </div>
@@ -894,7 +904,7 @@ html{scrollbar-color:var(--bdr2) transparent}
     </div>
 
     <!-- TAB 3: Alert History -->
-    <div class="rpanel-content" id="tab-alerts" role="tabpanel" aria-labelledby="panel-tab-alerts" tabindex="0" style="flex-direction:column;overflow:hidden">
+    <div class="rpanel-content" data-widget="research" id="tab-alerts" role="tabpanel" aria-labelledby="panel-tab-alerts" tabindex="0" style="flex-direction:column;overflow:hidden">
       <div id="alog" style="flex:1"><div class="empty">No alerts yet...</div></div>
     </div>
 
@@ -997,9 +1007,55 @@ document.querySelector(".rpanel-tabs").addEventListener("keydown",e=>{
 
 // ── Setup filter toggles ─────────────────────────────────────
 // Round 94: setup pills + equity range persist (validated restore).
+// Round 95: panel (widget) visibility persists in the same prefs
+// object; hidden panels stop their polls and resume on show.
 let paperEqRange='session';
+const DASHBOARD_WIDGETS=['signals','chart','account','equity','readiness','research'];
+let dashboardWidgets={signals:true,chart:true,account:true,equity:true,readiness:true,research:true};
+function normalizeDashboardWidgets(raw){
+  const out={signals:true,chart:true,account:true,equity:true,readiness:true,research:true};
+  if(raw&&typeof raw==='object'&&!Array.isArray(raw)){
+    for(const key of DASHBOARD_WIDGETS){
+      if(typeof raw[key]==='boolean')out[key]=raw[key];
+    }
+  }
+  return out;
+}
+function dashboardWidgetVisible(key){
+  return dashboardWidgets[key]!==false;
+}
+function dashboardMainPollNeeded(){
+  return ['signals','chart','account','readiness','research'].some(key=>dashboardWidgets[key]);
+}
+function applyDashboardWidgets(){
+  for(const key of DASHBOARD_WIDGETS){
+    const visible=dashboardWidgets[key];
+    document.querySelectorAll('[data-widget="'+key+'"]').forEach(el=>{el.style.display=visible?'':'none';});
+    const btn=document.querySelector('[data-widget-toggle="'+key+'"]');
+    if(btn){btn.classList.toggle('on',visible);btn.setAttribute('aria-pressed',String(visible));}
+  }
+}
+function resumeDashboardWidget(key){
+  if(key==='equity'){paperEqLoad(paperEqRange);return;}
+  if(key==='research'&&G.activeTab==='backtest'&&typeof btLoadResults==='function')btLoadResults();
+  if(dashboardMainPollNeeded()&&typeof fetchRender==='function')fetchRender();
+}
+function toggleDashboardWidget(key,btn){
+  if(!DASHBOARD_WIDGETS.includes(key))return;
+  dashboardWidgets[key]=!dashboardWidgets[key];
+  applyDashboardWidgets();
+  persistDashboardPrefs();
+  if(dashboardWidgets[key])resumeDashboardWidget(key);
+}
+function resetDashboardWidgets(){
+  dashboardWidgets=normalizeDashboardWidgets(null);
+  applyDashboardWidgets();
+  persistDashboardPrefs();
+  paperEqLoad(paperEqRange);
+  if(dashboardMainPollNeeded()&&typeof fetchRender==='function')fetchRender();
+}
 function persistDashboardPrefs(){
-  writeViewPrefs('btcusd_dashboard_filters',{setupFilters:G.setupFilters,equityRange:paperEqRange});
+  writeViewPrefs('btcusd_dashboard_filters',{setupFilters:G.setupFilters,equityRange:paperEqRange,widgets:dashboardWidgets});
 }
 function restoreDashboardPrefs(){
   const prefs=readViewPrefs('btcusd_dashboard_filters');
@@ -1015,6 +1071,7 @@ function restoreDashboardPrefs(){
     }
   }
   if(['session','week','all'].includes(prefs.equityRange))paperEqRange=prefs.equityRange;
+  dashboardWidgets=normalizeDashboardWidgets(prefs.widgets);
 }
 function resetDashboardFilters(){
   G.setupFilters={rr:true,conf:true,session:true};
@@ -1024,8 +1081,9 @@ function resetDashboardFilters(){
     if(el)el.classList.add('on');
   }
   clearViewPrefs('btcusd_dashboard_filters');
+  persistDashboardPrefs();
   if(G.signals.length)rSetups(G.signals);
-  paperEqLoad('session');
+  if(dashboardWidgetVisible('equity'))paperEqLoad('session');
 }
 function toggleSetupFilter(key,el){
   G.setupFilters[key]=!G.setupFilters[key];
@@ -1034,6 +1092,7 @@ function toggleSetupFilter(key,el){
   if(G.signals.length) rSetups(G.signals);
 }
 restoreDashboardPrefs();
+applyDashboardWidgets();
 installShortcutHelp('Dashboard keyboard shortcuts',[
   ['?','Show this shortcut help'],
   ['← → ↑ ↓','Move between account panel tabs'],
@@ -1913,8 +1972,11 @@ updateKZTimer();
 // obsolete pip_value inputs. Broker-spec advisory sizing remains API-only;
 // do not invent tick values or add an implicit risk default on selection.
 
-initCanvas();fetchRender();setInterval(fetchRender,3000);
-paperEqLoad(paperEqRange);setInterval(()=>paperEqLoad(paperEqRange),60000);
+initCanvas();
+if(dashboardMainPollNeeded())fetchRender();
+setInterval(()=>{if(dashboardMainPollNeeded())fetchRender();},3000);
+if(dashboardWidgetVisible('equity'))paperEqLoad(paperEqRange);
+setInterval(()=>{if(dashboardWidgetVisible('equity'))paperEqLoad(paperEqRange);},60000);
 
 // ═══════════════════════════════════════════════════════════
 //  MINI BACKTEST ENGINE — Right Panel
@@ -2328,8 +2390,8 @@ function btRenderRegime(data,recommendations){
 async function btCheckExisting(){
   return btLoadResults();
 }
-btCheckExisting();
-setInterval(()=>{ if(typeof G!=='undefined'&&G.activeTab==='backtest') btLoadResults(); },30000);
+if(dashboardWidgetVisible('research'))btCheckExisting();
+setInterval(()=>{ if(typeof G!=='undefined'&&G.activeTab==='backtest'&&dashboardWidgetVisible('research')) btLoadResults(); },30000);
 
 </script>
 </body>
