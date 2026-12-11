@@ -234,7 +234,9 @@ class BTCUSDScanner:
             errors.append({"component": "console", "error": type(exc).__name__})
         for component, method in (("webhook", "close"), ("public_data", "stop"), ("feed", "disconnect"), ("ledger", "close")):
             try:
-                getattr(getattr(self, component), method)()
+                resource = getattr(self, component, None)
+                if resource is not None:
+                    getattr(resource, method)()
             except Exception as exc:
                 try:
                     message = str(exc)[:240]
