@@ -601,7 +601,7 @@ html{scrollbar-color:var(--bdr2) transparent}
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
-<nav class="app-navigation" aria-label="Application"><a class="app-brand" href="/workspace">BTCUSD Workspace</a><div class="app-routes"><a href="/workspace">Workspace</a><a href="/" aria-current="page">Advanced analysis</a><a href="/radar">Opportunity radar</a><a href="/terminal">Chart studio</a><a href="/backtest">Research</a><button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle light or dark theme">Theme</button></div></nav><nav class="page-jumps" aria-label="Overview sections"><a href="#mid">Chart & analysis</a><a href="#left">Signals & setups</a><a href="#right">Account & tools</a></nav>
+<nav class="app-navigation" aria-label="Application"><a class="app-brand" href="/workspace">BTCUSD Workspace</a><div class="app-routes"><a href="/workspace">Workspace</a><a href="/" aria-current="page">Advanced analysis</a><a href="/radar">Opportunity radar</a><a href="/terminal">Chart studio</a><a href="/backtest">Research</a><button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle light or dark theme">Theme</button><button type="button" class="theme-toggle" onclick="showShortcutHelp()" aria-label="Show keyboard shortcuts">Keys (?)</button></div></nav><nav class="page-jumps" aria-label="Overview sections"><a href="#mid">Chart & analysis</a><a href="#left">Signals & setups</a><a href="#right">Account & tools</a></nav>
 <h1 class="visually-hidden">Advanced analysis</h1>
 <div id="app">
 <div id="top">
@@ -790,7 +790,7 @@ html{scrollbar-color:var(--bdr2) transparent}
         <button class="setup-filter-pill on" id="fpill-rr" onclick="toggleSetupFilter('rr',this)">R:R ≥ 1:3</button>
         <button class="setup-filter-pill on" id="fpill-conf" onclick="toggleSetupFilter('conf',this)">Conf ≥ 75%</button>
         <button class="setup-filter-pill on" id="fpill-session" onclick="toggleSetupFilter('session',this)">Session</button>
-        <span id="setup-quality-bar"></span>
+        <button type="button" class="setup-filter-pill" id="fpill-reset" onclick="resetDashboardFilters()">Reset filters</button><span id="setup-quality-bar"></span>
       </div>
       <div id="setups-list" style="flex:1;overflow-y:auto">
         <div class="no-setups"><strong>Scanning...</strong>Waiting for first scan to complete.<br><small style="opacity:.5">Setups will appear here once<br>confluence is detected.</small></div>
@@ -996,11 +996,51 @@ document.querySelector(".rpanel-tabs").addEventListener("keydown",e=>{
 });
 
 // ── Setup filter toggles ─────────────────────────────────────
+// Round 94: setup pills + equity range persist (validated restore).
+let paperEqRange='session';
+function persistDashboardPrefs(){
+  writeViewPrefs('btcusd_dashboard_filters',{setupFilters:G.setupFilters,equityRange:paperEqRange});
+}
+function restoreDashboardPrefs(){
+  const prefs=readViewPrefs('btcusd_dashboard_filters');
+  if(!prefs)return;
+  const saved=prefs.setupFilters;
+  if(saved&&typeof saved==='object'){
+    for(const key of ['rr','conf','session']){
+      if(typeof saved[key]==='boolean'){
+        G.setupFilters[key]=saved[key];
+        const el=document.getElementById('fpill-'+key);
+        if(el)el.classList.toggle('on',saved[key]);
+      }
+    }
+  }
+  if(['session','week','all'].includes(prefs.equityRange))paperEqRange=prefs.equityRange;
+}
+function resetDashboardFilters(){
+  G.setupFilters={rr:true,conf:true,session:true};
+  paperEqRange='session';
+  for(const key of ['rr','conf','session']){
+    const el=document.getElementById('fpill-'+key);
+    if(el)el.classList.add('on');
+  }
+  clearViewPrefs('btcusd_dashboard_filters');
+  if(G.signals.length)rSetups(G.signals);
+  paperEqLoad('session');
+}
 function toggleSetupFilter(key,el){
   G.setupFilters[key]=!G.setupFilters[key];
   el.classList.toggle("on",G.setupFilters[key]);
+  persistDashboardPrefs();
   if(G.signals.length) rSetups(G.signals);
 }
+restoreDashboardPrefs();
+installShortcutHelp('Dashboard keyboard shortcuts',[
+  ['?','Show this shortcut help'],
+  ['← → ↑ ↓','Move between account panel tabs'],
+  ['Home / End','Jump to first / last account panel tab'],
+  ['Esc','Dismiss the connection notice'],
+  ['Tab','Move through controls (trapped in the connection notice while it is shown)']
+]);
 
 // ═══════════════════════════════════════════════════════════
 //  BEST UPCOMING SETUPS ENGINE
@@ -1874,7 +1914,7 @@ updateKZTimer();
 // do not invent tick values or add an implicit risk default on selection.
 
 initCanvas();fetchRender();setInterval(fetchRender,3000);
-paperEqLoad('session');setInterval(()=>paperEqLoad(paperEqRange),60000);
+paperEqLoad(paperEqRange);setInterval(()=>paperEqLoad(paperEqRange),60000);
 
 // ═══════════════════════════════════════════════════════════
 //  MINI BACKTEST ENGINE — Right Panel
@@ -2118,7 +2158,7 @@ function btRenderEquity(d){
   });
 }
 
-let paperEqChart = null, paperEqRange = 'session';
+let paperEqChart = null;
 function paperEqValidate(d){
   if(!d || !Array.isArray(d.points)) throw Error('Invalid paper equity');
   for(const p of d.points){
@@ -2139,7 +2179,8 @@ function paperEqExport(){
   a.remove();
 }
 async function paperEqLoad(range, btn){
-  paperEqRange = range || paperEqRange;
+  paperEqRange = ['session','week','all'].includes(range) ? range : paperEqRange;
+  persistDashboardPrefs();
   for(const name of ['session','week','all']){
     const el = document.getElementById('peq-' + name);
     if(el) el.classList.toggle('on', name === paperEqRange);

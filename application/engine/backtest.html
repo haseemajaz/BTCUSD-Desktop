@@ -345,7 +345,7 @@ html{scrollbar-color:var(--bdr2) transparent}
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
-<nav class="app-navigation" aria-label="Application"><a class="app-brand" href="/workspace">BTCUSD Workspace</a><div class="app-routes"><a href="/workspace">Workspace</a><a href="/">Advanced analysis</a><a href="/radar">Opportunity radar</a><a href="/terminal">Chart studio</a><a href="/backtest" aria-current="page">Research</a><button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle light or dark theme">Theme</button></div></nav>
+<nav class="app-navigation" aria-label="Application"><a class="app-brand" href="/workspace">BTCUSD Workspace</a><div class="app-routes"><a href="/workspace">Workspace</a><a href="/">Advanced analysis</a><a href="/radar">Opportunity radar</a><a href="/terminal">Chart studio</a><a href="/backtest" aria-current="page">Research</a><button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle light or dark theme">Theme</button><button type="button" class="theme-toggle" onclick="showShortcutHelp()" aria-label="Show keyboard shortcuts">Keys (?)</button></div></nav>
 
 <header id="topbar">
 <div class="report-title"><span class="eyebrow">Historical simulation / research only</span><h1>Strategy research</h1><p>Review the saved sample, its coverage and its limits. Historical results are not live fills or forecasts.</p><span class="release-label">BTCUSD · v3.9.102-btc</span></div>
@@ -1005,6 +1005,11 @@ async function loadRunHistory(){
 document.getElementById('run-compare-btn').addEventListener('click',btRenderRunCompare);
 document.getElementById('run-a').addEventListener('change',btRenderRunCompare);
 document.getElementById('run-b').addEventListener('change',btRenderRunCompare);
+installShortcutHelp('Research keyboard shortcuts',[
+ ['?','Show this shortcut help'],
+ ['Tab','Move through controls and report sections'],
+ ['Esc','Close this dialog']
+]);
 loadRunHistory();
 checkRunningStatus();
 loadConfluence();

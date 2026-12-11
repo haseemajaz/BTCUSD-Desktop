@@ -2040,6 +2040,7 @@ html{scrollbar-color:var(--bdr2) transparent}
         ><a href="/">Advanced analysis</a><a href="/radar">Opportunity radar</a>
       <a href="/backtest">Research</a>
         <button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle light or dark theme">Theme</button>
+        <button type="button" class="theme-toggle" onclick="showShortcutHelp()" aria-label="Show keyboard shortcuts">Keys (?)</button>
       </nav>
     </header>
     <a class="skip-link" href="#market">Skip to market chart</a>
@@ -2529,6 +2530,7 @@ html{scrollbar-color:var(--bdr2) transparent}
               <label>Opened from (UTC)<input id="journalFrom" type="date"></label>
               <label>Opened to (UTC)<input id="journalTo" type="date"></label>
               <label>Tag<select id="journalTag"><option value="">All tags</option></select></label>
+              <button type="button" id="clearJournalFilters">Reset filters</button>
             </div>
             <div class="historyhelp">
               <span id="historyPauseHelp">Pausing affects this view only.</span>
@@ -2797,11 +2799,11 @@ html{scrollbar-color:var(--bdr2) transparent}
           if (value) parts.push(name + "=" + encodeURIComponent(value));
         };
         add("q", $("journalQuery").value.trim());
-        add("setup", $("journalSetup").value);
+        add("setup", $("journalSetup").value || pendingJournalSetup);
         add("timeframe", $("journalTimeframe").value);
         add("from", $("journalFrom").value);
         add("to", $("journalTo").value);
-        add("tag", $("journalTag").value);
+        add("tag", $("journalTag").value || pendingJournalTag);
         return parts.length ? "&" + parts.join("&") : "";
       }
       function journalR(value) {
@@ -2852,7 +2854,8 @@ html{scrollbar-color:var(--bdr2) transparent}
         if (box.innerHTML !== html) box.innerHTML = html;
         const select = $("journalSetup");
         if (Array.isArray(data.setups)) {
-          const current = select.value;
+          const current = select.value || pendingJournalSetup;
+          pendingJournalSetup = "";
           const options = "<option value=\"\">All setups</option>" +
             data.setups.map((name) => "<option" + (name === current ? " selected" : "") + ">" + esc(name) + "</option>").join("");
           if (select.innerHTML !== options) select.innerHTML = options;
@@ -2860,7 +2863,8 @@ html{scrollbar-color:var(--bdr2) transparent}
         }
         const tagSelect = $("journalTag");
         if (Array.isArray(data.tags)) {
-          const currentTag = tagSelect.value;
+          const currentTag = tagSelect.value || pendingJournalTag;
+          pendingJournalTag = "";
           const tagOptions = "<option value=\"\">All tags</option>" +
             data.tags.map((name) => "<option" + (name === currentTag ? " selected" : "") + ">" + esc(name) + "</option>").join("");
           if (tagSelect.innerHTML !== tagOptions) tagSelect.innerHTML = tagOptions;
@@ -4499,19 +4503,29 @@ html{scrollbar-color:var(--bdr2) transparent}
           });
         }
       });
-      $("outcomeFilter").onchange = () =>
-        loadHistory(0, $("outcomeFilter").value);
+      $("outcomeFilter").onchange = () => {
+        activeOutcome = $("outcomeFilter").value;
+        persistJournalFilters();
+        loadHistory(0, activeOutcome);
+      };
       $("exportHistory").onclick = exportHistoryPage;
       $("exportJournalText").onclick = exportJournalText;
       $("exportJournalCsv").onclick = exportJournalCsv;
       $("journalEditor").addEventListener("submit", saveJournalEditor);
       let journalSearchTimer = null;
       $("journalQuery").addEventListener("input", () => {
+        persistJournalFilters();
         clearTimeout(journalSearchTimer);
         journalSearchTimer = setTimeout(() => loadHistory(0), 350);
       });
       ["journalSetup", "journalTimeframe", "journalFrom", "journalTo", "journalTag"].forEach(
-        (id) => ($(id).onchange = () => loadHistory(0)),
+        (id) =>
+          ($(id).onchange = () => {
+            if (id === "journalSetup") pendingJournalSetup = "";
+            if (id === "journalTag") pendingJournalTag = "";
+            persistJournalFilters();
+            loadHistory(0);
+          }),
       );
       $("refreshHistory").onclick = () => loadHistory();
       $("refreshAlerts").onclick = () => loadAlertVisibility();
@@ -4538,6 +4552,63 @@ html{scrollbar-color:var(--bdr2) transparent}
       $("previous").onclick = () => loadHistory(Math.max(0, offset - pageSize));
       $("next").onclick = () => loadHistory(offset + pageSize);
       new ResizeObserver(draw).observe($("chart"));
+      // Round 94: journal filter persistence (validated restore;
+      // unknown values drop to defaults, never break rendering).
+      let pendingJournalSetup = "";
+      let pendingJournalTag = "";
+      function persistJournalFilters() {
+        writeViewPrefs("btcusd_workspace_journal_filters", {
+          outcome: activeOutcome,
+          query: $("journalQuery").value,
+          setup: $("journalSetup").value || pendingJournalSetup,
+          timeframe: $("journalTimeframe").value,
+          from: $("journalFrom").value,
+          to: $("journalTo").value,
+          tag: $("journalTag").value || pendingJournalTag,
+        });
+      }
+      function restoreJournalFilters() {
+        const prefs = readViewPrefs("btcusd_workspace_journal_filters");
+        if (!prefs) return;
+        if (["ALL", "OPEN", "WIN", "LOSS", "INCONCLUSIVE"].includes(prefs.outcome)) {
+          activeOutcome = prefs.outcome;
+          $("outcomeFilter").value = prefs.outcome;
+        }
+        if (typeof prefs.query === "string" && prefs.query.length <= 120)
+          $("journalQuery").value = prefs.query;
+        if (typeof prefs.setup === "string" && prefs.setup.length <= 120)
+          pendingJournalSetup = prefs.setup;
+        if (["", "M1", "M5", "M15", "M30", "H1", "H4", "D1", "W1"].includes(prefs.timeframe))
+          $("journalTimeframe").value = prefs.timeframe;
+        const validDate = (v) =>
+          typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) &&
+          !Number.isNaN(Date.parse(v + "T00:00:00Z"));
+        if (validDate(prefs.from)) $("journalFrom").value = prefs.from;
+        if (validDate(prefs.to)) $("journalTo").value = prefs.to;
+        if (typeof prefs.tag === "string" && prefs.tag.length <= 24)
+          pendingJournalTag = prefs.tag;
+      }
+      function clearJournalFilters() {
+        activeOutcome = "ALL";
+        $("outcomeFilter").value = "ALL";
+        $("journalQuery").value = "";
+        $("journalSetup").value = "";
+        $("journalTimeframe").value = "";
+        $("journalFrom").value = "";
+        $("journalTo").value = "";
+        $("journalTag").value = "";
+        pendingJournalSetup = "";
+        pendingJournalTag = "";
+        clearViewPrefs("btcusd_workspace_journal_filters");
+        loadHistory(0, "ALL");
+      }
+      $("clearJournalFilters").onclick = clearJournalFilters;
+      installShortcutHelp("Workspace keyboard shortcuts", [
+        ["?", "Show this shortcut help"],
+        ["Esc", "Restore the standard layout from the widened chart"],
+        ["Tab", "Move through controls"],
+      ]);
+      restoreJournalFilters();
       loadWorkspace();
       loadHistory();
       loadAlertVisibility();
