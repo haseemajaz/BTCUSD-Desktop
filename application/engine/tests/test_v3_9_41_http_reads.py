@@ -142,6 +142,7 @@ const elements={};const document={getElementById(id){return elements[id]??=( {st
 let rendered=0,reloaded=0,errors=[];let btPollTimer=null;let btEqChart=null,btMcChart=null;let btLoadRequest=0,btClearing=false;
 const SETUP_STATE={replayCache:{old:{total:1}}};const window={};
 function btCol(){return "gray";}function btSetProg(){}function btStartPoll(){}function btError(m){errors.push(m);}function btLoadResults(){reloaded++;}
+function dashboardWidgetVisible(){return true;} // Round 99 gate stub: the replay tests exercise the visible path; the hidden path is covered by test_round99_claims_hygiene.py
 function btRenderStats(){rendered++;}function ensureChartJS(cb){cb();}function btRenderEquity(){}function btRenderMC(){}function btRenderStrategies(){}
 function btRenderGrades(){}
 function btRenderTF(){}
