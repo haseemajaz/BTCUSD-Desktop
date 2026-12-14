@@ -1239,6 +1239,7 @@ function getNewsRisk(signals){
 
 // ── Load replay stats from DB backtest ───────────────────────
 async function loadReplayStats(){
+  if(!dashboardWidgetVisible('research'))return; // hidden panels stop their polls (Round 95 claim; Round 99 gate)
   const id=SETUP_STATE.replayRequest=(SETUP_STATE.replayRequest||0)+1;
   SETUP_STATE.replayCache={};
   try{

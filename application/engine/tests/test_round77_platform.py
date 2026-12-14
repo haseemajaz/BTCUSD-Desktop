@@ -48,10 +48,10 @@ class CiTests(unittest.TestCase):
 
     def test_read_only_permissions_and_sha_pins(self):
         self.assertIn("permissions:\n  contents: read", self.ci)
-        self.assertIn("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683", self.ci)
-        self.assertIn("actions/setup-python@8d9ed9ac5c53483de85588cdf95a591a75ab9f55", self.ci)
-        self.assertNotIn("actions/checkout@v4", self.ci)
-        self.assertNotIn("actions/setup-python@v5", self.ci)
+        self.assertIn("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", self.ci)
+        self.assertIn("actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0", self.ci)
+        self.assertNotIn("actions/checkout@v7", self.ci)
+        self.assertNotIn("actions/setup-python@v7", self.ci)
 
     def test_gate_parity_and_coverage_floor(self):
         self.assertEqual(self.ci.count("ruff check --select E9,F"), 2)

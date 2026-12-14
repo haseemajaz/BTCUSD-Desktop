@@ -10,6 +10,10 @@
 # (aggregate + per-file). Note for local runs: auditing a
 # requirements file cannot resolve the Windows-only MetaTrader5
 # pin on Linux — audit the installed environment there instead.
+# Round 99: checkout and setup-python moved to the current Node 24
+# majors (checkout v7.0.1, setup-python v7.1.0) — GitHub removed
+# Node 20 from hosted runners, so the v4/v5 pins were force-run on
+# an untested Node 24 runtime. The SHA-pin convention is unchanged.
 name: ci
 
 on:
@@ -23,8 +27,8 @@ jobs:
   test-linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - uses: actions/setup-python@8d9ed9ac5c53483de85588cdf95a591a75ab9f55 # v5.5.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Install pinned engine deps (MetaTrader5/win10toast are Windows-only and skipped here)
@@ -65,8 +69,8 @@ jobs:
       matrix:
         python-version: ["3.12"]
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - uses: actions/setup-python@8d9ed9ac5c53483de85588cdf95a591a75ab9f55 # v5.5.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install pinned desktop requirements
