@@ -158,7 +158,7 @@ class EquityFidelityTests(unittest.TestCase):
             "all", now=datetime(2026, 12, 3, tzinfo=UTC))
         equities = [p["equity_r"] for p in series["points"]]
         self.assertEqual(series["total_points"], 2000)
-        self.assertLessEqual(len(equities), 1005)
+        self.assertLessEqual(len(equities), 1001)
         self.assertIn(10.0, equities)
         self.assertIn(-5.0, equities)
         self.assertAlmostEqual(series["max_drawdown_r"], -15.0)

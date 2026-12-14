@@ -71,6 +71,11 @@ def regenerate_engine_manifest() -> int:
             continue
         if _is_tool_artifact(rel):
             continue
+        if _is_generated_state(Path("application") / "engine" / rel):
+            continue  # Round 98: generated state is excluded from the
+            # ZIP, so the manifest must not promise it either — the
+            # two exclusion sets share one predicate now. (Defined
+            # below with the ZIP exclusion; resolved at call time.)
         if path.suffix in EXCLUDE_SUFFIXES or path.name == "MANIFEST_SHA256.txt":
             continue
         if rel.parts[0] == "logs":

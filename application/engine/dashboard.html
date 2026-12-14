@@ -1747,6 +1747,7 @@ function addLog(s){
   item.className="ai "+dir;item.onclick=()=>clickS(s);
   item.innerHTML="<div class='a1'><span class='sbdg "+dir+"'>"+s.signal+"</span><span class='stf'>"+s.timeframe+"</span><span class='aname'>"+s.name+"</span><span class='atime'>"+(s.timestamp||"")+"</span></div><div class='a2'><span>E:$"+parseFloat(s.entry||0).toFixed(2)+"</span><span style='color:var(--red)'>SL:$"+parseFloat(s.sl||0).toFixed(2)+"</span><span style='color:var(--green)'>TP:$"+parseFloat(s.tp||0).toFixed(2)+"</span><span style='color:var(--Bitcoin)'>score "+s.confidence+" · 1:"+s.rr+"</span></div>";
   log.insertBefore(item,log.firstChild);
+  while(log.children.length>80)log.removeChild(log.lastChild);
 }
 
 function rOps(data){
@@ -2321,7 +2322,7 @@ async function paperEqLoad(range, btn){
     if(!r.ok) throw Error('HTTP ' + r.status);
     const d = paperEqValidate(await r.json());
     const vals = d.points.map(p => p.equity_r);
-    // Round 97: the chart samples to <=1,005 points while the
+    // Round 97: the chart samples to <=1,001 points while the
     // CSV export carries the full series — say so when sampled.
     const sampleNote = (Number.isSafeInteger(d.sampled_points) &&
       Number.isSafeInteger(d.total_points) &&
