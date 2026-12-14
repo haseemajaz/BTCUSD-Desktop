@@ -62,6 +62,8 @@ class MarkerTests(unittest.TestCase):
                                  (3, "open", "OPEN")])
         week = self.book.equity_series("week", now=now)
         self.assertEqual(week["markers_total"], 5)
+        self.assertEqual(session["markers_future"], 0)
+        self.assertEqual(week["markers_future"], 0)
         # Markers never alter the series maths.
         self.assertEqual(session["total_points"], 1)
         self.assertAlmostEqual(session["points"][0]["realized_r"], 0.5)
@@ -71,7 +73,53 @@ class MarkerTests(unittest.TestCase):
         series = self.book.equity_series("all", now=now)
         self.assertEqual(series["journal_markers"], [])
         self.assertEqual(series["markers_total"], 0)
+        self.assertEqual(series["markers_future"], 0)
         self.assertFalse(series["markers_clustered"])
+
+    def test_future_close_counted_not_rejected(self):
+        # Round 97 / audit live probe: opened 1h ago, closed
+        # == last quote == 2h in the future (self-consistent, so
+        # validate_record accepts it). The close stays in its
+        # bucket and in markers_total; markers_future says so.
+        now = datetime(2026, 12, 11, 12, tzinfo=UTC)
+        self.add_trade(1, "2026-12-11T11:00:00+00:00", "WIN",
+                       "2026-12-11T14:00:00+00:00")
+        self.snapshot("2026-12-11T11:30:00+00:00")
+        series = self.book.equity_series("all", now=now)
+        self.assertEqual(series["markers_total"], 2)
+        self.assertEqual(series["markers_future"], 1)
+        self.assertFalse(series["markers_clustered"])
+        self.assertEqual(
+            [(m["kind"], m["time_utc"]) for m in series["journal_markers"]],
+            [("open", "2026-12-11T11:00:00+00:00"),
+             ("close", "2026-12-11T14:00:00+00:00")])
+
+    def test_future_event_inside_cluster_bucket(self):
+        # Round 97: a future close landing in a cluster bucket
+        # still counts once, and the clustered sums stay exact.
+        self.book.JOURNAL_MARKER_CAP = 10
+        base = datetime(2026, 12, 11, 0, tzinfo=UTC)
+        for i in range(30):
+            opened = (base + timedelta(minutes=i * 10)).isoformat()
+            closed = (base + timedelta(minutes=i * 10 + 5)).isoformat()
+            self.add_trade(i + 1, opened,
+                           "WIN" if i % 2 else "LOSS", closed)
+        self.add_trade(31, (base + timedelta(hours=4, minutes=30)).isoformat(),
+                       "WIN", (base + timedelta(hours=6)).isoformat())
+        self.snapshot((base + timedelta(hours=4, minutes=45)).isoformat())
+        series = self.book.equity_series(
+            "all", now=base + timedelta(hours=5))
+        self.assertEqual(series["markers_total"], 62)
+        self.assertEqual(series["markers_future"], 1)
+        self.assertTrue(series["markers_clustered"])
+        markers = series["journal_markers"]
+        self.assertLessEqual(len(markers), 10)
+        self.assertTrue(all(m["kind"] == "cluster" for m in markers))
+        self.assertEqual(sum(m["count"] for m in markers), 62)
+        self.assertEqual(sum(m["opens"] for m in markers), 31)
+        self.assertEqual(sum(m["closes"] for m in markers), 31)
+        self.assertEqual(sum(m["wins"] for m in markers), 16)
+        self.assertEqual(sum(m["losses"] for m in markers), 15)
 
     def test_dense_events_cluster_with_counts(self):
         self.book.JOURNAL_MARKER_CAP = 10
@@ -119,6 +167,7 @@ class MarkerTests(unittest.TestCase):
             csv_resp = client.get("/api/paper/equity?range=all&format=csv")
         self.assertEqual(ok.status_code, 200)
         self.assertEqual(ok.json["markers_total"], 1)
+        self.assertEqual(ok.json["markers_future"], 0)
         self.assertEqual(ok.json["journal_markers"][0]["kind"], "open")
         self.assertEqual(csv_resp.status_code, 200)
         self.assertIn("observed_utc,realized_r",
@@ -128,6 +177,10 @@ class MarkerTests(unittest.TestCase):
         text = (ENGINE / "dashboard.html").read_text(encoding="utf-8")
         for needle in ("paperEqMarkerPlugin(d)", "journal_markers",
                        "markers_clustered", "paperEqMarkerNote(d)",
+                       "markers_future", "future-dated",
+                       "sampled_points", "total_points",
+                       "chart sampled:",
+                       "d.sampled_points < d.total_points",
                        "PALETTE.purple", "PALETTE.blue",
                        "journal-event markers"):
             self.assertIn(needle, text)

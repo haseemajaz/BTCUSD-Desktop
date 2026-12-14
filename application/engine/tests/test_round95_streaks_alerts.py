@@ -168,10 +168,13 @@ class AlertFilterTests(unittest.TestCase):
     def test_workspace_filter_selects_persisted(self):
         text = (ENGINE / "workspace.html").read_text(encoding="utf-8")
         for needle in ('id="alertEventFilter"', 'id="alertSideFilter"',
+                       'id="alertTimeframeFilter"',
                        "btcusd_workspace_alert_filters",
                        "restoreAlertFilters()",
                        "alertHistoryQuery(10)",
-                       "alertHistoryQuery(200)"):
+                       "alertHistoryQuery(200)",
+                       '"alertTimeframeFilter"',
+                       'timeframe=" + encodeURIComponent(timeframe)'):
             self.assertIn(needle, text)
 
 

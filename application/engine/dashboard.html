@@ -2239,6 +2239,9 @@ function paperEqValidate(d){
         throw Error('Invalid paper equity marker');
     }
   }
+  if(d.markers_future != null &&
+     (!Number.isSafeInteger(d.markers_future) || d.markers_future < 0))
+    throw Error('Invalid paper equity markers');
   return d;
 }
 function paperEqMarkerNote(d){
@@ -2247,8 +2250,12 @@ function paperEqMarkerNote(d){
   const markers = Array.isArray(d.journal_markers) ? d.journal_markers : [];
   const opens = markers.reduce((n,m)=>n+(m.opens||0),0);
   const closes = markers.reduce((n,m)=>n+(m.closes||0),0);
+  // Round 97: future-dated markers clamp to the chart's right
+  // edge (the right failure mode) — now the note says so.
+  const future = Number.isSafeInteger(d.markers_future) ? d.markers_future : 0;
   return total + ' journal markers (' + opens + ' opens, ' + closes +
-    ' closes' + (d.markers_clustered ? ', clustered for display' : '') + ')';
+    ' closes' + (d.markers_clustered ? ', clustered for display' : '') +
+    (future ? ', ' + future + ' future-dated' : '') + ')';
 }
 function paperEqMarkerPlugin(d){
   return {id:'paperEqMarkers',afterDatasetsDraw(chart){
@@ -2314,6 +2321,13 @@ async function paperEqLoad(range, btn){
     if(!r.ok) throw Error('HTTP ' + r.status);
     const d = paperEqValidate(await r.json());
     const vals = d.points.map(p => p.equity_r);
+    // Round 97: the chart samples to <=1,005 points while the
+    // CSV export carries the full series — say so when sampled.
+    const sampleNote = (Number.isSafeInteger(d.sampled_points) &&
+      Number.isSafeInteger(d.total_points) &&
+      d.sampled_points < d.total_points)
+      ? ' (chart sampled: ' + d.sampled_points + ' of ' +
+        d.total_points + ' snapshots; full series in the CSV export)' : '';
     if(paperEqChart){ paperEqChart.destroy(); paperEqChart = null; }
     if(!vals.length){
       summary.textContent = 'No paper equity snapshots in this range yet — snapshots record while the paper trader runs. (' + paperEqMarkerNote(d) + ')';
@@ -2329,11 +2343,11 @@ async function paperEqLoad(range, btn){
       ' · max drawdown ' + maxDd + ' · current drawdown ' + curDd +
       ' (drawdown within the selected range)' +
       ' · ' + paperEqMarkerNote(d) +
-      ' · simulated R, not account equity';
+      ' · simulated R, not account equity' + sampleNote;
     const ctx = document.getElementById('paper-eq-canvas');
     if(ctx) ctx.setAttribute('aria-label',
       'Paper-account equity curve in R with journal-event markers: ' +
-      paperEqMarkerNote(d) + '. Summary figures are shown in text below the chart.');
+      paperEqMarkerNote(d) + sampleNote + '. Summary figures are shown in text below the chart.');
     if(!ctx || !window.Chart) return;
     themeChartDefaults();
     const up = vals[vals.length - 1] >= vals[0];

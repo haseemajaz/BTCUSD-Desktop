@@ -296,8 +296,15 @@ class PaperBook:
         events.sort(key=lambda e:(e['time_utc'],e['trade_id'],
                                  0 if e['kind']=='open' else 1))
         total=len(events)
+        # Round 97: count events dated after the read instant
+        # (clock skew at record time, or a careful hand-edit).
+        # They stay in their buckets and in markers_total — the
+        # canvas clamp is the right failure mode; the UI just
+        # needs the honest count so it can label them.
+        future=sum(1 for e in events
+                   if self.timestamp(e['time_utc'])>now)
         if total<=self.JOURNAL_MARKER_CAP:
-            return events,total,False
+            return events,total,False,future
         first=self.timestamp(events[0]['time_utc'])
         last=self.timestamp(events[-1]['time_utc'])
         span_seconds=max(1.0,(last-first).total_seconds())
@@ -316,14 +323,14 @@ class PaperBook:
             for key in ('count','opens','closes','wins','losses',
                         'inconclusive'):
                 bucket[key]+=event[key]
-        return [buckets[i] for i in sorted(buckets)],total,True
+        return [buckets[i] for i in sorted(buckets)],total,True,future
 
     def equity_series(self,range_name="session",*,now=None):
         """Snapshot points for session (24h) / week (7d) / all."""
         now=aware_utc(now or datetime.now(UTC),'Paper equity read')
         rows,max_drawdown=self._equity_rows(range_name,now=now)
-        markers,markers_total,markers_clustered=self._journal_markers(
-            range_name,now)
+        markers,markers_total,markers_clustered,markers_future=\
+            self._journal_markers(range_name,now)
         total=len(rows)
         sampled=self._sample_equity(rows)
         latest=rows[-1] if rows else None
@@ -340,6 +347,7 @@ class PaperBook:
                     journal_markers=markers,
                     markers_total=markers_total,
                     markers_clustered=markers_clustered,
+                    markers_future=markers_future,
                     mode='PAPER ONLY',
                     model='Cumulative simulated R (realised + open mark); not account equity.')
 
