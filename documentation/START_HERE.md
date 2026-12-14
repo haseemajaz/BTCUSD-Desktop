@@ -1,6 +1,6 @@
 # BTCUSD Desktop v3.9.102 — start here
 
-**Current package: Round 98 (artifact-honesty completions: engine manifest excludes generated state, dashboard alert log DOM trimmed with its array, equity sampling bound corrected to 1,001), on Round 97 and the landed Rounds 74–96.** Read `COMPLETE_PACKAGE_ROUND98.md` for the current changes and validation; `COMPLETE_PACKAGE_ROUND97.md` covers the round beneath it; `COMPLETE_PACKAGE_ROUND68.md` explains the session-bound news calendar. Prior notes describe earlier baselines.
+**Current package: Round 99 (claims-match-reality hygiene: CI actions moved to current Node 24 majors, replay-stats poll gated on the research widget), on Round 98 and the landed Rounds 74–97.** Read `COMPLETE_PACKAGE_ROUND99.md` for the current changes and validation; `COMPLETE_PACKAGE_ROUND98.md` covers the round beneath it; `COMPLETE_PACKAGE_ROUND68.md` explains the session-bound news calendar. Prior notes describe earlier baselines.
 
 This is the **complete application package**, combining the supplied Visual Round 37 branch with complementary presentation improvements from the separate Round 30 branch. No patch copying is required. Read `COMPLETE_PACKAGE_MERGED.md` for merge provenance, safe upgrade instructions and current validation limits. Earlier package notes describe their own branches, not the current merge. The backend builds on v3.9.102-btc; this is not a reconstructed v3.9.103 desktop release.
 
