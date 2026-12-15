@@ -2379,6 +2379,15 @@ async function paperEqLoad(range, btn){
       plugins: [paperEqMarkerPlugin(d)]
     });
   }catch(e){
+    // Round 104 A1: a failed poll must not leave the previous
+    // curve drawn — the summary says "unavailable" while the
+    // chart still shows old data, and its aria-label still
+    // describes that data. Destroy the chart and reset the
+    // label, the same shape as btLoadResults.
+    if(paperEqChart){ paperEqChart.destroy(); paperEqChart = null; }
+    const canvas = document.getElementById('paper-eq-canvas');
+    if(canvas) canvas.setAttribute('aria-label',
+      'Paper-account equity curve unavailable.');
     summary.textContent = 'Paper equity unavailable: ' + e.message;
   }
 }

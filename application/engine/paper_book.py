@@ -214,7 +214,7 @@ class PaperBook:
             db.execute('BEGIN')
             rows=[dict(r) for r in db.execute(
                 'SELECT observed_utc,realized_r,open_r,equity_r,open_trades '
-                'FROM paper_equity_snapshots ORDER BY id ASC')]
+                'FROM paper_equity_snapshots ORDER BY observed_utc ASC, id ASC')]
         for row in rows:
             self.timestamp(row['observed_utc'])
             if not all(finite_number(row[k]) for k in ('realized_r','open_r','equity_r')):

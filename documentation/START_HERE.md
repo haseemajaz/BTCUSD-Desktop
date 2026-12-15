@@ -1,6 +1,6 @@
 # BTCUSD Desktop v3.9.102 — start here
 
-**Current package: Round 101 (display-honesty completions II: replay cache refreshed when the research widget is re-shown, sample-adequacy verdict surfaced in the backtest view), on Round 99 and the landed Rounds 74–98.** Read `COMPLETE_PACKAGE_ROUND101.md` for the current changes and validation; `COMPLETE_PACKAGE_ROUND99.md` covers the round beneath it; `COMPLETE_PACKAGE_ROUND68.md` explains the session-bound news calendar. Prior notes describe earlier baselines.
+**Current package: Round 104 (display-honesty completions III: equity panel clears the stale curve on failure, equity series time-ordered), on Round 101 and the landed Rounds 74–98.** Read `COMPLETE_PACKAGE_ROUND104.md` for the current changes and validation; `COMPLETE_PACKAGE_ROUND101.md` covers the round beneath it; `COMPLETE_PACKAGE_ROUND68.md` explains the session-bound news calendar. Prior notes describe earlier baselines.
 
 This is the **complete application package**, combining the supplied Visual Round 37 branch with complementary presentation improvements from the separate Round 30 branch. No patch copying is required. Read `COMPLETE_PACKAGE_MERGED.md` for merge provenance, safe upgrade instructions and current validation limits. Earlier package notes describe their own branches, not the current merge. The backend builds on v3.9.102-btc; this is not a reconstructed v3.9.103 desktop release.
 
