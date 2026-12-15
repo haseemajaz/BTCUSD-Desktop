@@ -631,6 +631,19 @@ function updateProgress(d){
 }
 
 // ── Load & render results ────────────────────────────────────
+// Round 101 A2: the sample-adequacy verdict (adequate_sample /
+// minimum_sample_size) is computed by the API and stored in history
+// but was never shown; a small-sample win rate displayed with no
+// verdict next to it. Rendered only when both fields are present
+// (legacy reports lack them; the validator treats them as optional).
+function btAdequacyFragment(d){
+  if(typeof d.adequate_sample!=='boolean'||!Number.isSafeInteger(d.minimum_sample_size))return '';
+  if(d.adequate_sample)return ' · Sample: adequate ('+d.total_trades+' ≥ '+d.minimum_sample_size+' trades)';
+  return ' · Sample: inadequate ('+d.total_trades+' of minimum '+d.minimum_sample_size+' trades)';
+}
+function btStatusLine(d){
+  return (d.result_source==='persisted_previous_run'?'Saved previous run: ':'Last run: ')+d.generated+' · '+d.total_trades+' completed trades'+(d.total_trades===0?' — no performance evidence':' · Win rate: '+d.win_rate+'%')+btAdequacyFragment(d);
+}
 async function loadResults(){
   function coverageLabel(engine){
     const unknown='History coverage not fully recorded in this saved report';
@@ -705,7 +718,7 @@ async function loadResults(){
     renderModelScope(d,scope);
     document.getElementById('run-coverage').textContent=scope+' · Research report, not authenticated broker fills.'+(window.Chart?'':' Chart library unavailable; charts omitted.');
     const st=document.getElementById('top-status');
-    st.textContent=(d.result_source==='persisted_previous_run'?'Saved previous run: ':'Last run: ')+d.generated+' · '+d.total_trades+' completed trades'+(d.total_trades===0?' — no performance evidence':' · Win rate: '+d.win_rate+'%');
+    st.textContent=btStatusLine(d);
     st.style.color=d.total_trades===0?'var(--Bitcoin)':'var(--green)';
     document.getElementById('results').style.display='block';
     if(typeof loadRunHistory==='function')loadRunHistory();

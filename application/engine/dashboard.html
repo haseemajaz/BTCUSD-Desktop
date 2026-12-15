@@ -1038,6 +1038,7 @@ function applyDashboardWidgets(){
 function resumeDashboardWidget(key){
   if(key==='equity'){paperEqLoad(paperEqRange);return;}
   if(key==='research'&&G.activeTab==='backtest'&&typeof btLoadResults==='function')btLoadResults();
+  if(key==='research'&&typeof loadReplayStats==='function')loadReplayStats();
   if(dashboardMainPollNeeded()&&typeof fetchRender==='function')fetchRender();
 }
 function toggleDashboardWidget(key,btn){
