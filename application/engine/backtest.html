@@ -783,10 +783,15 @@ function renderEquityScope(d){
 
 function renderEquity(d){
   const vals=btEquityValues(d),canvas=document.getElementById('eq-chart'),fallback=canvas.nextElementSibling;
-  const available=!!window.Chart&&vals.length>0;
-  if(fallback){fallback.style.display=available?'none':'flex';fallback.textContent=vals.length?'Chart library unavailable; curve omitted.':'No recorded curve points in this report.';}
+  // Round 108 A2: zero trades means zero outcomes — a curve
+  // would label its points as outcome indices that do not
+  // exist, beside a summary that says "no performance
+  // evidence". Do not draw it; show the no-points fallback.
+  const zeroTrades=d.total_trades===0;
+  const available=!!window.Chart&&vals.length>0&&!zeroTrades;
+  if(fallback){fallback.style.display=available?'none':'flex';fallback.textContent=(!vals.length||zeroTrades)?'No recorded curve points in this report.':'Chart library unavailable; curve omitted.';}
   canvas.style.visibility=available?'visible':'hidden';
-  if(!available)return;
+  if(!available){if(eqChart){eqChart.destroy();eqChart=null;}return;}
   if(eqChart) eqChart.destroy();
   eqChart=new Chart(document.getElementById('eq-chart').getContext('2d'),{
     type:'line',

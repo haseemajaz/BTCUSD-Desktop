@@ -2184,7 +2184,10 @@ btValidateSummary(d);
 
 function btRenderEquity(d){
   const vals = btEquityValues(d);
-  if(!vals.length) return;
+  // Round 108 A2: zero trades means zero outcomes — a curve
+  // would index points as outcomes that do not exist. Return
+  // early as for an empty curve; no caveat is shown here.
+  if(!vals.length || d.total_trades===0) return;
   const ctx = document.getElementById('bt-eq-canvas');
   if(!ctx) return;
   if(btEqChart){ btEqChart.destroy(); btEqChart = null; }
@@ -2245,6 +2248,17 @@ function paperEqValidate(d){
   if(d.markers_future != null &&
      (!Number.isSafeInteger(d.markers_future) || d.markers_future < 0))
     throw Error('Invalid paper equity markers');
+  // Round 108 A1: retention disclosure — optional so older
+  // payloads still validate, but typed when present.
+  if(d.retention_truncated != null &&
+     typeof d.retention_truncated !== 'boolean')
+    throw Error('Invalid paper equity retention');
+  if(d.retention_oldest_utc != null &&
+     typeof d.retention_oldest_utc !== 'string')
+    throw Error('Invalid paper equity retention');
+  if(d.retention_cap != null &&
+     (!Number.isSafeInteger(d.retention_cap) || d.retention_cap < 1))
+    throw Error('Invalid paper equity retention');
   return d;
 }
 function paperEqMarkerNote(d){
@@ -2331,6 +2345,19 @@ async function paperEqLoad(range, btn){
       d.sampled_points < d.total_points)
       ? ' (chart sampled: ' + d.sampled_points + ' of ' +
         d.total_points + ' snapshots; full series in the CSV export)' : '';
+    // Round 108 A1: the store keeps only the latest
+    // retention_cap snapshots — when the "All" range is
+    // truncated, the "All snapshots" label would otherwise
+    // claim the full history. Say so, same shape as the
+    // sampling note above.
+    const retentionNote = (paperEqRange === 'all' &&
+      d.retention_truncated === true &&
+      typeof d.retention_oldest_utc === 'string' &&
+      d.retention_oldest_utc &&
+      Number.isSafeInteger(d.retention_cap))
+      ? ' (retention: only the latest ' + d.retention_cap +
+        ' snapshots are retained; oldest available ' +
+        d.retention_oldest_utc + ')' : '';
     if(paperEqChart){ paperEqChart.destroy(); paperEqChart = null; }
     if(!vals.length){
       summary.textContent = 'No paper equity snapshots in this range yet — snapshots record while the paper trader runs. (' + paperEqMarkerNote(d) + ')';
@@ -2346,11 +2373,11 @@ async function paperEqLoad(range, btn){
       ' · max drawdown ' + maxDd + ' · current drawdown ' + curDd +
       ' (drawdown within the selected range)' +
       ' · ' + paperEqMarkerNote(d) +
-      ' · simulated R, not account equity' + sampleNote;
+      ' · simulated R, not account equity' + sampleNote + retentionNote;
     const ctx = document.getElementById('paper-eq-canvas');
     if(ctx) ctx.setAttribute('aria-label',
       'Paper-account equity curve in R with journal-event markers: ' +
-      paperEqMarkerNote(d) + sampleNote + '. Summary figures are shown in text below the chart.');
+      paperEqMarkerNote(d) + sampleNote + retentionNote + '. Summary figures are shown in text below the chart.');
     if(!ctx || !window.Chart) return;
     themeChartDefaults();
     const up = vals[vals.length - 1] >= vals[0];

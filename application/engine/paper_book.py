@@ -325,10 +325,29 @@ class PaperBook:
                 bucket[key]+=event[key]
         return [buckets[i] for i in sorted(buckets)],total,True,future
 
+    def _retention_state(self):
+        """Round 108 A1: whether the snapshot store has discarded
+        rows at the retention cap, and the oldest retained stamp.
+        The cap keeps the latest SNAPSHOT_RETENTION rows by id, so
+        the store is truncated exactly when it sits at the cap and
+        its smallest id is above 1 (rows were discarded); exactly
+        SNAPSHOT_RETENTION rows recorded from a fresh store still
+        have min id 1 and nothing missing."""
+        with self.db() as db:
+            db.execute('BEGIN')
+            count, min_id, oldest = db.execute(
+                'SELECT COUNT(*), MIN(id), MIN(observed_utc) '
+                'FROM paper_equity_snapshots').fetchone()
+        truncated = (count >= self.SNAPSHOT_RETENTION
+                     and min_id is not None and min_id > 1)
+        return truncated, (oldest if truncated else None)
+
     def equity_series(self,range_name="session",*,now=None):
         """Snapshot points for session (24h) / week (7d) / all."""
         now=aware_utc(now or datetime.now(UTC),'Paper equity read')
         rows,max_drawdown=self._equity_rows(range_name,now=now)
+        retention_truncated,retention_oldest=\
+            self._retention_state()
         markers,markers_total,markers_clustered,markers_future=\
             self._journal_markers(range_name,now)
         total=len(rows)
@@ -344,6 +363,9 @@ class PaperBook:
                     latest=latest,
                     change_r=(rows[-1]['equity_r']-rows[0]['equity_r']) if len(rows)>1 else None,
                     drawdown_scope='within the selected range',
+                    retention_truncated=retention_truncated,
+                    retention_oldest_utc=retention_oldest,
+                    retention_cap=self.SNAPSHOT_RETENTION,
                     journal_markers=markers,
                     markers_total=markers_total,
                     markers_clustered=markers_clustered,
@@ -358,10 +380,21 @@ class PaperBook:
         import csv as _csv
         import io as _io
         rows,_max_dd=self._equity_rows(range_name,now=now)
+        retention_truncated,retention_oldest=\
+            self._retention_state()
         buffer=_io.StringIO()
-        buffer.write(f"# BTCUSD paper equity (simulated R, not account "
-                     f"equity): {len(rows)} snapshots, range={range_name}; "
-                     f"drawdown is within the selected range.\n")
+        header=(f"# BTCUSD paper equity (simulated R, not account "
+                f"equity): {len(rows)} snapshots, range={range_name}; "
+                f"drawdown is within the selected range.")
+        if range_name=="all" and retention_truncated:
+            # Round 108 A1: the "All snapshots" label would
+            # otherwise claim the full history while the store
+            # holds only the latest retained window.
+            header+=(f" Retention: only the latest "
+                      f"{self.SNAPSHOT_RETENTION} snapshots are "
+                      f"retained (oldest available "
+                      f"{retention_oldest}).")
+        buffer.write(header+"\n")
         writer=_csv.writer(buffer,lineterminator="\n")
         writer.writerow(("observed_utc","realized_r","open_r","equity_r",
                          "open_trades","peak_r","drawdown_r"))
