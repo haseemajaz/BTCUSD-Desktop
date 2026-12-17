@@ -56,9 +56,9 @@ class PresentationTests(unittest.TestCase):
     def test_tool_pins_bumped_everywhere(self):
         for name in ("requirements-dev.txt", ".github/workflows/ci.yml"):
             text = (ROOT / name).read_text(encoding="utf-8")
-            self.assertIn("ruff==0.17.7", text, name)
+            self.assertIn("ruff==0.17.8", text, name)
             self.assertIn("coverage==7.18.0", text, name)
-            self.assertNotIn("ruff==0.17.6", text, name)
+            self.assertNotIn("ruff==0.17.7", text, name)
             self.assertNotIn("coverage==7.17.4", text, name)
         ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         self.assertEqual(ci.count("ruff check --select E9,F"), 2)

@@ -6,5 +6,5 @@
 # nowhere and the .cjs files silently assumed a local Chromium.
 playwright==1.49.1
 pip-audit==2.10.1
-ruff==0.17.7
+ruff==0.17.8
 coverage==7.18.0

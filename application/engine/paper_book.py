@@ -386,10 +386,13 @@ class PaperBook:
         header=(f"# BTCUSD paper equity (simulated R, not account "
                 f"equity): {len(rows)} snapshots, range={range_name}; "
                 f"drawdown is within the selected range.")
-        if range_name=="all" and retention_truncated:
+        if range_name in ("all", "week") and retention_truncated:
             # Round 108 A1: the "All snapshots" label would
             # otherwise claim the full history while the store
-            # holds only the latest retained window.
+            # holds only the latest retained window. Round 113 A2:
+            # the "Week" range can be truncated too, so it carries
+            # the same note; "session" cannot (max 1,440 snapshots
+            # in 24h) and stays ungated.
             header+=(f" Retention: only the latest "
                       f"{self.SNAPSHOT_RETENTION} snapshots are "
                       f"retained (oldest available "

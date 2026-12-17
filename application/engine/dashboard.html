@@ -2346,15 +2346,19 @@ async function paperEqLoad(range, btn){
       ? ' (chart sampled: ' + d.sampled_points + ' of ' +
         d.total_points + ' snapshots; full series in the CSV export)' : '';
     // Round 108 A1: the store keeps only the latest
-    // retention_cap snapshots — when the "All" range is
-    // truncated, the "All snapshots" label would otherwise
-    // claim the full history. Say so, same shape as the
-    // sampling note above.
-    const retentionNote = (paperEqRange === 'all' &&
+    // retention_cap snapshots — when the "All" or "Week" range is
+    // truncated, its label would otherwise claim the full history.
+    // Say so, same shape as the sampling note above.
+    // Round 113 A2: the "Week" range can be truncated too (7 days
+    // of snapshots can exceed the cap), so it carries the note as
+    // well. The "session" range cannot be truncated (max 1,440
+    // snapshots in 24h), so it stays ungated.
+    const retentionNote = (paperEqRange === 'all' ||
+      paperEqRange === 'week') &&
       d.retention_truncated === true &&
       typeof d.retention_oldest_utc === 'string' &&
       d.retention_oldest_utc &&
-      Number.isSafeInteger(d.retention_cap))
+      Number.isSafeInteger(d.retention_cap)
       ? ' (retention: only the latest ' + d.retention_cap +
         ' snapshots are retained; oldest available ' +
         d.retention_oldest_utc + ')' : '';
