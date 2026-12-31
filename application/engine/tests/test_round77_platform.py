@@ -31,14 +31,14 @@ def _builder():
 class PinTests(unittest.TestCase):
     def test_modernised_pins(self):
         req = (ENGINE / "requirements.txt").read_text(encoding="utf-8")
-        for pin in ("pandas==3.1.2", "numpy==2.5.5", "scipy==1.18.1",
-                    "Flask==3.1.3", "flask-cors==6.0.5"):
+        for pin in ("pandas==3.1.2", "numpy==2.6.0", "scipy==1.18.1",
+                    "Flask==3.1.3", "flask-cors==6.1.0"):
             self.assertIn(pin, req)
         self.assertNotIn("pandas==2.2.3", req)
 
     def test_coverage_is_a_dev_dependency(self):
         dev = (ROOT / "requirements-dev.txt").read_text(encoding="utf-8")
-        self.assertIn("coverage==7.18.0", dev)
+        self.assertIn("coverage==7.18.1", dev)
 
 
 class CiTests(unittest.TestCase):
