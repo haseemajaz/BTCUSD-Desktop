@@ -109,6 +109,36 @@ def _clean_stored(raw):
             **metrics,
         }
         clean = summarize_run(rebuilt, recorded_utc=raw.get("recorded_utc"))
+        # Round 127 B1 (Round 114 P2, widened by Round 125 P2k):
+        # out-of-range metrics load verbatim from a hand-edited
+        # history file. Clamp them to None at load — counts must
+        # be non-negative integers, win_rate in [0, 1],
+        # profit_factor and average_holding_bars non-negative.
+        # max_drawdown_r is NOT clamped: drawdown is
+        # equity_r - peak, so a negative value is the convention.
+        # total_r / avg_win_r / avg_loss_r / expectancy_r carry no
+        # range (they are legitimately negative), and
+        # adequate_sample is already boolean-gated by summarize_run.
+        clean_metrics = clean["metrics"]
+        for field in ("total_trades", "wins", "losses"):
+            value = clean_metrics[field]
+            if not isinstance(value, int) or isinstance(value, bool) \
+                    or value < 0:
+                clean_metrics[field] = None
+        value = clean_metrics["win_rate"]
+        if value is None or value < 0 or value > 1:
+            clean_metrics["win_rate"] = None
+        for field in ("profit_factor", "average_holding_bars"):
+            value = clean_metrics[field]
+            if value is None or value < 0:
+                clean_metrics[field] = None
+        # Round 127 B10 (Round 124 P2g): a non-list
+        # requested_timeframes survives summarize_run with its type
+        # changed (a str stays a str, an int stays an int). Drop it
+        # to None at load; only a list is a params value.
+        if "requested_timeframes" in params and not isinstance(
+                params["requested_timeframes"], list):
+            clean["params"]["requested_timeframes"] = None
         stored_id = raw.get("run_id")
         if isinstance(stored_id, str) and _RUN_ID_RE.match(stored_id):
             clean["run_id"] = stored_id

@@ -21,6 +21,7 @@ an order. The channel is off until a URL is configured. Safety shape
   close() timeout is a total budget.
 """
 import collections
+import ipaddress
 import json
 import time
 import queue
@@ -67,9 +68,31 @@ def validate_webhook_url(url):
         raise ValueError("Webhook URL must not contain a fragment")
     if port is not None and not 1 <= port <= 65535:
         raise ValueError("Webhook URL port is out of range")
-    if parts.scheme == "http" and parts.hostname.lower() not in LOOPBACK_HOSTS:
+    if parts.scheme == "http" and not _is_loopback_host(parts.hostname):
         raise ValueError("Webhook URL must use https (http is loopback-only)")
     return url
+
+
+def _is_loopback_host(hostname):
+    """True for a loopback host: a name in the allowlist, or any
+    address spelling of a loopback address. Round 127 B15
+    (Round 127 P2m): the allowlist was a string set, so the
+    expanded IPv6 loopback (0:0:0:0:0:0:0:1) and the IPv4-mapped
+    form (::ffff:127.0.0.1) were refused while [::1] was accepted.
+    ipaddress.is_loopback alone does not cover the mapped form —
+    it is False for ::ffff:127.0.0.1 — so the mapped IPv4 address
+    is checked too."""
+    host = hostname.lower()
+    if host in LOOPBACK_HOSTS:
+        return True
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    if address.is_loopback:
+        return True
+    mapped = getattr(address, "ipv4_mapped", None)
+    return mapped is not None and mapped.is_loopback
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):

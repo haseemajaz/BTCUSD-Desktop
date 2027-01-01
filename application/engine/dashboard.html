@@ -2365,6 +2365,13 @@ async function paperEqLoad(range, btn){
     if(paperEqChart){ paperEqChart.destroy(); paperEqChart = null; }
     if(!vals.length){
       summary.textContent = 'No paper equity snapshots in this range yet — snapshots record while the paper trader runs. (' + paperEqMarkerNote(d) + ')';
+      // Round 127 B2 (Round 115 P2): the empty branch destroys
+      // the chart above but returned before resetting the canvas
+      // aria-label, so it still described the previous draw.
+      // Reset it the same shape as the catch below.
+      const canvas = document.getElementById('paper-eq-canvas');
+      if(canvas) canvas.setAttribute('aria-label',
+        'Paper-account equity curve unavailable: no snapshots in this range.');
       return;
     }
     const latest = d.latest || d.points[d.points.length - 1];

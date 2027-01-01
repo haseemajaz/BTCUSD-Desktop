@@ -36,6 +36,12 @@ def normalize_tags(raw):
     for part in parts:
         if not isinstance(part, str):
             raise ValueError("Invalid journal tags")
+        # Round 127 B11 (Round 124 P2h): refuse a control
+        # character in a tag part before the whitespace collapse
+        # below, which would otherwise turn it into a space.
+        if any(ord(ch) < 0x20 or ord(ch) == 0x7F
+               or 0x80 <= ord(ch) <= 0x9F for ch in part):
+            raise ValueError("Invalid journal tag")
         tag = " ".join(part.strip().lower().split())
         if not tag:
             continue
@@ -53,10 +59,17 @@ def validate_note(raw):
         return ""
     if not isinstance(raw, str):
         raise ValueError("Invalid journal note")
-    note = raw.strip()
+    # Round 127 B4: normalise CRLF to LF before the control check,
+    # so a CRLF multi-line note is accepted where the LF version
+    # is. A lone CR is still refused (fail-closed).
+    note = raw.strip().replace("\r\n", "\n")
     if len(note) > NOTE_MAX_LENGTH:
         raise ValueError("Journal note is too long")
-    if any(ord(ch) < 0x20 and ch not in "\n\t" for ch in note):
+    # Round 127 B5 (Round 122 P2a, extended Rounds 123/124): the
+    # check missed DEL (0x7f) and the C1 range 0x80-0x9f.
+    if any((ord(ch) < 0x20 and ch not in "\n\t")
+           or ord(ch) == 0x7F or 0x80 <= ord(ch) <= 0x9F
+           for ch in note):
         raise ValueError("Journal note contains control characters")
     return note
 
@@ -86,6 +99,15 @@ def filter_trades(trades, *, query="", setup="", timeframe="",
         if tag and tag not in trade_tags(trade):
             continue
         opened = _opened_date(trade)
+        if date_from or date_to:
+            # Round 127 B14 (Round 125 P2l): a malformed opened
+            # stamp compared lexicographically, so it passed a
+            # date_from-only filter and failed a date_to filter.
+            # Exclude unparseable stamps from date-filtered views.
+            try:
+                parse_filter_date(opened, "opened")
+            except ValueError:
+                continue
         if date_from and opened < date_from:
             continue
         if date_to and opened > date_to:

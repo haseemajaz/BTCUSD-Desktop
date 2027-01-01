@@ -1,6 +1,6 @@
 # BTCUSD Desktop v3.9.102 — start here
 
-**Current package: Round 113 (tooling currency + display-honesty completions V: ruff 0.17.8, retention note on the "Week" range), on Round 108 and the landed Rounds 74–98.** Read `COMPLETE_PACKAGE_ROUND113.md` for the current changes and validation; `COMPLETE_PACKAGE_ROUND108.md` covers the round beneath it; `COMPLETE_PACKAGE_ROUND68.md` explains the session-bound news calendar. Prior notes describe earlier baselines.
+**Current package: Round 127 (dependency currency + carried display-honesty completions: numpy 2.6.0, flask-cors 6.1.0 security fix, coverage 7.18.1, eighteen carried Infos), on Round 113 and the landed Rounds 74–113.** Read `COMPLETE_PACKAGE_ROUND127.md` for the current changes and validation; `COMPLETE_PACKAGE_ROUND113.md` covers the round beneath it; `COMPLETE_PACKAGE_ROUND68.md` explains the session-bound news calendar. Prior notes describe earlier baselines.
 
 This is the **complete application package**, combining the supplied Visual Round 37 branch with complementary presentation improvements from the separate Round 30 branch. No patch copying is required. Read `COMPLETE_PACKAGE_MERGED.md` for merge provenance, safe upgrade instructions and current validation limits. Earlier package notes describe their own branches, not the current merge. The backend builds on v3.9.102-btc; this is not a reconstructed v3.9.103 desktop release.
 

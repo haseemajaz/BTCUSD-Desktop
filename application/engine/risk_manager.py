@@ -271,7 +271,12 @@ class RiskManager:
             )
         if spread_bps > self.config.max_spread_bps:
             return reject(
-                f"Spread {spread_bps:.2f} bps exceeds maximum "
+                # Round 127 B3 (Round 119 P2): the actual spread is
+                # shown with four decimals — at two decimals a
+                # 15.002 bps spread was rejected as "Spread 15.00
+                # bps exceeds maximum 15.00 bps", self-contradictory
+                # on its face.
+                f"Spread {spread_bps:.4f} bps exceeds maximum "
                 f"{self.config.max_spread_bps:.2f} bps"
             )
         if side == "BUY" and not (stop < entry < target):

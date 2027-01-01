@@ -68,7 +68,7 @@ class FloorSurfaceTests(unittest.TestCase):
         text = (ENGINE / "requirements.txt").read_text()
         self.assertIn("CPython 3.12", text)
         # The pins that force the floor stay pinned.
-        self.assertIn("numpy==2.5.5", text)
+        self.assertIn("numpy==2.6.0", text)
         self.assertIn("scipy==1.18.1", text)
 
 
